@@ -1911,7 +1911,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.13.3";
+const GAME_VERSION = "1.13.5";
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2085,6 +2085,8 @@ function statCheck(){ if (!S || !S.ev || !S.evSid) return; const src=STATS.src;
       case "game": sadd(r,"games"); sadd(r,"gameMoney",e.total||0); smax(r,"best",e.total||0); if (e.place===1) sadd(r,"wins"); else if (e.place===2) sadd(r,"seconds"); else sadd(r,"thirds");
         if (e.place===e.of && e.of>1) sadd(r,"lasts"); if (e.place===1 && e.wiz) sadd(r,"wizardWins"); if (e.humans>=3) sadd(r,"partyGames"); sadd(r,"roundsPlayed",e.rounds||0); break; } }
   if (changed) statSave(); }
+(function claimName(){ if (STATS.players.__me) return; let nm=""; try{ nm=localStorage.getItem("ss-name")||""; }catch(e){} const k=skey(nm);
+  if (nm && STATS.players[k] && !STATS.players[k].bot){ const me=meRec(STATS.players[k].name); mergeInto(me, STATS.players[k]); delete STATS.players[k]; if (STATS.importedFor===k) STATS.importedFor="__me"; statSave(); } })();
 (function migrateMe(){ if (STATS.players.__me || !STATS.importedFor || !STATS.players[STATS.importedFor]) return;
   const old=STATS.players[STATS.importedFor]; const me=meRec(old.name); mergeInto(me, old); delete STATS.players[STATS.importedFor]; STATS.importedFor="__me"; statSave(); })();
 const num = v => (v||0).toLocaleString();
@@ -2111,12 +2113,11 @@ function statsHtml(){ const list=statPlayers(), mk=myKey();
   if (!statSel || !list.some(([k])=>k===statSel)) statSel = list.some(([k])=>k===mk) ? mk : list[0][0];
   const since=new Date(STATS.since).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
   const chips=`<div class="stChips"><button data-sv="all" class="${statView==="all"?"on":""}">🏅 Everyone</button>${list.map(([k,r])=>`<button data-sp="${esc(k)}" class="${statView!=="all"&&statSel===k?"on":""}">${r.bot?"🤖 ":""}${k==="__me"?"⭐ You":esc(r.name)}</button>`).join("")}</div>`;
-  if (statView==="all") return STORE_WARN()+chips+boardHtml(list)+`<p class="stNote">Counted on this device since ${since}. Everyone in your games is tracked, bots included.</p>`;
+  if (statView==="all") return STORE_WARN()+linkHtml()+chips+boardHtml(list)+`<p class="stNote">Counted on this device since ${since}. Everyone in your games is tracked, bots included.</p>`;
   const r = allPlayers()[statSel], s=r.s;
   const hero=[["💸",s.land_bankrupt,"Bankrupts"],["🫘",s.land_beans,"BEANS"],["💎",s.land_bigboy,"Big Boys"],["🏆",s.wins,"Wins"]];
   const imp = r.imported ? `<p class="stNote">Includes earlier play from before the tracker: games, wins, puzzles solved, toss-ups won and BEANS landings were already being counted. Bankrupts, YOINK, SWAP, Mystery and Big Boy only show whether they ever happened (the 3 for Bankrupt is from Rock Bottom). Everything else starts counting now.</p>` : "";
-  return STORE_WARN()+chips+`<div class="stHero">${hero.map(([i,v,l])=>`<div><span>${i}</span><b>${num(v)}</b><small>${l}</small></div>`).join("")}</div>
-    ${statSel==="__me" ? linkHtml() : ""}
+  return STORE_WARN()+linkHtml()+chips+`<div class="stHero">${hero.map(([i,v,l])=>`<div><span>${i}</span><b>${num(v)}</b><small>${l}</small></div>`).join("")}</div>
     <h4 class="stH">Where the wheel landed</h4>${landHtml(r)}<div class="stGrid">${statSections(r)}</div>${imp}
     ${statSel!=="__me" && !r.bot ? `<p class="stNote">Was this you under another name? <button class="stMerge" data-smerge="${esc(statSel)}">That was me: add to my stats</button></p>` : statSel==="__me" ? `<p class="stNote">Everything you do on this device counts here, whatever name you play under${r.alias?` (last played as <b>${esc(r.alias)}</b>)`:""}.</p>` : ""}
     <p class="stNote">Counted on this device since ${since}. <button class="stReset" data-sreset="1">${resetArm>Date.now()?"Tap again to erase all stats":"Reset stats"}</button></p>`; }
@@ -2129,8 +2130,9 @@ const DEV = (()=>{ try{ let d=localStorage.getItem("asc-dev"); if (!d){ d=Math.r
 if (!STATS.linked) STATS.linked={};
 function devLabel(){ const ua=navigator.userAgent; return /iPhone|iPad/.test(ua)?"iPhone/iPad":/Android/.test(ua)?"Android phone":/Mac/.test(ua)?"Mac":/Windows/.test(ua)?"Windows PC":"Other device"; }
 function mySnap(){ const me=STATS.players.__me||{s:{},L:{}}; let nm=""; try{ nm=localStorage.getItem("ss-name")||""; }catch(e){}
-  return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since, ach:ACH, look:PREF.look||null, snd:PREF.snd||null, name:nm}; }
-function takeSnap(sn){ if (!sn || !sn.dev || sn.dev===DEV || typeof sn.s!=="object") return false; STATS.linked[sn.dev]={label:String(sn.label||"Device").slice(0,24), at:+sn.at||Date.now(), s:sn.s, L:sn.L||{}, alias:String(sn.alias||"").slice(0,16)};
+  const players={}; for (const [k,r] of Object.entries(STATS.players)) if (k!=="__me") players[k]={name:r.name, bot:!!r.bot, s:r.s, L:r.L||{}};
+  return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since, ach:ACH, look:PREF.look||null, snd:PREF.snd||null, name:nm, players}; }
+function takeSnap(sn){ if (!sn || !sn.dev || sn.dev===DEV || typeof sn.s!=="object") return false; STATS.linked[sn.dev]={label:String(sn.label||"Device").slice(0,24), at:+sn.at||Date.now(), s:sn.s, L:sn.L||{}, alias:String(sn.alias||"").slice(0,16), players:(sn.players&&typeof sn.players==="object")?sn.players:{}};
   if (sn.since) STATS.since=Math.min(STATS.since, +sn.since);
   // achievements: keep everything either device unlocked
   if (sn.ach && typeof sn.ach==="object"){ for (const [k,t] of Object.entries(sn.ach.got||{})) if (ACHS.some(a=>a[0]===k) && (!ACH.got[k] || t<ACH.got[k])) ACH.got[k]=+t||Date.now();
@@ -2210,7 +2212,8 @@ async function cloudInit(){ if (!window.claude || !window.claude.use) return;
 // players seen on your other devices, added into the Everyone list
 function allPlayers(){ const out={}; if (STATS.players.__me || Object.keys(STATS.linked||{}).length) out.__me=meView();
   for (const [k,r] of Object.entries(STATS.players)) if (k!=="__me") out[k]={...r, s:{...r.s}, L:{...(r.L||{})}};
-  for (const ps of Object.values(CLOUD.others||{})) for (const [k,r] of Object.entries(ps||{})){ if (k==="__me") continue; if (!out[k]) out[k]={name:r.name, bot:!!r.bot, s:{}, L:{}, last:r.last||0}; mergeInto(out[k], r); }
+  const extra=[...Object.values(CLOUD.others||{}), ...Object.values(STATS.linked||{}).map(l=>l.players||{})];
+  for (const ps of extra) for (const [k,r] of Object.entries(ps||{})){ if (k==="__me") continue; if (!out[k]) out[k]={name:r.name, bot:!!r.bot, s:{}, L:{}, last:r.last||0}; mergeInto(out[k], r); }
   return out; }
 function soundsHtml(){ return `<p class="stNote" style="margin:0 0 12px">Pick a sound for the big moments. Tap one to hear it. Or set the whole game to one style: ${VARS.map((v,i)=>`<button class="sndAll" data-sall="${i}">${v}</button>`).join("")}</p>
   <div class="sndList">${Object.entries(SND).filter(([k,d])=>d.main).map(([k,d])=>{ const cur=PREF.snd[k]===undefined?0:PREF.snd[k];
