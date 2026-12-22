@@ -1924,7 +1924,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.16.0";
+const GAME_VERSION = "1.16.1"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2430,21 +2430,34 @@ setTimeout(()=>{ cloudInit().catch(()=>{}); }, 0);
 .chFloat{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .chFloat span{position:absolute;font-size:44px;opacity:.13;animation:chDrift linear infinite;font-family:"Segoe UI Symbol","DejaVu Sans",serif}
 @keyframes chDrift{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
-.chLogo{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;position:relative}
-.chLogo b{width:clamp(42px,8vw,74px);height:clamp(42px,8vw,74px);display:grid;place-items:center;font:400 clamp(24px,5vw,46px) Bungee,sans-serif;border-radius:12px;box-shadow:0 6px 0 #0006;animation:chPop .5s backwards}
-.chLogo b:nth-child(odd){background:#efe3c8;color:#2a1a5a} .chLogo b:nth-child(even){background:#8f6fc4;color:#fff}
-.chLogo i{width:16px}
-@keyframes chPop{from{transform:translateY(-30px) scale(.6);opacity:0}}
-.chKing{font-size:clamp(70px,12vw,120px);line-height:1;filter:drop-shadow(0 10px 18px #0009);animation:chBob 3s ease-in-out infinite;font-family:"Segoe UI Symbol","DejaVu Sans",serif;color:#ffd54a}
+.chBeam{position:absolute;left:50%;top:-30%;width:60vmax;height:140vh;margin-left:-30vmax;transform-origin:50% 0;background:conic-gradient(from 168deg at 50% 0,transparent 0deg,#ffd54a38 12deg,transparent 24deg);filter:blur(6px);opacity:.7;pointer-events:none}
+.chBeam.b1{animation:chSweep 9s ease-in-out infinite alternate}
+.chBeam.b2{animation:chSweep 11s ease-in-out infinite alternate-reverse;background:conic-gradient(from 168deg at 50% 0,transparent 0deg,#ff7fd033 12deg,transparent 24deg)}
+@keyframes chSweep{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.chVig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 40%,#0008 100%);pointer-events:none}
+.chLogo{display:flex;gap:clamp(4px,.8vw,8px);justify-content:center;position:relative;filter:drop-shadow(0 18px 30px #000a);perspective:600px}
+.chLogo b{width:clamp(44px,8vw,78px);aspect-ratio:3/4;display:grid;place-items:center;font:400 clamp(26px,5.4vw,50px)/1 Bungee,sans-serif;border-radius:clamp(6px,.9vw,10px);transform:rotateY(90deg);animation:chFlip .55s cubic-bezier(.2,.9,.3,1.25) forwards,chWave 3.2s ease-in-out infinite}
+.chLogo b:nth-child(odd){background:linear-gradient(180deg,#fff 0%,#efe3c8 55%,#c9b98f 100%);color:#2a1a5a;box-shadow:0 5px 0 #8a7a52,inset 0 2px 0 #fff,0 0 0 2px #0002}
+.chLogo b:nth-child(even){background:linear-gradient(180deg,#fff3c2 0%,#ffd54a 50%,#c99a10 100%);color:#2a1a5a;box-shadow:0 5px 0 #8a6400,inset 0 2px 0 #fff8,0 0 24px #ffd54a80}
+.chLogo b:nth-child(1){animation-delay:.05s,.6s} .chLogo b:nth-child(2){animation-delay:.15s,.75s} .chLogo b:nth-child(3){animation-delay:.25s,.9s} .chLogo b:nth-child(4){animation-delay:.35s,1.05s} .chLogo b:nth-child(5){animation-delay:.45s,1.2s}
+@keyframes chFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
+@keyframes chWave{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.chKing{font-size:clamp(70px,12vw,120px);line-height:1;filter:drop-shadow(0 10px 18px #0009);animation:chBob 3s ease-in-out infinite;font-family:"Segoe UI Symbol","DejaVu Sans",serif;color:#ffd54a;position:relative}
 @keyframes chBob{50%{transform:translateY(-10px) rotate(-4deg)}}
-.chSub{color:#b9b0de;font-weight:800;margin-top:-6px;text-align:center}
-.chPlayBtn{font-size:24px!important;padding:14px 54px!important;border-radius:18px!important;animation:chPulse 2s ease-in-out infinite}
-@keyframes chPulse{50%{transform:scale(1.04)}}
-.chMenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(520px,100%)}
-.chMenu button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px!important;background:#ffffff12!important;color:#f3efff!important;box-shadow:inset 0 0 0 1px #ffffff24!important;border-radius:16px!important}
-.chMenu button span{font-size:26px} .chMenu button small{font-size:11px;color:#b9b0de;font-weight:700}
-.chFoot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;color:#b9b0de;font-size:12px;font-weight:700}
-.chFoot button{font-size:13px!important;padding:7px 12px!important}
+.chSub{color:#b9b0de;font-weight:900;letter-spacing:.16em;text-transform:uppercase;font-size:13px;text-align:center;position:relative}
+#chess .chPlayBtn{position:relative;font:400 clamp(28px,5vw,44px)/1 Bungee,sans-serif;letter-spacing:.14em;padding:clamp(16px,2.4vh,22px) clamp(56px,9vw,96px);border-radius:999px;background:linear-gradient(180deg,#fff2b8,#ffd54a 45%,#d99a10);color:#2a1a5a;box-shadow:0 8px 0 #7a5800,0 0 0 4px #fff3,0 0 40px #ffd54a8c;overflow:hidden;transition:transform .15s}
+#chess .chPlayBtn:hover{transform:translateY(-2px) scale(1.03)}
+#chess .chPlayBtn:active{transform:translateY(5px);box-shadow:0 3px 0 #7a5800,0 0 0 4px #fff3}
+#chess .chPlayBtn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff9,transparent);transform:skewX(-20deg);animation:chShine 3.4s ease-in-out infinite}
+@keyframes chShine{0%,60%{left:-60%}100%{left:130%}}
+.chMenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(560px,100%);position:relative}
+#chess .chMenu button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border-radius:18px;color:#f3efff;background:#2a1f55bf;backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px #ffffff22,0 10px 24px #0006;transition:transform .15s,box-shadow .15s}
+#chess .chMenu button:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #ffd54a,0 14px 28px #0007}
+.chMenu button span{font-size:28px;line-height:1} .chMenu button b{font-size:15px} .chMenu button small{font-size:12px;color:#b9b0de;font-weight:800;min-height:15px}
+.chFoot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(transparent,#0006);color:#b9b0de;font-size:13px;font-weight:800}
+#chess .chFoot button{font-size:13px;padding:7px 12px}
+.chVerTag{font-family:Bungee,sans-serif;font-weight:400;color:#2a1a5a;background:#ffd54a;border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
+@media (max-width:820px){ .chMenu{gap:8px} #chess .chMenu button{padding:10px 4px} .chMenu button span{font-size:22px} .chMenu button b{font-size:12px} .chMenu button small{font-size:10px} .chFoot{font-size:11px;padding:8px 10px} }
 /* game */
 .chTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px 6px}
 .chTop h2{margin:0;font-family:Bungee,sans-serif;font-weight:400;color:#ffd54a;font-size:22px;letter-spacing:.02em}
@@ -2524,13 +2537,13 @@ setTimeout(()=>{ cloudInit().catch(()=>{}); }, 0);
 </style>
 <div id="chess" class="hide" aria-label="Secret chess">
   <div class="chHome" id="chHome">
-    <div class="chFloat" id="chFloat"></div>
+    <div class="chFloat" id="chFloat"></div><div class="chBeam b1"></div><div class="chBeam b2"></div><div class="chVig"></div>
     <div class="chKing">&#9818;&#xFE0E;</div>
     <div class="chLogo"><b>C</b><b>H</b><b>E</b><b>S</b><b>S</b></div>
     <div class="chSub">You found the secret game</div>
-    <button class="chPlayBtn" id="chHomePlay" type="button">PLAY</button>
+    <button class="chPlayBtn" id="chHomePlay" type="button"><span>PLAY</span></button>
     <div class="chMenu"><button id="chHomeStats" type="button"><span>&#128202;</span><b>Stats</b><small id="chHomeRec">No games yet</small></button><button id="chHomeSet" type="button"><span>&#9881;&#65039;</span><b>Settings</b><small>Board and sound</small></button><button id="chHomeHow" type="button"><span>&#128214;</span><b>How to play</b><small>Quick rules</small></button></div>
-    <div class="chFoot"><button class="ghost" id="chHomeBack" type="button">&larr; Alphabet Soup Carousel</button><span id="chHomeVer"></span></div>
+    <div class="chFoot"><button class="ghost" id="chHomeBack" type="button">&larr; Alphabet Soup Carousel</button><span class="chVerTag" id="chHomeVer" title="Back to Alphabet Soup Carousel"></span></div>
   </div>
   <div id="chGame" class="hide">
     <div class="chTop"><h2 id="chTitle">&#9822; Chess<small id="chSubT"></small></h2><button class="ghost" id="chMenuBtn" type="button">&larr; Menu</button></div>
@@ -2675,7 +2688,7 @@ const el = id => document.getElementById(id), escH=t=>String(t).replace(/[&<>"']
 const myName = () => { try{ return (localStorage.getItem("ss-name")||"").trim().slice(0,16) || "Player"; }catch(e){ return "Player"; } };
 const G = { s:startPos(), hist:[], sans:[], keys:{}, sel:-1, moves:[], flip:false, mode:"ai", lvl:2, me:"w", over:null, last:null, thinking:false, viewOver:true, recorded:false, oppName:"", plies:[] };
 function show(which){ el("chHome").classList.toggle("hide", which!=="home"); el("chGame").classList.toggle("hide", which!=="game"); if (which==="home") homeExtras(); }
-function homeExtras(){ el("chHomeVer").textContent = typeof GAME_VERSION!=="undefined" ? "v"+GAME_VERSION : "";
+function homeExtras(){ const lg=document.querySelector("#chess .chLogo"); if (lg){ lg.querySelectorAll("b").forEach(b=>{ b.style.animation="none"; void b.offsetWidth; b.style.animation=""; }); } el("chHomeVer").textContent = window.__ASC_VER ? "v"+window.__ASC_VER : "";
   el("chHomeRec").textContent = CST.games ? CST.wins+"W "+CST.losses+"L "+CST.draws+"D" : "No games yet";
   const f=el("chFloat"); if (!f.children.length){ const g="\u265A\u265B\u265C\u265D\u265E\u265F\u2654\u2655\u2656\u2657\u2658\u2659"; let h="";
     for (let i=0;i<14;i++) h+=`<span style="left:${Math.random()*96}%;animation-duration:${14+Math.random()*16}s;animation-delay:-${Math.random()*20}s;font-size:${30+Math.random()*40}px">${g[i%g.length]}${VS}</span>`; f.innerHTML=h; } }
@@ -2853,7 +2866,7 @@ el("chNet").addEventListener("click", e=>{ if (e.target.closest("#chDrawYes")) a
 el("chMenuBtn").onclick=()=>{ if (G.mode==="online" && NET.live && !G.over){ if (!confirmLeave()) return; } if (G.mode==="online") netLeave(); show("home"); };
 let leaveArm=0; function confirmLeave(){ if (leaveArm>Date.now()) return true; leaveArm=Date.now()+3000; el("chMenuBtn").textContent="Tap again to leave"; setTimeout(()=>{ el("chMenuBtn").innerHTML="&larr; Menu"; },3000); return false; }
 // home buttons
-el("chHomePlay").onclick=openSetup; el("chHomeBack").onclick=()=>closeChess();
+el("chHomePlay").onclick=openSetup; el("chHomeBack").onclick=el("chHomeVer").onclick=()=>closeChess();
 el("chHomeStats").onclick=()=>panel("Stats", statsHtml()); el("chHomeSet").onclick=()=>panel("Settings", settingsHtml()); el("chHomeHow").onclick=()=>panel("How to play", howHtml());
 function panel(h, body){ el("chPanelH").textContent=h; el("chPanelBody").innerHTML=body; el("chPanel").classList.remove("hide"); }
 el("chPanelClose").onclick=()=>{ el("chPanel").classList.add("hide"); homeExtras(); };
