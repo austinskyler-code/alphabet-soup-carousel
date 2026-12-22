@@ -1911,7 +1911,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.13.2";
+const GAME_VERSION = "1.13.3";
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2128,9 +2128,20 @@ function boardHtml(list){ const ps=list.map(([k,r])=>r);
 const DEV = (()=>{ try{ let d=localStorage.getItem("asc-dev"); if (!d){ d=Math.random().toString(36).slice(2,10); localStorage.setItem("asc-dev",d); } return d; }catch(e){ return "nodev"; } })();
 if (!STATS.linked) STATS.linked={};
 function devLabel(){ const ua=navigator.userAgent; return /iPhone|iPad/.test(ua)?"iPhone/iPad":/Android/.test(ua)?"Android phone":/Mac/.test(ua)?"Mac":/Windows/.test(ua)?"Windows PC":"Other device"; }
-function mySnap(){ const me=STATS.players.__me||{s:{},L:{}}; return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since}; }
+function mySnap(){ const me=STATS.players.__me||{s:{},L:{}}; let nm=""; try{ nm=localStorage.getItem("ss-name")||""; }catch(e){}
+  return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since, ach:ACH, look:PREF.look||null, snd:PREF.snd||null, name:nm}; }
 function takeSnap(sn){ if (!sn || !sn.dev || sn.dev===DEV || typeof sn.s!=="object") return false; STATS.linked[sn.dev]={label:String(sn.label||"Device").slice(0,24), at:+sn.at||Date.now(), s:sn.s, L:sn.L||{}, alias:String(sn.alias||"").slice(0,16)};
-  if (sn.since) STATS.since=Math.min(STATS.since, +sn.since); statSave(); return true; }
+  if (sn.since) STATS.since=Math.min(STATS.since, +sn.since);
+  // achievements: keep everything either device unlocked
+  if (sn.ach && typeof sn.ach==="object"){ for (const [k,t] of Object.entries(sn.ach.got||{})) if (ACHS.some(a=>a[0]===k) && (!ACH.got[k] || t<ACH.got[k])) ACH.got[k]=+t||Date.now();
+    for (const [k,v] of Object.entries(sn.ach.n||{})) if ((ACH.n[k]||0)<+v) ACH.n[k]=+v; achSave(); }
+  // looks and sounds: a device that was never customized takes them from the other one
+  const fresh = !PREF.look || !Object.keys(PREF.look).length;
+  if (fresh && sn.look && typeof sn.look==="object"){ PREF.look=Object.assign({}, sn.look); try{ applyLook(); sendCos(); }catch(e){} }
+  if ((!PREF.snd || !Object.keys(PREF.snd).length) && sn.snd && typeof sn.snd==="object") PREF.snd=Object.assign({}, sn.snd);
+  savePrefs();
+  if (sn.name){ let had=""; try{ had=localStorage.getItem("ss-name")||""; }catch(e){} if (!had){ try{ localStorage.setItem("ss-name", String(sn.name).slice(0,16)); }catch(e){} if ($("nameIn")) $("nameIn").value=String(sn.name).slice(0,16); } }
+  statSave(); try{ if (!$("title").classList.contains("hide")) titleExtras(); }catch(e){} return true; }
 function meView(){ const own=STATS.players.__me||{name:"You",me:true,s:{},L:{}}; const v={...own, s:{...own.s}, L:{...own.L}};
   Object.values(STATS.linked||{}).forEach(sn=>mergeInto(v, {s:sn.s, L:sn.L})); return v; }
 let linkState=null; // {mode:"host"|"join", code, status}
@@ -2144,7 +2155,7 @@ async function linkStart(asHost, codeIn){ const c = asHost ? Array.from({length:
   const send=()=>{ try{ cl.publish(topic, JSON.stringify({k:"snap", snap:mySnap()})); }catch(e){} };
   cl.on("connect", ()=>{ cl.subscribe(topic); linkState.status = asHost ? "Waiting for your other device… enter this code there." : "Linking…"; refreshStats(); send(); });
   cl.on("message", (t,buf)=>{ let d; try{ d=JSON.parse(buf.toString()); }catch(e){ return; } if (!d || d.k!=="snap" || !d.snap || d.snap.dev===DEV) return;
-    if (takeSnap(d.snap)){ if (!got){ got=true; send(); } linkState.status="Linked with your "+(d.snap.label||"other device")+"! Your stats now include both."; refreshStats(); setTimeout(()=>{ try{ cl.end(true); }catch(e){} }, 4000); } });
+    if (takeSnap(d.snap)){ if (!got){ got=true; send(); } linkState.status="Linked with your "+(d.snap.label||"other device")+"! Stats, achievements and looks are now shared."; refreshStats(); setTimeout(()=>{ try{ cl.end(true); }catch(e){} }, 4000); } });
   cl.on("error", ()=>{});
   const iv=setInterval(()=>{ if (got || !linkState || linkState.code!==c){ clearInterval(iv); return; } send(); }, 2000);
   setTimeout(()=>{ clearInterval(iv); if (!got){ try{ cl.end(true); }catch(e){} if (linkState && linkState.code===c){ linkState.status="Timed out. Try again, or use copy-and-paste."; refreshStats(); } } }, 180000); }
@@ -2154,7 +2165,7 @@ function refreshStats(){ if ($("infoModal").classList.contains("statsMode") && !
 function linkHtml(){ const devs=Object.values(STATS.linked||{});
   const acct = CLOUD && CLOUD.ready ? `<p class="stLinked">☁️ <b>Saved to your Claude account.</b> On the Claude link, your phone and computer share stats automatically. Use a link code below to bring in stats from the website or the downloaded file.</p>` : "";
   return `<section class="stLink"><h4>📱💻 Link your devices</h4>
-   <p>Each device keeps its own stats. Link them and each one adds the other's numbers into ⭐ You. Link again any time to bring them up to date. Nothing gets counted twice.</p>
+   <p>Each device keeps its own stats. Link them and each one adds the other's numbers into ⭐ You, picks up the other's achievements, and a device you haven't customized yet copies your looks. Link again any time to bring them up to date. Nothing gets counted twice.</p>
    ${acct}
    ${devs.length?`<p class="stLinked">Linked: ${devs.map(d=>`<b>${esc(d.label)}</b> (updated ${new Date(d.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})})`).join(", ")}</p>`:""}
    <div class="stLinkRow"><button data-lk="host">Get a link code</button><span>or</span><input id="lkIn" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false"><button data-lk="join">Link</button></div>
