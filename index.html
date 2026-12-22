@@ -1911,7 +1911,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.13.0";
+const GAME_VERSION = "1.13.1";
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2107,7 +2107,7 @@ let statSel=null, statView="me", resetArm=0;
 function statPlayers(){ return Object.entries(allPlayers()).sort((a,b)=>(b[0]==="__me")-(a[0]==="__me") || (b[1].s.games||0)-(a[1].s.games||0) || (b[1].last||0)-(a[1].last||0)); }
 function myKey(){ return "__me"; }
 function statsHtml(){ const list=statPlayers(), mk=myKey();
-  if (!list.length) return STORE_WARN()+`<div class="stEmpty"><div style="font-size:46px">📊</div><b>No stats yet</b><small>Play a game and every spin, letter, Bankrupt and BEANS gets counted here.</small></div>`;
+  if (!list.length) return STORE_WARN()+`<div class="stEmpty"><div style="font-size:46px">📊</div><b>No stats yet</b><small>Play a game and every spin, letter, Bankrupt and BEANS gets counted here. Already played on another device? Link it below to bring those stats here.</small></div>`+linkHtml();
   if (!statSel || !list.some(([k])=>k===statSel)) statSel = list.some(([k])=>k===mk) ? mk : list[0][0];
   const since=new Date(STATS.since).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
   const chips=`<div class="stChips"><button data-sv="all" class="${statView==="all"?"on":""}">🏅 Everyone</button>${list.map(([k,r])=>`<button data-sp="${esc(k)}" class="${statView!=="all"&&statSel===k?"on":""}">${r.bot?"🤖 ":""}${k==="__me"?"⭐ You":esc(r.name)}</button>`).join("")}</div>`;
