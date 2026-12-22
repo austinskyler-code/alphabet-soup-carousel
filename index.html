@@ -570,7 +570,7 @@ html.phone .tFoot{font-size:11px;padding:8px 10px} html.phone .tCount{display:no
 #game .board .cell.sIn.sHas{background:#fff!important;color:#2a1a7a!important}
 #game .board .cell.sCur{box-shadow:inset 0 0 0 3px #ffb800,0 0 14px #ffd54a!important;animation:sCurPulse 1s ease-in-out infinite}
 @keyframes sCurPulse{50%{box-shadow:inset 0 0 0 3px #ffb800,0 0 3px #ffd54a}}
-.stLink{margin:0 0 16px;background:#ffffff0c;border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px #ffffff14}
+.stLink{margin:0 0 6px;background:#ffffff0c;border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px #ffffff14}
 .stLink h4{margin:0 0 6px;font-size:14px;color:var(--gold)} .stLink p{font-size:13px;color:var(--dim);margin:6px 0;line-height:1.45}
 .stLinkRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .stLinkRow button{min-height:0;padding:7px 12px;font-size:13px;border-radius:10px}
@@ -600,6 +600,17 @@ html.phone .tFoot{font-size:11px;padding:8px 10px} html.phone .tCount{display:no
 .sVal{font-style:normal;color:var(--gold);font-size:12px;font-weight:800;min-width:42px;text-align:right}
 .sFoot{margin:6px 2px 0;font-size:11px;color:var(--dim);text-align:center}
 html.phone .sCt input[type=range]{width:90px} html.phone .sTx small{display:none}
+.sQuick button.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px;padding:9px}
+.sQuick button.wide span{font-size:18px}
+#infoModal.linkMode .infoCard{max-width:620px!important;height:auto!important;max-height:calc(100dvh - 40px)}
+#infoModal.linkMode .infoBody{overflow:auto;display:block}
+.stClean{margin:0 0 16px;background:#ffd54a14;border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px #ffd54a55}
+.stClean h4{margin:0 0 6px;font-size:14px;color:var(--gold)} .stClean p{font-size:13px;color:var(--dim);margin:0 0 10px;line-height:1.45}
+.stCleanList{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.stCleanList label{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#ffffff12;cursor:pointer;font-size:13px}
+.stCleanList small{color:var(--dim)} .stCleanList input{accent-color:var(--gold);width:16px;height:16px}
+.stCleanGo{min-height:0;padding:7px 16px;font-size:13px;border-radius:10px}
+@media (max-width:520px){.stHero{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* sound picker */
 .sndList{display:grid;gap:8px}
 .sndRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:12px;background:#ffffff0c;box-shadow:inset 0 0 0 1px #ffffff14;flex-wrap:wrap}
@@ -1887,7 +1898,7 @@ function renderOver(){ const o=$("over");
 function tglHtml(key,on){ return `<button class="tgl ${on?"on":""}" data-pref="${key}" type="button"><i></i></button>`; }
 function renderSettings(){ const host = isHost && S && S.players.some(p=>p.bot);
   const row=(ic,label,hint,ctrl)=>`<div class="sRow"><span class="sIc">${ic}</span><span class="sTx"><b>${label}</b>${hint?`<small>${hint}</small>`:""}</span><span class="sCt">${ctrl}</span></div>`;
-  $("setBody").innerHTML = `<div class="sQuick"><button id="openLook" type="button"><span>🎨</span>Customize look</button><button id="openSnd" type="button"><span>🎵</span>Sound effects</button></div>
+  $("setBody").innerHTML = `<div class="sQuick"><button id="openLook" type="button"><span>🎨</span>Customize look</button><button id="openSnd" type="button"><span>🎵</span>Sound effects</button><button id="openLink" type="button" class="wide"><span>📱💻</span>Link devices</button></div>
   <section class="sCard"><h4>🔊 Sound</h4>
     ${row("🔉","Volume","",`<input type="range" min="0" max="100" value="${PREF.vol}" data-prefr="vol" ${PREF.mute?"disabled":""}><em class="sVal" id="volVal">${PREF.mute?"Muted":PREF.vol+"%"}</em>`)}
     ${row("🔇","Mute everything","",tglHtml("mute",PREF.mute))}
@@ -1904,14 +1915,15 @@ function renderSettings(){ const host = isHost && S && S.players.some(p=>p.bot);
 $("gear").onclick=()=>{ const p=$("setPanel"); p.classList.toggle("hide"); if (!p.classList.contains("hide")) renderSettings(); };
 document.addEventListener("pointerdown", e=>{ const p=$("setPanel"); if (!p.classList.contains("hide") && !e.target.closest("#setPanel,#gear")) p.classList.add("hide"); });
 $("setPanel").addEventListener("click", e=>{ if (e.target.closest("#openLook")){ $("setPanel").classList.add("hide"); openLook(); return; }
-  if (e.target.closest("#openSnd")){ $("setPanel").classList.add("hide"); openSounds(); return; } const t=e.target.closest("[data-pref],[data-prefs]"); if (!t) return;
+  if (e.target.closest("#openSnd")){ $("setPanel").classList.add("hide"); openSounds(); return; }
+  if (e.target.closest("#openLink")){ $("setPanel").classList.add("hide"); openLinkPanel(); return; } const t=e.target.closest("[data-pref],[data-prefs]"); if (!t) return;
   if (t.dataset.pref) PREF[t.dataset.pref]=!PREF[t.dataset.pref]; else PREF.speed=t.dataset.prefs;
   savePrefs(); renderSettings(); if (S && S.phase!=="lobby") renderBoard(); });
 $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.prefr){ PREF[t.dataset.prefr]=+t.value; savePrefs(); const v=$("volVal"); if (v && t.dataset.prefr==="vol") v.textContent=t.value+"%"; } });
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.13.7";
+const GAME_VERSION = "1.14.0";
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -1946,24 +1958,24 @@ $("infoBody").addEventListener("click", e=>{ if (!$("infoModal").classList.conta
   if (o){ PREF.snd[o.dataset.sk]=+o.dataset.si; savePrefs(); play(o.dataset.sk); }
   else if (all){ const i=+all.dataset.sall; Object.keys(SND).forEach(k=>PREF.snd[k]=i); savePrefs(); play("solve"); }
   else return; const sc=$("infoBody").scrollTop; $("infoBody").innerHTML=soundsHtml(); $("infoBody").scrollTop=sc; });
-$("infoBody").addEventListener("click", e=>{ if (!$("infoModal").classList.contains("statsMode")) return;
-  const sp=e.target.closest("[data-sp]"), sv=e.target.closest("[data-sv]"), rs=e.target.closest("[data-sreset]"), mg=e.target.closest("[data-smerge]");
-  const lk=e.target.closest("[data-lk]");
-  if (lk){ const a=lk.dataset.lk;
+$("infoBody").addEventListener("click", e=>{ const lk=e.target.closest("[data-lk]"); if (!lk) return;
+  { const a=lk.dataset.lk;
     if (a==="host") linkStart(true); else if (a==="join") linkStart(false, ($("lkIn")||{}).value);
     else if (a==="copy"){ const c=snapCode(); navigator.clipboard && navigator.clipboard.writeText(c).then(()=>{ lk.textContent="Copied!"; }).catch(()=>{ const i=$("lkPaste"); if (i){ i.value=c; i.select(); } }); }
     else if (a==="paste"){ const ok=pasteCode(($("lkPaste")||{}).value); let pv=""; try{ pv=JSON.parse(decodeURIComponent(escape(atob(String(($("lkPaste")||{}).value||"").trim().slice(5))))).ver||""; }catch(e){}
     linkState={mode:"paste", status: !ok ? "That code didn't work. Copy it again and paste the whole thing." : (!pv || verNum(pv)<verNum(GAME_VERSION)) ? "Added, but that code came from an older version, so it may be missing some stats. Reload the other device until it shows v"+GAME_VERSION+", copy a new code and add it again." : "Added! Your stats now include that device."}; refreshStats(); }
-    return; }
-  if (mg){ const k=mg.dataset.smerge, src=STATS.players[k]; if (src && k!=="__me"){ mergeInto(meRec(), src); delete STATS.players[k]; statSave(); statSel="__me"; statView="me"; } }
-  else if (sp){ statView="me"; statSel=sp.dataset.sp; } else if (sv){ statView="all"; }
+    return; } });
+$("infoBody").addEventListener("click", e=>{ if (!$("infoModal").classList.contains("statsMode") || $("infoModal").classList.contains("sndMode")) return;
+  const rs=e.target.closest("[data-sreset]"), cl=e.target.closest("[data-clean]");
+  if (cl){ const picked=[...$("infoBody").querySelectorAll("[data-cn]")].filter(x=>x.checked).map(x=>x.dataset.cn);
+    for (const [k,r] of oldNames()){ if (picked.includes(k)) mergeInto(meRec(), r); delete STATS.players[k]; } statSave(); }
   else if (rs){ if (resetArm>Date.now()){ STATS.players={}; STATS.linked={}; STATS.since=Date.now(); STATS.importedFor=null; statSave(); resetArm=0; } else { resetArm=Date.now()+4000; setTimeout(()=>{ if ($("infoModal").classList.contains("statsMode")) $("infoBody").innerHTML=statsHtml(); }, 4100); } }
   else return;
-  const sc=$("infoBody").querySelector(".stScroll"); $("infoBody").innerHTML=statsHtml(); });
-$("infoBody").addEventListener("click", e=>{ if ($("infoModal").classList.contains("statsMode")) return; const f=e.target.closest("[data-f]"), a=e.target.closest("[data-a]"); if (!f && !a) return;
+  $("infoBody").innerHTML=statsHtml(); });
+$("infoBody").addEventListener("click", e=>{ if ($("infoModal").classList.contains("statsMode") || $("infoModal").classList.contains("linkMode")) return; const f=e.target.closest("[data-f]"), a=e.target.closest("[data-a]"); if (!f && !a) return;
   if (f) achFilter=f.dataset.f; if (a) achSel = achSel===a.dataset.a ? null : a.dataset.a;
   const sc=$("infoBody").querySelector(".achScroll"), y=sc?sc.scrollTop:0; $("infoBody").innerHTML=achHtml(); const sc2=$("infoBody").querySelector(".achScroll"); if (sc2) sc2.scrollTop=y; });
-$("infoClose").onclick=()=>{ $("infoModal").classList.add("hide"); $("infoModal").classList.remove("achMode","statsMode","sndMode"); if (!$("title").classList.contains("hide")) titleExtras(); };
+$("infoClose").onclick=()=>{ $("infoModal").classList.add("hide"); $("infoModal").classList.remove("achMode","statsMode","sndMode","linkMode"); if (!$("title").classList.contains("hide")) titleExtras(); };
 $("infoModal").addEventListener("click", e=>{ if (e.target.id==="infoModal") $("infoModal").classList.add("hide"); });
 
 // ===================================================================== achievements (each player's own, saved in their browser)
@@ -2063,7 +2075,7 @@ function statCheck(){ if (!S || !S.ev || !S.evSid) return; const src=STATS.src;
   if (src.sid!==S.evSid){ // a new hosting session: start from here (don't double count anything already in the log when we arrived)
     src.sid=S.evSid; src.last = S.phase==="lobby" ? 0 : (S.evN||0); }
   let changed=false;
-  for (const e of S.ev){ if (e.i<=src.last) continue; src.last=e.i; changed=true; const r = e.id && e.id===myId ? meRec(e.n) : srec(e.n, e.b);
+  for (const e of S.ev){ if (e.i<=src.last) continue; src.last=e.i; if (!(e.id && e.id===myId)) continue; changed=true; const r = meRec(e.n);
     switch(e.t){
       case "spin": sadd(r,"spins"); sadd(r,"powerSum",Math.round((e.pw||0)*100)); smax(r,"hardest",Math.round((e.pw||0)*100)); if ((e.pw||0)>=.95) sadd(r,"maxSpins"); break;
       case "land": sadd(r,"land_"+e.w); if (e.w==="cash"||e.w==="beans"||e.w==="mystery") smax(r,"bestWedge",e.v||0); break;
@@ -2088,6 +2100,8 @@ function statCheck(){ if (!S || !S.ev || !S.evSid) return; const src=STATS.src;
   if (changed) statSave(); }
 (function claimName(){ if (STATS.players.__me) return; let nm=""; try{ nm=localStorage.getItem("ss-name")||""; }catch(e){} const k=skey(nm);
   if (nm && STATS.players[k] && !STATS.players[k].bot){ const me=meRec(STATS.players[k].name); mergeInto(me, STATS.players[k]); delete STATS.players[k]; if (STATS.importedFor===k) STATS.importedFor="__me"; statSave(); } })();
+(function dropBots(){ let ch=false; for (const [k,r] of Object.entries(STATS.players)) if (k!=="__me" && r.bot){ delete STATS.players[k]; ch=true; }
+  for (const l of Object.values(STATS.linked||{})) if (l && l.players && Object.keys(l.players).length){ l.players={}; ch=true; } if (ch) statSave(); })();
 (function migrateMe(){ if (STATS.players.__me || !STATS.importedFor || !STATS.players[STATS.importedFor]) return;
   const old=STATS.players[STATS.importedFor]; const me=meRec(old.name); mergeInto(me, old); delete STATS.players[STATS.importedFor]; STATS.importedFor="__me"; statSave(); })();
 const num = v => (v||0).toLocaleString();
@@ -2109,19 +2123,18 @@ function landHtml(r){ const s=r.s, tot=LANDS.reduce((t,[k])=>t+(s[k]||0),0)||1, 
 let statSel=null, statView="me", resetArm=0;
 function statPlayers(){ return Object.entries(allPlayers()).sort((a,b)=>(b[0]==="__me")-(a[0]==="__me") || (b[1].s.games||0)-(a[1].s.games||0) || (b[1].last||0)-(a[1].last||0)); }
 function myKey(){ return "__me"; }
-function statsHtml(){ const list=statPlayers(), mk=myKey();
-  if (!list.length) return STORE_WARN()+`<div class="stEmpty"><div style="font-size:46px">📊</div><b>No stats yet</b><small>Play a game and every spin, letter, Bankrupt and BEANS gets counted here. Already played on another device? Link it below to bring those stats here.</small></div>`+linkHtml();
-  if (!statSel || !list.some(([k])=>k===statSel)) statSel = list.some(([k])=>k===mk) ? mk : list[0][0];
+function oldNames(){ return Object.entries(STATS.players).filter(([k,r])=>k!=="__me" && !r.bot); }
+function cleanupHtml(){ const ol=oldNames(); if (!ol.length) return "";
+  return `<section class="stClean"><h4>🧹 Old names found on this device</h4><p>Earlier versions kept stats for every name separately. Tick the names that were you and they'll be added to your stats. The rest get removed. Stats only ever track you from now on.</p>
+   <div class="stCleanList">${ol.map(([k,r])=>`<label><input type="checkbox" data-cn="${esc(k)}"> <b>${esc(r.name)}</b> <small>${num(r.s.games)} game${(r.s.games||0)===1?"":"s"}</small></label>`).join("")}</div>
+   <button class="stCleanGo" data-clean="1">Done</button></section>`; }
+function statsHtml(){ const r = (STATS.players.__me || Object.keys(STATS.linked||{}).length) ? meView() : null;
   const since=new Date(STATS.since).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
-  const chips=`<div class="stChips"><button data-sv="all" class="${statView==="all"?"on":""}">🏅 Everyone</button>${list.map(([k,r])=>`<button data-sp="${esc(k)}" class="${statView!=="all"&&statSel===k?"on":""}">${r.bot?"🤖 ":""}${k==="__me"?"⭐ You":esc(r.name)}</button>`).join("")}</div>`;
-  if (statView==="all") return STORE_WARN()+linkHtml()+chips+boardHtml(list)+`<p class="stNote">Counted on this device since ${since}. Everyone in your games is tracked, bots included.</p>`;
-  const r = allPlayers()[statSel], s=r.s;
-  const hero=[["💸",s.land_bankrupt,"Bankrupts"],["🫘",s.land_beans,"BEANS"],["💎",s.land_bigboy,"Big Boys"],["🏆",s.wins,"Wins"]];
-  const imp = r.imported ? `<p class="stNote">Includes earlier play from before the tracker: games, wins, puzzles solved, toss-ups won and BEANS landings were already being counted. Bankrupts, YOINK, SWAP, Mystery and Big Boy only show whether they ever happened (the 3 for Bankrupt is from Rock Bottom). Everything else starts counting now.</p>` : "";
-  return STORE_WARN()+linkHtml()+chips+`<div class="stHero">${hero.map(([i,v,l])=>`<div><span>${i}</span><b>${num(v)}</b><small>${l}</small></div>`).join("")}</div>
-    <h4 class="stH">Where the wheel landed</h4>${landHtml(r)}<div class="stGrid">${statSections(r)}</div>${imp}
-    ${statSel!=="__me" && !r.bot ? `<p class="stNote">Was this you under another name? <button class="stMerge" data-smerge="${esc(statSel)}">That was me: add to my stats</button></p>` : statSel==="__me" ? `<p class="stNote">Everything you do on this device counts here, whatever name you play under${r.alias?` (last played as <b>${esc(r.alias)}</b>)`:""}.</p>` : ""}
-    <p class="stNote">Counted on this device since ${since}. <button class="stReset" data-sreset="1">${resetArm>Date.now()?"Tap again to erase all stats":"Reset stats"}</button></p>`; }
+  if (!r) return STORE_WARN()+cleanupHtml()+`<div class="stEmpty"><div style="font-size:46px">📊</div><b>No stats yet</b><small>Play a game and every spin, letter, Bankrupt and BEANS you get is counted here. Played on another device? Go to Settings → Link devices to bring those stats here.</small></div>`;
+  const s=r.s, hero=[["💸",s.land_bankrupt,"Bankrupts"],["🫘",s.land_beans,"BEANS"],["💎",s.land_bigboy,"Big Boys"],["🏆",s.wins,"Wins"]];
+  return STORE_WARN()+cleanupHtml()+`<div class="stHero">${hero.map(([i,v,l])=>`<div><span>${i}</span><b>${num(v)}</b><small>${l}</small></div>`).join("")}</div>
+    <h4 class="stH">Where the wheel landed</h4>${landHtml(r)}<div class="stGrid">${statSections(r)}</div>
+    <p class="stNote">Everything you do counts here, whatever name you play under. Counted since ${since}${Object.keys(STATS.linked||{}).length?", including your linked devices":""}. <button class="stReset" data-sreset="1">${resetArm>Date.now()?"Tap again to erase all stats":"Reset stats"}</button></p>`; }
 function boardHtml(list){ const ps=list.map(([k,r])=>r);
   const rows=[["Games","games"],["Wins","wins"],["Bankrupts","land_bankrupt"],["BEANS","land_beans"],["Big Boys landed","land_bigboy"],["Big Boys cashed","bigboyPaid"],["YOINKs","land_yoink"],["SWAPs","land_swap"],["Mystery","land_mystery"],["Lose a Turn","land_lose"],["Career winnings","money",1],["Best game","best",1],["Lost to Bankrupt","bankruptLost",1],["Rounds solved","roundsWon"],["Toss-ups won","tossWins"],["Bonus rounds won","bonusWon"],["Wrong guesses","wrongSolves"],["Letters revealed","lettersShown"],["Vowels bought","vowels"],["Spins","spins"],["Ran out of time","timeouts"]];
   return `<div class="stBoard"><table><thead><tr><th></th>${ps.map(r=>`<th>${r.bot?"🤖 ":""}${r.me?"⭐ You":esc(r.name)}</th>`).join("")}</tr></thead><tbody>${rows.map(([l,k,m])=>{ const vals=ps.map(r=>r.s[k]||0), top=Math.max(...vals);
@@ -2131,7 +2144,7 @@ const DEV = (()=>{ try{ let d=localStorage.getItem("asc-dev"); if (!d){ d=Math.r
 if (!STATS.linked) STATS.linked={};
 function devLabel(){ const ua=navigator.userAgent; return /iPhone|iPad/.test(ua)?"iPhone/iPad":/Android/.test(ua)?"Android phone":/Mac/.test(ua)?"Mac":/Windows/.test(ua)?"Windows PC":"Other device"; }
 function mySnap(){ const me=STATS.players.__me||{s:{},L:{}}; let nm=""; try{ nm=localStorage.getItem("ss-name")||""; }catch(e){}
-  const players={}; for (const [k,r] of Object.entries(STATS.players)) if (k!=="__me") players[k]={name:r.name, bot:!!r.bot, s:r.s, L:r.L||{}};
+  const players={};
   return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since, ach:ACH, look:PREF.look||null, snd:PREF.snd||null, name:nm, players, linked:STATS.linked||{}, ver:GAME_VERSION}; }
 function takeSnap(sn){ if (!sn || !sn.dev || sn.dev===DEV || typeof sn.s!=="object") return false;
   // pass-along: everything the other device had linked comes too, one copy per device (newest wins), never our own
@@ -2172,11 +2185,12 @@ async function linkStart(asHost, codeIn){ const c = asHost ? Array.from({length:
 const verNum = v => String(v||"0").split(".").reduce((t,x)=>t*1000+(+x||0),0);
 function snapCode(){ try{ return "ASC1:"+btoa(unescape(encodeURIComponent(JSON.stringify(mySnap())))); }catch(e){ return ""; } }
 function pasteCode(txt){ try{ const t=String(txt||"").trim(); if (!t.startsWith("ASC1:")) return false; return takeSnap(JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))))); }catch(e){ return false; } }
-function refreshStats(){ if ($("infoModal").classList.contains("statsMode") && !$("infoModal").classList.contains("sndMode")){ const sc=$("infoBody").scrollTop; $("infoBody").innerHTML=statsHtml(); $("infoBody").scrollTop=sc; } }
+function refreshStats(){ if ($("infoModal").classList.contains("linkMode")){ $("infoBody").innerHTML=linkHtml(); return; }
+  if ($("infoModal").classList.contains("statsMode") && !$("infoModal").classList.contains("sndMode")){ const sc=$("infoBody").scrollTop; $("infoBody").innerHTML=statsHtml(); $("infoBody").scrollTop=sc; } }
 function linkHtml(){ const devs=Object.values(STATS.linked||{});
   const acct = CLOUD && CLOUD.ready ? `<p class="stLinked">☁️ <b>Saved to your Claude account.</b> On the Claude link, your phone and computer share stats automatically. Use a link code below to bring in stats from the website or the downloaded file.</p>` : "";
-  return `<section class="stLink"><h4>📱💻 Link your devices</h4>
-   <p>Each device keeps its own stats. Link them and each one adds the other's numbers into ⭐ You, picks up the other's achievements, and a device you haven't customized yet copies your looks. Link again any time to bring them up to date. Nothing gets counted twice.</p>
+  return `<section class="stLink">
+   <p>Each device keeps its own stats. Link them and each one adds the other's numbers into your stats, picks up the other's achievements, and a device you haven't customized yet copies your looks. Link again any time to bring them up to date. Nothing gets counted twice.</p>
    ${acct}
    ${devs.length?`<p class="stLinked">Linked: ${devs.map(d=>`<b>${esc(d.label)}</b> (updated ${new Date(d.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})})`).join(", ")}</p>`:""}
    <div class="stLinkRow"><button data-lk="host">Get a link code</button><span>or</span><input id="lkIn" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false"><button data-lk="join">Link</button></div>
@@ -2194,7 +2208,7 @@ function cloudDoc(dev){ return CLOUD.db.doc("data/users/"+CLOUD.uid+"/dev_"+dev)
 async function cloudPush(){ if (!CLOUD.ready) return; try{
   let nm=""; try{ nm=localStorage.getItem("ss-name")||""; }catch(e){}
   const own={ s:(STATS.players.__me||{}).s||{}, L:(STATS.players.__me||{}).L||{} };
-  const others={}; for (const [k,r] of Object.entries(STATS.players)) if (k!=="__me") others[k]={name:r.name, bot:!!r.bot, s:r.s, L:r.L||{}, last:r.last||0};
+  const others={};
   await cloudDoc(DEV).set({ at:Date.now(), label:devLabel(), me:JSON.stringify(own), players:JSON.stringify(others), since:STATS.since||Date.now(),
     ach:JSON.stringify(ACH), prefs:JSON.stringify(PREF), used:[...USED].slice(-8000).join(","), name:nm });
   CLOUD.status="saved"; }catch(e){ CLOUD.status="error"; } }
@@ -2219,7 +2233,8 @@ async function cloudInit(){ if (!window.claude || !window.claude.use) return;
   CLOUD.ready=true; CLOUD.status="saved"; cloudPush();
   try{ if (!$("title").classList.contains("hide")) titleExtras(); refreshStats(); }catch(e){} }
 // players seen on your other devices, added into the Everyone list
-function allPlayers(){ const out={}; if (STATS.players.__me || Object.keys(STATS.linked||{}).length) out.__me=meView();
+function allPlayers(){ return (STATS.players.__me || Object.keys(STATS.linked||{}).length) ? {__me:meView()} : {}; }
+function allPlayersOld(){ const out={}; if (STATS.players.__me || Object.keys(STATS.linked||{}).length) out.__me=meView();
   for (const [k,r] of Object.entries(STATS.players)) if (k!=="__me") out[k]={...r, s:{...r.s}, L:{...(r.L||{})}};
   const extra=[...Object.values(CLOUD.others||{}), ...Object.values(STATS.linked||{}).map(l=>l.players||{})];
   for (const ps of extra) for (const [k,r] of Object.entries(ps||{})){ if (k==="__me") continue; if (!out[k]) out[k]={name:r.name, bot:!!r.bot, s:{}, L:{}, last:r.last||0}; mergeInto(out[k], r); }
@@ -2227,8 +2242,9 @@ function allPlayers(){ const out={}; if (STATS.players.__me || Object.keys(STATS
 function soundsHtml(){ return `<p class="stNote" style="margin:0 0 12px">Pick a sound for the big moments. Tap one to hear it. Or set the whole game to one style: ${VARS.map((v,i)=>`<button class="sndAll" data-sall="${i}">${v}</button>`).join("")}</p>
   <div class="sndList">${Object.entries(SND).filter(([k,d])=>d.main).map(([k,d])=>{ const cur=PREF.snd[k]===undefined?0:PREF.snd[k];
     return `<div class="sndRow"><span class="sndL">${d.label}</span><span class="sndOpts">${VARS.map((v,i)=>`<button data-sk="${k}" data-si="${i}" class="${cur===i?"on":""}">${v}</button>`).join("")}<button data-sk="${k}" data-si="-1" class="off ${cur===-1?"on":""}" title="No sound">Off</button></span></div>`; }).join("")}</div>`; }
-function openSounds(){ info("Sound effects", soundsHtml()); $("infoModal").classList.add("achMode","statsMode","sndMode"); }
-function openStats(){ statView="me"; statSel=null; info("Stats", statsHtml()); $("infoModal").classList.remove("sndMode"); $("infoModal").classList.add("achMode","statsMode"); }
+function openLinkPanel(){ linkState=null; info("Link devices", linkHtml()); $("infoModal").classList.remove("statsMode","sndMode"); $("infoModal").classList.add("achMode","linkMode"); }
+function openSounds(){ info("Sound effects", soundsHtml()); $("infoModal").classList.remove("linkMode"); $("infoModal").classList.add("achMode","statsMode","sndMode"); }
+function openStats(){ info("Stats", statsHtml()); $("infoModal").classList.remove("sndMode","linkMode"); $("infoModal").classList.add("achMode","statsMode"); }
 const ACH_GROUPS=[["Getting started",["firstSpin","firstSolve","pass","style","party","games10"]],
  ["Solving",["solve10","solve50","speed","mind","toss","toss10","bonus","lucky","vowels5"]],
  ["The wheel",["beans","beans10","yoink","swap","mystery","bigboy","power","feather","bankrupt","bankrupt3"]],
