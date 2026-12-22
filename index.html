@@ -1925,7 +1925,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.16.3"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.16.4"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2014,6 +2014,7 @@ const ACHS = [
  ["style","🎨","Fashionista","Change your look in Customize"]];
 const ACH = (()=>{ try{ return Object.assign({got:{}, n:{}}, JSON.parse(localStorage.getItem("wob-ach")||"{}")); }catch(e){ return {got:{}, n:{}}; } })();
 function achSave(){ try{ localStorage.setItem("wob-ach", JSON.stringify(ACH)); }catch(e){} touchSave(); }
+window.__ASC_HAS_ACH = id => { try{ return !!ACH.got[id]; }catch(e){ return false; } };
 function unlock(id){ if (ACH.got[id]) return; const a=ACHS.find(x=>x[0]===id); if (!a) return; ACH.got[id]=Date.now(); achSave(); achToast(a); }
 function bump(stat){ ACH.n[stat]=(ACH.n[stat]||0)+1; achSave(); ACHS.forEach(a=>{ if (a[4] && a[4][0]===stat && ACH.n[stat]>=a[4][1]) unlock(a[0]); }); }
 let toastQ=[], toasting=false;
@@ -2939,7 +2940,7 @@ document.addEventListener("keydown", e=>{ if (el("chess").classList.contains("hi
 // ---------------------------------------------------------------- "you found a secret" reveal before opening
 let revealing=false;
 function revealThenOpen(){ if (revealing) return; const calm = !!window.__ASC_CALM && window.__ASC_CALM();
-  if (calm){ openChess(); return; } revealing=true;
+  if (calm || (window.__ASC_HAS_ACH && window.__ASC_HAS_ACH("chess"))){ openChess(); return; } revealing=true;
   const word="SECRET FOUND!", glyphs="\u265E\u265C\u265B\u265D\u265F\u265A\u2658\u2656\u2655\u2657\u2659\u2654";
   let burst=""; for (let k=0;k<16;k++){ const a=k/16*Math.PI*2+Math.random()*.3, d=34+Math.random()*16; burst+=`<span style="--x:${Math.cos(a)*d}vmin;--y:${Math.sin(a)*d}vmin;--r:${(Math.random()*2-1)*540}deg;color:${k%2?"#ffd54a":"#efe3c8"};animation-delay:${Math.random()*.08}s">${glyphs[k%glyphs.length]}${VS}</span>`; }
   const ov=document.createElement("div"); ov.id="chReveal";
