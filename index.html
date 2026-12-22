@@ -1911,7 +1911,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.13.5";
+const GAME_VERSION = "1.13.6";
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2131,8 +2131,12 @@ if (!STATS.linked) STATS.linked={};
 function devLabel(){ const ua=navigator.userAgent; return /iPhone|iPad/.test(ua)?"iPhone/iPad":/Android/.test(ua)?"Android phone":/Mac/.test(ua)?"Mac":/Windows/.test(ua)?"Windows PC":"Other device"; }
 function mySnap(){ const me=STATS.players.__me||{s:{},L:{}}; let nm=""; try{ nm=localStorage.getItem("ss-name")||""; }catch(e){}
   const players={}; for (const [k,r] of Object.entries(STATS.players)) if (k!=="__me") players[k]={name:r.name, bot:!!r.bot, s:r.s, L:r.L||{}};
-  return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since, ach:ACH, look:PREF.look||null, snd:PREF.snd||null, name:nm, players}; }
-function takeSnap(sn){ if (!sn || !sn.dev || sn.dev===DEV || typeof sn.s!=="object") return false; STATS.linked[sn.dev]={label:String(sn.label||"Device").slice(0,24), at:+sn.at||Date.now(), s:sn.s, L:sn.L||{}, alias:String(sn.alias||"").slice(0,16), players:(sn.players&&typeof sn.players==="object")?sn.players:{}};
+  return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since, ach:ACH, look:PREF.look||null, snd:PREF.snd||null, name:nm, players, linked:STATS.linked||{}}; }
+function takeSnap(sn){ if (!sn || !sn.dev || sn.dev===DEV || typeof sn.s!=="object") return false;
+  // pass-along: everything the other device had linked comes too, one copy per device (newest wins), never our own
+  if (sn.linked && typeof sn.linked==="object") for (const [k,l] of Object.entries(sn.linked)){ if (!l || typeof l.s!=="object") continue; const id=k.replace(/^acct_/,"");
+    if (id===DEV || id===sn.dev) continue; const mine=STATS.linked[k] || STATS.linked[id] || STATS.linked["acct_"+id];
+    if (!mine || (+l.at||0) > (+mine.at||0)){ delete STATS.linked[id]; delete STATS.linked["acct_"+id]; STATS.linked[k]={label:String(l.label||"Device").slice(0,24), at:+l.at||0, s:l.s, L:l.L||{}, alias:String(l.alias||"").slice(0,16), players:(l.players&&typeof l.players==="object")?l.players:{}}; } } STATS.linked[sn.dev]={label:String(sn.label||"Device").slice(0,24), at:+sn.at||Date.now(), s:sn.s, L:sn.L||{}, alias:String(sn.alias||"").slice(0,16), players:(sn.players&&typeof sn.players==="object")?sn.players:{}};
   if (sn.since) STATS.since=Math.min(STATS.since, +sn.since);
   // achievements: keep everything either device unlocked
   if (sn.ach && typeof sn.ach==="object"){ for (const [k,t] of Object.entries(sn.ach.got||{})) if (ACHS.some(a=>a[0]===k) && (!ACH.got[k] || t<ACH.got[k])) ACH.got[k]=+t||Date.now();
