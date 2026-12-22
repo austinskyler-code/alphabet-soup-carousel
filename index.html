@@ -1911,7 +1911,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.13.1";
+const GAME_VERSION = "1.13.2";
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2152,9 +2152,10 @@ function snapCode(){ try{ return "ASC1:"+btoa(unescape(encodeURIComponent(JSON.s
 function pasteCode(txt){ try{ const t=String(txt||"").trim(); if (!t.startsWith("ASC1:")) return false; return takeSnap(JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))))); }catch(e){ return false; } }
 function refreshStats(){ if ($("infoModal").classList.contains("statsMode") && !$("infoModal").classList.contains("sndMode")){ const sc=$("infoBody").scrollTop; $("infoBody").innerHTML=statsHtml(); $("infoBody").scrollTop=sc; } }
 function linkHtml(){ const devs=Object.values(STATS.linked||{});
-  if (CLOUD && CLOUD.ready) return `<section class="stLink"><h4>☁️ Saved to your Claude account</h4><p>Your stats, achievements and looks are saved to your account, so they follow you between your phone and computer on the Claude link. Each device keeps its own copy and ⭐ You adds them all up, so nothing gets overwritten.${devs.length?` Including: ${devs.map(d=>`<b>${esc(d.label)}</b>`).join(", ")}.`:""}</p></section>`;
+  const acct = CLOUD && CLOUD.ready ? `<p class="stLinked">☁️ <b>Saved to your Claude account.</b> On the Claude link, your phone and computer share stats automatically. Use a link code below to bring in stats from the website or the downloaded file.</p>` : "";
   return `<section class="stLink"><h4>📱💻 Link your devices</h4>
    <p>Each device keeps its own stats. Link them and each one adds the other's numbers into ⭐ You. Link again any time to bring them up to date. Nothing gets counted twice.</p>
+   ${acct}
    ${devs.length?`<p class="stLinked">Linked: ${devs.map(d=>`<b>${esc(d.label)}</b> (updated ${new Date(d.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})})`).join(", ")}</p>`:""}
    <div class="stLinkRow"><button data-lk="host">Get a link code</button><span>or</span><input id="lkIn" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false"><button data-lk="join">Link</button></div>
    ${linkState?`<p class="stLinkSt">${linkState.mode==="host"&&linkState.code?`Code: <b class="lkCode">${linkState.code}</b> · `:""}${esc(linkState.status||"")}</p>`:""}
