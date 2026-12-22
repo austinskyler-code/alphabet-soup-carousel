@@ -1911,7 +1911,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.13.6";
+const GAME_VERSION = "1.13.7";
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -1952,7 +1952,8 @@ $("infoBody").addEventListener("click", e=>{ if (!$("infoModal").classList.conta
   if (lk){ const a=lk.dataset.lk;
     if (a==="host") linkStart(true); else if (a==="join") linkStart(false, ($("lkIn")||{}).value);
     else if (a==="copy"){ const c=snapCode(); navigator.clipboard && navigator.clipboard.writeText(c).then(()=>{ lk.textContent="Copied!"; }).catch(()=>{ const i=$("lkPaste"); if (i){ i.value=c; i.select(); } }); }
-    else if (a==="paste"){ const ok=pasteCode(($("lkPaste")||{}).value); linkState={mode:"paste", status: ok?"Added! Your stats now include that device.":"That code didn't work. Copy it again and paste the whole thing."}; refreshStats(); }
+    else if (a==="paste"){ const ok=pasteCode(($("lkPaste")||{}).value); let pv=""; try{ pv=JSON.parse(decodeURIComponent(escape(atob(String(($("lkPaste")||{}).value||"").trim().slice(5))))).ver||""; }catch(e){}
+    linkState={mode:"paste", status: !ok ? "That code didn't work. Copy it again and paste the whole thing." : (!pv || verNum(pv)<verNum(GAME_VERSION)) ? "Added, but that code came from an older version, so it may be missing some stats. Reload the other device until it shows v"+GAME_VERSION+", copy a new code and add it again." : "Added! Your stats now include that device."}; refreshStats(); }
     return; }
   if (mg){ const k=mg.dataset.smerge, src=STATS.players[k]; if (src && k!=="__me"){ mergeInto(meRec(), src); delete STATS.players[k]; statSave(); statSel="__me"; statView="me"; } }
   else if (sp){ statView="me"; statSel=sp.dataset.sp; } else if (sv){ statView="all"; }
@@ -2131,7 +2132,7 @@ if (!STATS.linked) STATS.linked={};
 function devLabel(){ const ua=navigator.userAgent; return /iPhone|iPad/.test(ua)?"iPhone/iPad":/Android/.test(ua)?"Android phone":/Mac/.test(ua)?"Mac":/Windows/.test(ua)?"Windows PC":"Other device"; }
 function mySnap(){ const me=STATS.players.__me||{s:{},L:{}}; let nm=""; try{ nm=localStorage.getItem("ss-name")||""; }catch(e){}
   const players={}; for (const [k,r] of Object.entries(STATS.players)) if (k!=="__me") players[k]={name:r.name, bot:!!r.bot, s:r.s, L:r.L||{}};
-  return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since, ach:ACH, look:PREF.look||null, snd:PREF.snd||null, name:nm, players, linked:STATS.linked||{}}; }
+  return {dev:DEV, label:devLabel(), at:Date.now(), s:me.s, L:me.L, alias:me.alias||"", since:STATS.since, ach:ACH, look:PREF.look||null, snd:PREF.snd||null, name:nm, players, linked:STATS.linked||{}, ver:GAME_VERSION}; }
 function takeSnap(sn){ if (!sn || !sn.dev || sn.dev===DEV || typeof sn.s!=="object") return false;
   // pass-along: everything the other device had linked comes too, one copy per device (newest wins), never our own
   if (sn.linked && typeof sn.linked==="object") for (const [k,l] of Object.entries(sn.linked)){ if (!l || typeof l.s!=="object") continue; const id=k.replace(/^acct_/,"");
@@ -2161,10 +2162,14 @@ async function linkStart(asHost, codeIn){ const c = asHost ? Array.from({length:
   const send=()=>{ try{ cl.publish(topic, JSON.stringify({k:"snap", snap:mySnap()})); }catch(e){} };
   cl.on("connect", ()=>{ cl.subscribe(topic); linkState.status = asHost ? "Waiting for your other device… enter this code there." : "Linking…"; refreshStats(); send(); });
   cl.on("message", (t,buf)=>{ let d; try{ d=JSON.parse(buf.toString()); }catch(e){ return; } if (!d || d.k!=="snap" || !d.snap || d.snap.dev===DEV) return;
-    if (takeSnap(d.snap)){ if (!got){ got=true; send(); } linkState.status="Linked with your "+(d.snap.label||"other device")+"! Stats, achievements and looks are now shared."; refreshStats(); setTimeout(()=>{ try{ cl.end(true); }catch(e){} }, 4000); } });
+    if (takeSnap(d.snap)){ if (!got){ got=true; send(); } const g=(d.snap.s&&d.snap.s.games||0)+Object.values(d.snap.linked||{}).reduce((t,l)=>t+((l&&l.s&&l.s.games)||0),0);
+      const old = !d.snap.ver || verNum(d.snap.ver) < verNum(GAME_VERSION);
+      linkState.status = old ? "Linked, but your other device is on an older version"+(d.snap.ver?" ("+d.snap.ver+")":"")+", so it couldn't send everything. Reload the game on that device until it shows v"+GAME_VERSION+" in the corner, then link again."
+        : "Linked with your "+(d.snap.label||"other device")+"! It sent "+g+" game"+(g===1?"":"s")+" of stats, plus achievements and looks."; refreshStats(); setTimeout(()=>{ try{ cl.end(true); }catch(e){} }, 4000); } });
   cl.on("error", ()=>{});
   const iv=setInterval(()=>{ if (got || !linkState || linkState.code!==c){ clearInterval(iv); return; } send(); }, 2000);
   setTimeout(()=>{ clearInterval(iv); if (!got){ try{ cl.end(true); }catch(e){} if (linkState && linkState.code===c){ linkState.status="Timed out. Try again, or use copy-and-paste."; refreshStats(); } } }, 180000); }
+const verNum = v => String(v||"0").split(".").reduce((t,x)=>t*1000+(+x||0),0);
 function snapCode(){ try{ return "ASC1:"+btoa(unescape(encodeURIComponent(JSON.stringify(mySnap())))); }catch(e){ return ""; } }
 function pasteCode(txt){ try{ const t=String(txt||"").trim(); if (!t.startsWith("ASC1:")) return false; return takeSnap(JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))))); }catch(e){ return false; } }
 function refreshStats(){ if ($("infoModal").classList.contains("statsMode") && !$("infoModal").classList.contains("sndMode")){ const sc=$("infoBody").scrollTop; $("infoBody").innerHTML=statsHtml(); $("infoBody").scrollTop=sc; } }
