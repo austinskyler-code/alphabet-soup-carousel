@@ -6,7 +6,7 @@
 <title>Alphabet Soup Carousel</title>
 <meta name="claude:search" content="Alphabet Soup Carousel, a two-player party word game: spin a prize wheel, call letters, buy vowels and solve hidden phrases on a tile board, with buzz-in toss-up rounds and a bonus round. One player hosts and shares a room code, the other joins. A fun homemade game-show style puzzle game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&family=Fredoka:wght@700&family=Abril+Fatface&family=Tilt+Neon&family=Audiowide&family=Orbitron:wght@800&family=Pacifico&family=Comfortaa:wght@700&family=Bangers&family=Press+Start+2P&family=Cinzel+Decorative:wght@900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1b0f3a;--bg2:#2a1858;--panel:#352070;--ink:#fff8e8;--dim:#c9bfe8;--gold:#ffc83d;--pink:#ff5d8f;--teal:#2fd3c6;--green:#1f8a5b;--tile:#f7f3e8;--tileink:#141020}
 *{box-sizing:border-box;min-width:0}
@@ -196,7 +196,17 @@ input:focus,button:focus-visible{outline:3px solid var(--teal);outline-offset:2p
 .top .meta{color:var(--dim);font-weight:800}
 .scores{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .sc{flex:1 1 180px;background:var(--panel);border-radius:18px;padding:10px 14px;border:3px solid transparent;transition:border-color .2s,transform .2s}
-.sc.turn{border-color:var(--c);transform:translateY(-3px);box-shadow:0 8px 24px #0007}
+.sc.turn{border-color:var(--c);transform:translateY(-6px) scale(1.05);box-shadow:0 8px 24px #0007;z-index:4}
+.sc .turnRing{position:absolute;inset:-7px;border-radius:22px;border:3px solid var(--c);box-shadow:0 0 14px var(--c),inset 0 0 10px color-mix(in srgb,var(--c) 50%,transparent);pointer-events:none;z-index:5;animation:turnGlow 1.6s ease-in-out infinite}
+@keyframes turnGlow{0%,100%{inset:-6px;opacity:.75}50%{inset:-10px;opacity:1}}
+.scores.hasTurn .sc:not(.turn){opacity:.66;filter:saturate(.6);transform:scale(.97)}
+.sc .turnTag{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:6;background:var(--c);color:#16102a;font:400 11px/1 Bungee,sans-serif;letter-spacing:.06em;padding:4px 10px 3px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px #0008,0 0 0 2px #fff8;animation:turnBob 1s ease-in-out infinite;pointer-events:none;max-width:120%;overflow:hidden;text-overflow:ellipsis}
+@keyframes turnBob{50%{translate:0 -3px}}
+html.phone .sc .turnTag{font-size:8.5px;padding:3px 6px 2px;bottom:-9px}
+#turnBanner{position:fixed;left:50%;top:34%;z-index:40;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;font:400 clamp(30px,6vw,64px)/1.05 Bungee,sans-serif;color:#16102a;background:var(--c,#ffc83d);padding:.32em .8em .26em;border-radius:22px;box-shadow:0 14px 40px #000b,0 0 0 5px #fff6,0 0 60px var(--c,#ffc83d);text-align:center;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#turnBanner small{display:block;font:900 .3em Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:.2em}
+#turnBanner.show{animation:turnPop 1.5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes turnPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.9)}}
 .sc .n{font-weight:900;color:var(--c)}
 .sc .bank{font-family:Bungee,sans-serif;font-size:26px}
 .sc .tot{color:var(--dim);font-size:14px;font-weight:800}
@@ -452,7 +462,19 @@ html.phone #ship{width:34px;height:32px} html.phone #ship canvas{width:34px;heig
 .nc-flames{background:linear-gradient(0deg,#ff3d00 0%,#ff8a00 22%,#3a0d00 55%,#1a0600 100%)!important;background-size:100% 180%!important;animation:ncFire 1.2s ease-in-out infinite alternate;border-color:#ff8a00!important}
 @keyframes ncFire{to{background-position:0 30%}}
 .nc-pixel{background:#1b1b3a!important;border:4px dashed var(--c)!important;border-radius:2px!important;box-shadow:inset 0 0 0 3px #000,0 0 0 3px #000!important}
-.nc-pixel .bank,.nc-pixel .nm{font-family:'Press Start 2P',Bungee,monospace!important;font-size:.85em}
+.nc-pixel .bank,.nc-pixel .nm,.nc-pixel .n{font-family:'Press Start 2P',Bungee,monospace!important;font-size:.85em}
+.nc-classic .n,.nc-classic .nm,.nc-classic .bank{font-family:Fredoka,Nunito,sans-serif!important;font-weight:700}
+.nc-gold .n,.nc-gold .nm,.nc-gold .bank{font-family:'Abril Fatface',Georgia,serif!important;font-weight:400;letter-spacing:.02em}
+.nc-neon .n,.nc-neon .nm,.nc-neon .bank{font-family:'Tilt Neon',Nunito,sans-serif!important;font-weight:400;letter-spacing:.03em}
+.nc-holo .n,.nc-holo .nm,.nc-holo .bank{font-family:Audiowide,Bungee,sans-serif!important;font-weight:400}
+.nc-carbon .n,.nc-carbon .nm,.nc-carbon .bank{font-family:Orbitron,Bungee,sans-serif!important;font-weight:800;letter-spacing:.03em}
+.nc-sunset .n,.nc-sunset .nm,.nc-sunset .bank{font-family:Pacifico,cursive!important;font-weight:400;line-height:1.35}
+.nc-sunset .n,.nc-sunset .nm{font-size:1.08em}
+.nc-starry .n,.nc-starry .nm,.nc-starry .bank{font-family:Comfortaa,Nunito,sans-serif!important;font-weight:700}
+.nc-flames .n,.nc-flames .nm,.nc-flames .bank{font-family:Bangers,Bungee,sans-serif!important;font-weight:400;letter-spacing:.06em}
+.nc-flames .n,.nc-flames .nm{font-size:1.15em}
+.nc-royal .n,.nc-royal .nm,.nc-royal .bank{font-family:'Cinzel Decorative',Georgia,serif!important;font-weight:900}
+.nc-royal .n,.nc-royal .nm{font-size:.95em}
 .nc-royal{background:radial-gradient(ellipse at 30% 0%,#7b2cbf,#3c096c 60%,#240046)!important;border:3px double #d4af37!important;box-shadow:inset 0 0 0 2px #240046,0 0 0 1px #d4af37!important}
 .nc-royal .ttl{color:#ffd76a!important}
 /* ===== name card decorations (v2) ===== */
@@ -1798,20 +1820,25 @@ function playFx(kind, f){ if (f && f.how==="bonus"){ play(kind==="solve"?"bonusw
 
 function scoresHtml(){ return S.players.map((p,i)=>`<div class="sc nc-${p.card||"classic"} ${S.phase==="main"&&i===S.turn?"turn":""}" data-pid="${p.id}" style="--c:${p.color}">
   ${p.title?`<div class="ttl">${esc(p.title)}</div>`:""}<div class="n">${esc(p.name)}${p.bot?" (bot)":""}${p.id===myId?" (you)":""}${p.gone?" (left)":""}${p.bigboy&&S.phase==="main"?' <span style="background:var(--gold);color:#16102a;border-radius:6px;padding:0 6px;font-size:13px">BIG BOY'+(p.bigboy>1?' x'+p.bigboy:'')+'</span>':""}</div><div class="bank">${money(S.phase==="main"?p.bank:p.total)}</div>
-  <div class="tot">${S.phase==="main"?"Total "+money(p.total):"Total"}</div></div>`).join(""); }
+  <div class="tot">${S.phase==="main"?"Total "+money(p.total):"Total"}</div>${S.phase==="main"&&i===S.turn&&S.players.length>1?`<div class="turnRing"></div><div class="turnTag">▼ ${p.id===myId?"YOUR TURN":esc(p.name)+"'S TURN"}</div>`:""}</div>`).join(""); }
 
-let sndL=-1, sndTurn="", sndOver="";
+let sndL=-1, sndTurn="", sndOver="", turnBannerWho="";
+function showTurnBanner(p){ let b=$("turnBanner"); if (!b){ b=document.createElement("div"); b.id="turnBanner"; document.body.appendChild(b); }
+  const me = p.id===myId; b.style.setProperty("--c", p.color); b.innerHTML = me ? "<small>It's</small>Your turn!" : "<small>Now playing</small>"+esc(p.name)+"'s turn";
+  b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); }
 function renderSounds(){ const L=S.lastL;
   if (L && L.id!==sndL){ const first=sndL===-1; sndL=L.id; if (!first){ if (L.vowel) play("vowel"); if (!L.n) setTimeout(()=>play("miss"), L.vowel?250:0); } }
   const mineNow = S.phase==="main" && S.players[S.turn] && S.players[S.turn].id===myId;
   if (mineNow && !sndTurn && S.players.length>1) play("turn"); sndTurn = mineNow ? "x" : "";
+  { const tp=S.phase==="main" && S.players[S.turn]; const key = tp ? S.round+":"+S.turn+":"+tp.id+":"+(S.evN||0) : "";
+    if (tp && S.players.length>1 && tp.id!==turnBannerWho) showTurnBanner(tp); turnBannerWho = tp ? tp.id : ""; }
   const ov = S.phase==="over" ? (S.evSid||"")+"-"+(S.evN||0) : ""; if (ov && ov!==sndOver){ sndOver=ov; play("gamewin"); } }
 function render(){ if (!S) return; syncWedges(); try{ renderSounds(); }catch(e){} try{ achCheck(); }catch(e){} try{ statCheck(); }catch(e){} try{ noteSeen(); sendSeen(); }catch(e){}
   const inGame = S.phase!=="lobby";
   $("title").classList.add("hide"); $("sharedBg").classList.toggle("hide", inGame); $("lobby").classList.toggle("hide", inGame); $("game").classList.toggle("hide", !inGame);
   if (!inGame){ $("over").classList.add("hide"); solveUI(false); $("land").classList.add("hide"); return renderLobby(); }
   $("gameCode").textContent=code; $("roundInfo").textContent = S.phase==="bonus"?"Bonus round":S.phase==="over"?"Game over":"Round "+S.round+" of "+S.settings.rounds+(S.phase==="toss"?" (toss-up)":"");
-  { const sh=scoresHtml(), el=$("scores"); if (el.dataset.h!==sh){ el.innerHTML=sh; el.dataset.h=sh; } }
+  { const sh=scoresHtml(), el=$("scores"); if (el.dataset.h!==sh){ el.innerHTML=sh; el.dataset.h=sh; } el.classList.toggle("hasTurn", S.phase==="main" && S.players.length>1); }
   $("cat").textContent=S.cat||""; renderBoard();
   $("msg").textContent=S.msg||"";
 
@@ -1933,7 +1960,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.17.2"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.18.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
