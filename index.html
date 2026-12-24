@@ -1096,9 +1096,12 @@ function noise(d, vol, when, f1, f2, q){ vol*=PREF.mute?0:PREF.vol/70; if (!vol)
 const N=(f,d,w,v,t,f2)=>tone2(f,d,w,v,t,f2), seqN=(fs,d,w,v,gap,t0)=>fs.forEach((f,i)=>N(f,d,w,v,(t0||0)+i*(gap||d)));
 const VARS=["Classic","Arcade","Cartoon","Soft","Big"];
 const SND = {
-  spin:{main:1, label:"Spinning the wheel", v:[
-    ()=>noise(.55,.06,0,400,1800), ()=>seqN([300,400,500,600,800],.05,"square",.04,.04),
-    ()=>N(200,.45,"sine",.09,0,900), ()=>noise(.7,.03,0,250,650,.8), ()=>{ noise(.9,.09,0,200,2600); N(120,.8,"sine",.07,0,60); } ]},
+  spin:{main:1, label:"Wheel ticking", v:[
+    ()=>{ noise(.028,.16,0,2600,null,5); N(1900,.018,"square",.02); },
+    ()=>N(1500,.026,"square",.05),
+    ()=>N(650,.055,"sine",.13,0,1300),
+    ()=>N(1050,.03,"triangle",.07),
+    ()=>{ noise(.045,.2,0,1300,null,3); N(210,.05,"triangle",.1); } ]},
   tick:{label:"Wheel clicking", v:[
     ()=>N(900,.03,"square",.03), ()=>N(1400,.02,"square",.03), ()=>N(600,.04,"sine",.06,0,900), ()=>N(700,.03,"triangle",.02), ()=>noise(.025,.07,0,3200,null,4) ]},
   cash:{label:"Lands on cash", v:[
@@ -1170,7 +1173,7 @@ const SFX = { ding:()=>tone(1320,.25,"sine",.12), buzz:()=>tone(110,.45,"sawtoot
   win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,"square",.06,i*.11)), tick:()=>PREF.sfxTicks&&tone(900,.03,"square",.03),
   yoink:()=>{ [700,900,1200].forEach((f,i)=>tone(f,.1,"square",.05,i*.06)); [1500,1700,1900,2100,2300].forEach((f,i)=>tone(f,.06,"sine",.06,.5+i*.08)); },
   swap:()=>{ [500,800,500,800].forEach((f,i)=>tone(f,.12,"triangle",.07,i*.12)); }, buzzIn:()=>tone(660,.15,"square",.08) };
-Object.assign(SFX, { ding:()=>play("reveal"), buzz:()=>play("wrong"), bank:()=>play("bankrupt"), win:()=>play("solve"), tick:()=>PREF.sfxTicks&&play("tick"), yoink:()=>play("yoink"), swap:()=>play("swap"), buzzIn:()=>play("buzz") });
+Object.assign(SFX, { ding:()=>play("reveal"), buzz:()=>play("wrong"), bank:()=>play("bankrupt"), win:()=>play("solve"), tick:()=>play("spin"), yoink:()=>play("yoink"), swap:()=>play("swap"), buzzIn:()=>play("buzz") });
 addEventListener("pointerdown", ()=>{ try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){} }, {once:true});
 
 // ===================================================================== networking
@@ -1583,11 +1586,19 @@ const pName2 = id => { const p=S.players.find(x=>x.id===id); return p?p.name:"";
 const cv=$("wheel"), cx=cv.getContext("2d");
 function drawWheel(round){ paintWheel(cx, 760, WHEELS[look().wheel]||WHEELS.classic, round||1); }
 function setWheel(deg, ms, ease){ cv.style.transition = ms ? `transform ${ms}ms ${ease||"cubic-bezier(.1,.65,.2,1)"}` : "none"; cv.style.transform=`rotate(${deg}deg)`; wheelRot=deg; }
-function animateSpin(sp){ play("spin"); setWheel(sp.from, 0); void cv.offsetWidth; setWheel(sp.to, sp.dur);
-  // ticks that slow down as the wheel does
-  const n=WEDGES.length, step=360/n, t0=now(); let last=Math.floor(sp.from/step);
-  const tick=()=>{ const t=Math.min(1,(now()-t0)/sp.dur), e=1-Math.pow(1-t,3), ang=sp.from+(sp.to-sp.from)*e, w=Math.floor(ang/step);
-    if (w!==last){ last=w; SFX.tick(); } if (t<1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+// where the wheel actually is on screen right now (follows the real animation, so ticks line up with the wedges)
+function wheelNowDeg(){ const m=getComputedStyle(cv).transform, v=m && m.match(/matrix\(([^)]+)\)/); if (!v) return null; const [a,b]=v[1].split(",").map(parseFloat); return Math.atan2(b,a)*180/Math.PI; }
+let spinTickRun=0, lastTickAt=0;
+function animateSpin(sp){ setWheel(sp.from, 0); void cv.offsetWidth; setWheel(sp.to, sp.dur);
+  // a tick every time a wedge passes the pointer: fast at first, slowing down as the wheel does
+  const run=++spinTickRun, step=360/WEDGES.length, t0=now(); let acc=sp.from, prev=wheelNowDeg(), last=Math.floor(sp.from/step);
+  const tick=()=>{ if (run!==spinTickRun) return; const raw=wheelNowDeg();
+    if (raw!==null && prev!==null){ let d=raw-prev; if (d>180) d-=360; if (d<-180) d+=360; acc+=d; }
+    prev=raw; const w=Math.floor(acc/step); if (w!==last){ last=w; const tn=now(); if (tn-lastTickAt>=30){ lastTickAt=tn; SFX.tick(); if (window.__onTick) window.__onTick(); } }
+    if (now()-t0 < sp.dur+150) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); }
+// the sound picker preview: a short spin's worth of ticks
+function spinPreview(){ let g=45, at=0; for (let k=0;k<16;k++){ setTimeout(()=>play("spin"), at); at+=g; g*=1.17; } }
 
 // ---- spinning by hand: hold the SPIN button to charge, or drag/fling the wheel
 let charging=null, meterVal=0, dragging=null;
@@ -1939,7 +1950,7 @@ function renderSettings(){ const host = isHost && S && S.players.some(p=>p.bot);
   <section class="sCard"><h4>🔊 Sound</h4>
     ${row("🔉","Volume","",`<input type="range" min="0" max="100" value="${PREF.vol}" data-prefr="vol" ${PREF.mute?"disabled":""}><em class="sVal" id="volVal">${PREF.mute?"Muted":PREF.vol+"%"}</em>`)}
     ${row("🔇","Mute everything","",tglHtml("mute",PREF.mute))}
-    ${row("🎡","Wheel clicking","Ticks while the wheel turns",tglHtml("sfxTicks",PREF.sfxTicks))}</section>
+</section>
   <section class="sCard"><h4>✨ Animations</h4>
     ${row("🔤","Letter reveals","How fast letters turn over",`<span class="seg">${["normal","fast","instant"].map(v=>`<button data-prefs="${v}" class="${PREF.speed===v?"on":""}" type="button">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}</span>`)}
     ${row("🚀","Flying helper","Your little buddy above the board",tglHtml("ship",PREF.ship))}
@@ -1960,7 +1971,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.18.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.18.1"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -1992,7 +2003,7 @@ document.querySelector(".tMenu").addEventListener("click", e=>{ const t=e.target
  });
 $("infoBody").addEventListener("click", e=>{ if (!$("infoModal").classList.contains("sndMode")) return; e.stopImmediatePropagation();
   const o=e.target.closest("[data-sk]"), all=e.target.closest("[data-sall]");
-  if (o){ PREF.snd[o.dataset.sk]=+o.dataset.si; savePrefs(); play(o.dataset.sk); }
+  if (o){ PREF.snd[o.dataset.sk]=+o.dataset.si; savePrefs(); if (o.dataset.sk==="spin") spinPreview(); else play(o.dataset.sk); }
   else if (all){ const i=+all.dataset.sall; Object.keys(SND).forEach(k=>PREF.snd[k]=i); savePrefs(); play("solve"); }
   else return; const sc=$("infoBody").scrollTop; $("infoBody").innerHTML=soundsHtml(); $("infoBody").scrollTop=sc; });
 $("infoBody").addEventListener("click", e=>{ const lk=e.target.closest("[data-lk]"); if (!lk) return;
