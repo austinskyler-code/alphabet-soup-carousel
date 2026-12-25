@@ -355,19 +355,19 @@ html.phone #ship{width:34px;height:32px} html.phone #ship canvas{width:34px;heig
 .lookBtn{width:100%;margin-bottom:6px;background:var(--teal);box-shadow:0 4px 0 #0005;min-height:40px;padding:8px 12px}
 .lookCard{max-width:880px!important;width:100%;max-height:calc(100dvh - 40px);overflow:auto;text-align:left!important}
 .lookTop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.lookTop h2{margin:0;font-size:28px}
+.lookTop h2{margin:0;font-size:24px}
 .lookTabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.lookTabs button{background:#ffffff14;color:var(--ink);box-shadow:none;min-height:38px;padding:6px 16px}
+.lookTabs button{background:#ffffff14;color:var(--ink);box-shadow:none;min-height:34px;padding:5px 13px;font-size:14px}
 .lookTabs button.on{background:var(--gold);color:var(--tileink)}
-.lookGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-@media(max-width:700px){.lookGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lookItem{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;background:#00000030;color:var(--ink);box-shadow:inset 0 0 0 2px #ffffff14;border-radius:14px;min-height:0}
+.lookGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.lookGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .lookTop h2{font-size:19px} .lookTabs{gap:4px;margin-bottom:10px} .lookTabs button{font-size:12.5px;padding:4px 9px;min-height:30px} .lookItem{padding:6px 4px 7px!important;gap:4px!important;border-radius:11px!important} .lookItem .nm{font-size:11.5px!important} .lookItem .how{font-size:9.5px!important;line-height:1.2} .pv{height:62px!important} .pvHelper .hsprite{width:40px!important;height:37px!important} .pvWheel canvas{width:58px!important;height:58px!important} .pvFont span{width:20px!important;height:27px!important} .pvTheme{padding:7px!important;gap:3px!important} .pvTheme i{height:28px!important} .pvTheme i:first-child{height:42px!important}}
+.lookItem{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px;background:#00000030;color:var(--ink);box-shadow:inset 0 0 0 2px #ffffff14;border-radius:14px;min-height:0}
 .lookItem.on{box-shadow:inset 0 0 0 3px var(--gold);background:#ffc83d1a}
-.lookItem .nm{font-weight:900;font-size:14px;text-align:center}
-.lookItem .how{font-size:12px;color:var(--dim);font-weight:700;text-align:center}
-.pv{width:100%;height:92px;border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.lookItem .nm{font-weight:900;font-size:13px;text-align:center;line-height:1.15}
+.lookItem .how{font-size:11px;color:var(--dim);font-weight:700;text-align:center;line-height:1.25}
+.pv{width:100%;height:76px;border-radius:10px;display:grid;place-items:center;overflow:hidden}
 .pvHelper{background:#ffffff0a}
-.pvHelper .hsprite{width:56px;height:52px;image-rendering:pixelated}
+.pvHelper .hsprite{width:46px;height:43px;image-rendering:pixelated}
 .mv-eight .hsprite{animation:pvEight 2.4s ease-in-out infinite} .mv-slow .hsprite{animation:pvBob 3s ease-in-out infinite}
 .mv-zigzag .hsprite{animation:pvZig .5s ease-in-out infinite alternate} .mv-glide .hsprite{animation:pvGlide 2.6s ease-in-out infinite}
 .mv-bob .hsprite{animation:pvBob 2.2s ease-in-out infinite} .mv-bounce .hsprite{animation:pvBounce .7s cubic-bezier(.3,0,.7,1) infinite alternate}
@@ -379,14 +379,18 @@ html.phone #ship{width:34px;height:32px} html.phone #ship canvas{width:34px;heig
 @keyframes pvBounce{0%{transform:translateY(10px)}100%{transform:translateY(-12px)}}
 @keyframes pvHover{0%{transform:translate(0,0)}100%{transform:translate(1px,-1px)}}
 .pvTheme{display:flex;gap:5px;padding:12px;place-items:end}
-.pvTheme i{flex:1;height:44px;border-radius:6px;align-self:flex-end;box-shadow:0 0 0 1px #fff2}
-.pvTheme i:first-child{height:64px}
+.pvTheme i{flex:1;height:36px;border-radius:6px;align-self:flex-end;box-shadow:0 0 0 1px #fff2}
+.pvTheme i:first-child{height:52px}
 .pvFont{display:flex;gap:4px;justify-content:center;align-items:center;background:linear-gradient(var(--board1),var(--board2))}
-.pvFont span{width:34px;height:44px;display:grid;place-items:center;background:var(--tile);color:var(--tileink);border-radius:4px;line-height:1}
-.pvWheel{background:#00000025} .pvWheel canvas{width:88px;height:88px}
+.pvFont span{width:26px;height:34px;display:grid;place-items:center;background:var(--tile);color:var(--tileink);border-radius:4px;line-height:1;overflow:hidden}
+.pvWheel{background:#00000025} .pvWheel canvas{width:70px;height:70px}
+
 /* ===== board styles ===== */
-.pvBoard{background:#00000025;padding:8px} .bdPrev{width:100%} .bdPrev .boardwrap{padding:6px;border-radius:10px} .bdPrev .board{grid-template-columns:repeat(10,1fr);gap:3px}
-.bdPrev .cell{font-size:13px;border-radius:3px;line-height:1}
+.pvCard .ncPrev{transform:scale(.78);transform-origin:center}
+@media(max-width:700px){.pvCard{height:66px!important;overflow:hidden} .pvCard .ncPrev{transform:scale(.5)} .lookCard .lookTop h2{font-size:20px!important;white-space:nowrap} .lookCard .lookTop{margin-bottom:8px}}
+.pvBoard{background:#00000025;padding:8px} .bdPrev{width:100%} .bdPrev .boardwrap{padding:6px;border-radius:10px} .bdPrev .board{grid-template-columns:repeat(6,1fr);gap:3px}
+.bdPrev .cell{font-size:12px!important;border-radius:3px;line-height:1;aspect-ratio:3/4}
+@media(max-width:700px){.bdPrev .cell{font-size:9px!important} .bdPrev .boardwrap{padding:4px!important} .bdPrev .board{gap:2px!important} .pvBoard{padding:4px!important}}
 :is(html.bd-neon #game,.bdPrev.bd-neon) .boardwrap{background:#05050c;box-shadow:inset 0 0 0 2px #00f0ff,0 0 24px #00f0ff55,0 12px 30px #0008}
 :is(html.bd-neon #game,.bdPrev.bd-neon) .cell{background:transparent;box-shadow:inset 0 0 0 1.5px #00f0ff40}
 :is(html.bd-neon #game,.bdPrev.bd-neon) .cell.p{background:#0d0d22;box-shadow:inset 0 0 0 2px #ff2e88,0 0 8px #ff2e8866}
@@ -424,6 +428,63 @@ html.phone #ship{width:34px;height:32px} html.phone #ship canvas{width:34px;heig
 :is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .cell{background:#ffffff08;box-shadow:inset 0 0 0 1px #c77dff22}
 :is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .cell.p{background:#3c096c;box-shadow:inset 0 0 0 1.5px #c77dff,0 0 10px #7b2cbf88}
 :is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .cell.l{background:linear-gradient(#f3d9ff,#c77dff);color:#10002b;box-shadow:0 0 14px #c77dffaa}
+/* ===== board personalities: frames, decorations, tile styles ===== */
+.boardwrap{position:relative} .boardwrap>.board{position:relative;z-index:1}
+.boardwrap::before,.boardwrap::after{content:none;position:absolute;pointer-events:none;z-index:0}
+/* Classic: a soft studio-light sheen across the top */
+html:not([class*="bd-"]) #game .boardwrap::before,:is(html.bd-classic #game,.bdPrev.bd-classic) .boardwrap::before{content:"";inset:0 0 55% 0;border-radius:22px 22px 50% 50%/22px 22px 18px 18px;background:linear-gradient(#ffffff1f,transparent)}
+/* Neon Grid: retro floor grid + corner brackets, pink and cyan tiles */
+:is(html.bd-neon #game,.bdPrev.bd-neon) .boardwrap::before{content:"";inset:45% 0 0 0;border-radius:0 0 inherit inherit;background:linear-gradient(#ff2e8833 1px,transparent 1px) 0 0/100% 14px,linear-gradient(90deg,#ff2e8826 1px,transparent 1px) 0 0/22px 100%;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+:is(html.bd-neon #game,.bdPrev.bd-neon) .boardwrap::after{content:"";inset:5px;background:linear-gradient(#00f0ff,#00f0ff) 0 0/18px 3px,linear-gradient(#00f0ff,#00f0ff) 0 0/3px 18px,linear-gradient(#ff2e88,#ff2e88) 100% 100%/18px 3px,linear-gradient(#ff2e88,#ff2e88) 100% 100%/3px 18px;background-repeat:no-repeat;filter:drop-shadow(0 0 4px #00f0ff);animation:neonBuzz 4s steps(1) infinite}
+@keyframes neonBuzz{0%,100%{opacity:1}48%{opacity:1}49%{opacity:.35}50%{opacity:1}52%{opacity:.5}53%{opacity:1}}
+:is(html.bd-neon #game,.bdPrev.bd-neon) .cell.p,:is(html.bd-neon #game,.bdPrev.bd-neon) .cell.l{border-radius:3px}
+/* Chalkboard: eraser smudges, chalk tray with chalk */
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap{padding-bottom:26px}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap::before{content:"";inset:12px;border-radius:6px;background:radial-gradient(ellipse 22% 14% at 18% 30%,#ffffff12,transparent),radial-gradient(ellipse 26% 12% at 78% 64%,#ffffff10,transparent),radial-gradient(ellipse 16% 10% at 52% 18%,#ffffff0c,transparent)}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap::after{content:"";left:8%;right:8%;bottom:6px;height:10px;border-radius:3px;background:linear-gradient(90deg,transparent 12%,#f4f1e8 12% 17%,transparent 17% 24%,#f7d6e0 24% 28%,transparent 28% 70%,#cfe6ff 70% 76%,transparent 76%) 0 1px/100% 5px no-repeat,linear-gradient(#5c3b20,#3d2512);box-shadow:0 2px 3px #0006}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell.p{border-radius:2px;box-shadow:inset 0 0 0 2px #ffffff55,inset 0 0 6px #ffffff22}
+/* Woodshop: brass nails in the corners, chunky wooden tiles */
+:is(html.bd-wood #game,.bdPrev.bd-wood) .boardwrap::before{content:"";inset:6px;background:radial-gradient(circle at 50% 40%,#fff2b0,#b8892a 55%,#5a3d10 70%,transparent 72%) 0 0/12px 12px no-repeat,radial-gradient(circle at 50% 40%,#fff2b0,#b8892a 55%,#5a3d10 70%,transparent 72%) 100% 0/12px 12px no-repeat,radial-gradient(circle at 50% 40%,#fff2b0,#b8892a 55%,#5a3d10 70%,transparent 72%) 0 100%/12px 12px no-repeat,radial-gradient(circle at 50% 40%,#fff2b0,#b8892a 55%,#5a3d10 70%,transparent 72%) 100% 100%/12px 12px no-repeat}
+:is(html.bd-wood #game,.bdPrev.bd-wood) .cell.p,:is(html.bd-wood #game,.bdPrev.bd-wood) .cell.l{border-radius:6px;background-image:repeating-linear-gradient(100deg,#00000008 0 3px,transparent 3px 9px),linear-gradient(#f7ead0,#e2c896)}
+:is(html.bd-wood #game,.bdPrev.bd-wood) .cell.l{color:#3d220a}
+/* CRT Arcade: curved glass screen with glare and a rolling scan bar */
+:is(html.bd-crt #game,.bdPrev.bd-crt) .boardwrap{border-radius:34px/46px;overflow:hidden}
+:is(html.bd-crt #game,.bdPrev.bd-crt) .boardwrap::before{content:"";inset:0;z-index:2;border-radius:inherit;background:radial-gradient(ellipse at 50% 50%,transparent 60%,#000a 100%),linear-gradient(135deg,#ffffff14,transparent 35%)}
+:is(html.bd-crt #game,.bdPrev.bd-crt) .boardwrap::after{content:"";left:0;right:0;height:18%;top:-20%;z-index:2;background:linear-gradient(transparent,#4dff8814,transparent);animation:crtRoll 5s linear infinite}
+@keyframes crtRoll{to{top:105%}}
+:is(html.bd-crt #game,.bdPrev.bd-crt) .cell.p,:is(html.bd-crt #game,.bdPrev.bd-crt) .cell.l{border-radius:0}
+/* Frost: icicles hanging off the top, snowflakes in the corners */
+:is(html.bd-frost #game,.bdPrev.bd-frost) .boardwrap{padding-top:28px}
+:is(html.bd-frost #game,.bdPrev.bd-frost) .boardwrap::before{content:"";left:10px;right:10px;top:0;height:24px;background:conic-gradient(from 155deg at 50% 0,#ffffff 0 50deg,transparent 0) 0 0/18px 24px repeat-x,conic-gradient(from 160deg at 50% 0,#e6f6ff 0 40deg,transparent 0) 9px 0/26px 14px repeat-x;filter:drop-shadow(0 2px 2px #1b5e8c44)}
+:is(html.bd-frost #game,.bdPrev.bd-frost) .boardwrap::after{content:"❄";right:8px;bottom:2px;font-size:16px;color:#ffffffcc;text-shadow:-0px 0 0 #fff;line-height:1}
+:is(html.bd-frost #game,.bdPrev.bd-frost) .cell.p,:is(html.bd-frost #game,.bdPrev.bd-frost) .cell.l{border-radius:8px}
+/* Candy Shop: candy-cane striped frame and sprinkles */
+:is(html.bd-candy #game,.bdPrev.bd-candy) .boardwrap{border:7px solid transparent;background:radial-gradient(circle,#fff6 1.2px,transparent 1.8px) 0 0/14px 14px,linear-gradient(135deg,#ffb3d1,#ff7fb2) padding-box,repeating-linear-gradient(45deg,#fff 0 7px,#ff3d7f 7px 14px) border-box}
+:is(html.bd-candy #game,.bdPrev.bd-candy) .boardwrap::before{content:"";inset:0;border-radius:18px;background:linear-gradient(60deg,#7fe3ff 0 0) 12% 18%/7px 3px,linear-gradient(-30deg,#ffe066 0 0) 83% 26%/7px 3px,linear-gradient(20deg,#a0ff9e 0 0) 30% 86%/7px 3px,linear-gradient(-60deg,#fff 0 0) 70% 80%/7px 3px,linear-gradient(80deg,#c39bff 0 0) 52% 8%/7px 3px;background-repeat:no-repeat}
+/* High Roller: chasing marquee bulbs around a felt table */
+:is(html.bd-roller #game,.bdPrev.bd-roller) .boardwrap{padding:20px}
+:is(html.bd-roller #game,.bdPrev.bd-roller) .boardwrap::before{content:"";inset:3px;border-radius:19px;padding:9px;background:radial-gradient(circle,#fff6c8 0 2.4px,#ffcf4a 3px,transparent 4px) 0 0/15px 15px;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bulbs 1.2s steps(2) infinite;filter:drop-shadow(0 0 3px #ffcf4a)}
+@keyframes bulbs{to{background-position:15px 0}}
+:is(html.bd-roller #game,.bdPrev.bd-roller) .cell.p{border-radius:6px;background:linear-gradient(#fff,#f1ece0);box-shadow:inset 0 0 0 2px #b3121a,inset 0 0 0 4px #fff,inset 0 0 0 5px #b3121a55}
+:is(html.bd-roller #game,.bdPrev.bd-roller) .cell.l{border-radius:6px}
+/* Notebook: spiral binding along the top and a doodled star */
+:is(html.bd-notebook #game,.bdPrev.bd-notebook) .boardwrap{padding-top:26px}
+:is(html.bd-notebook #game,.bdPrev.bd-notebook) .boardwrap::before{content:"";left:14px;right:14px;top:-6px;height:22px;background:radial-gradient(circle at 50% 70%,#2b2b33 0 3.5px,transparent 4px) 0 0/18px 22px repeat-x,linear-gradient(90deg,transparent 7px,#9aa3b5 7px 10px,transparent 10px) 0 0/18px 14px repeat-x}
+:is(html.bd-notebook #game,.bdPrev.bd-notebook) .boardwrap::after{content:"★";right:12px;bottom:4px;font-size:18px;color:#1f3a93;opacity:.55;transform:rotate(-14deg);line-height:1}
+:is(html.bd-notebook #game,.bdPrev.bd-notebook) .cell.p,:is(html.bd-notebook #game,.bdPrev.bd-notebook) .cell.l{border-radius:2px;box-shadow:none;border:1.5px dashed #1f3a93aa;background:#ffffffcc}
+:is(html.bd-notebook #game,.bdPrev.bd-notebook) .cell.l{border-style:solid;transform:rotate(-1.5deg)}
+:is(html.bd-notebook #game,.bdPrev.bd-notebook) .cell.l:nth-child(even){transform:rotate(1.5deg)}
+/* Galaxy: twinkling stars and a ringed planet, rounded glowing tiles */
+:is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .boardwrap::before{content:"";inset:0;border-radius:inherit;background:radial-gradient(1.5px 1.5px at 8% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 18%,#fff,transparent),radial-gradient(2px 2px at 25% 92%,#ffe7ff,transparent),radial-gradient(1.5px 1.5px at 62% 6%,#fff,transparent),radial-gradient(2px 2px at 80% 88%,#cfe9ff,transparent),radial-gradient(1px 1px at 45% 50%,#fff,transparent);animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+:is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .boardwrap::after{content:"";right:10px;top:6px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd1f0,#c77dff 55%,#5a189a);box-shadow:0 0 0 0 transparent;outline:2px solid #ffd6a588;outline-offset:-1px;transform:rotate(-20deg) scaleY(1);filter:drop-shadow(0 0 6px #c77dff)}
+:is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .cell.p,:is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .cell.l{border-radius:9px}
+.bdPrev .boardwrap::after,.bdPrev .boardwrap::before{transform-origin:center}
+.bdPrev.bd-chalk .boardwrap{padding-bottom:16px!important} .bdPrev.bd-chalk .boardwrap::after{height:6px;bottom:4px}
+.bdPrev.bd-frost .boardwrap{padding-top:13px!important} .bdPrev.bd-frost .boardwrap::before{height:9px;background-size:9px 9px,12px 6px}
+.bdPrev.bd-notebook .boardwrap{padding-top:14px!important} .bdPrev.bd-notebook .boardwrap::before{height:13px;top:-3px;background-size:11px 13px,11px 8px}
+.bdPrev.bd-roller .boardwrap{padding:12px!important} .bdPrev.bd-roller .boardwrap::before{padding:6px;background-size:10px 10px}
+.bdPrev .boardwrap::after{font-size:11px}
 /* ===== name cards ===== */
 .sc .ttl,.seat .ttl{display:block;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .sub .ttl{display:inline;font-size:11px}
@@ -1971,7 +2032,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.18.3"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.19.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2373,8 +2434,8 @@ function renderLook(){ const L=look(), grid=$("lookGrid"); grid.innerHTML="";
       pv.innerHTML=`<i style="background:${v.panel}"></i><i style="background:linear-gradient(${v.board1},${v.board2})"></i><i style="background:${v.gold}"></i><i style="background:${v.pink}"></i><i style="background:${v.teal}"></i>`; pv.classList.add("pvTheme"); }
     else if (lookTab==="card"){ const c=myCos(); let nm="You"; try{ nm=($("nameIn")&&$("nameIn").value.trim())||localStorage.getItem("ss-name")||"You"; }catch(e){}
       pv.classList.add("pvCard"); pv.innerHTML=`<div class="sc nc-${id} ncPrev" style="--c:#ffc83d">${c.title?`<div class="ttl">${esc(c.title)}</div>`:""}<div class="n">${esc(nm)}</div><div class="bank">$2,500</div></div>`; }
-    else if (lookTab==="board"){ pv.classList.add("pvBoard"); pv.innerHTML=`<div class="bd-${id} bdPrev"><div class="boardwrap"><div class="board">${"..AB.CD..|.EF...GH.".split("|").map(r=>[...r].map(c=>c==="."?'<div class="cell"></div>':"ACEG".includes(c)?`<div class="cell l">${"WORD"["ACEG".indexOf(c)]}</div>`:'<div class="cell p"></div>').join("")).join("")}</div></div></div>`; }
-    else if (lookTab==="font"){ pv.innerHTML=["A","B","C"].map(x=>`<span style="font-family:${it.fam};font-size:${28*it.s}px">${x}</span>`).join(""); pv.classList.add("pvFont"); }
+    else if (lookTab==="board"){ pv.classList.add("pvBoard"); pv.innerHTML=`<div class="bd-${id} bdPrev"><div class="boardwrap"><div class="board">${"#W#RD.|.P#AY#".split("|").map(r=>[...r].map(c=>c==="."?'<div class="cell edge"></div>':c==="#"?'<div class="cell p"></div>':`<div class="cell l">${c}</div>`).join("")).join("")}</div></div></div>`; }
+    else if (lookTab==="font"){ pv.innerHTML=["A","B","C"].map(x=>`<span style="font-family:${it.fam};font-size:${17*it.s}px">${x}</span>`).join(""); pv.classList.add("pvFont"); }
     else { const c=document.createElement("canvas"); c.width=c.height=240; paintWheel(c.getContext("2d"),240,it,1); pv.appendChild(c); pv.classList.add("pvWheel");
       if (it.pixel && document.fonts) document.fonts.load("20px 'Press Start 2P'").then(()=>paintWheel(c.getContext("2d"),240,it,1)).catch(()=>{}); }
     b.appendChild(pv); const nm=document.createElement("div"); nm.className="nm"; nm.textContent=it.name; b.appendChild(nm);
