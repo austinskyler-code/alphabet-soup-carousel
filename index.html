@@ -96,6 +96,10 @@ html.tv #game .abc button sup,html.tv #game .abc button i{font-size:7px}
 html.tv #game .wheelCol{gap:6px}
 html.tv #game .spinCard{padding:6px 10px}
 html.tv #game .spinCard .spHead{font-size:13px}
+
+html.ingame,html.ingame body{overflow:hidden!important;height:100%;overscroll-behavior:none}
+html.ingame #game{overflow:hidden;touch-action:manipulation}
+html.phone.ingame #game{height:100vh;height:100dvh;max-height:100dvh}
 </style>
 </head>
 <body>
@@ -1142,9 +1146,9 @@ html.phone #game .ctrls button{flex:1 1 auto;height:42px;padding:0 8px;font-size
 html.phone #game .ctrls .buzz{flex:none;padding:0 40px;font-size:20px}
 html.phone #game .abcWrap{order:7;padding:0;border:0}
 html.phone #game .abcHead{display:none}
-html.phone #game .abc{grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
-html.phone #game .abc button{height:36px;font-size:14px;border-radius:6px}
-html.phone #game .abc sup{font-size:8px;top:1px;right:2px}
+html.phone #game .abc{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+html.phone #game .abc button{height:46px;font-size:19px;border-radius:9px}
+html.phone #game .abc sup{font-size:10px;top:2px;right:4px}
 html.phone #game .pointer{border-left-width:10px;border-right-width:10px;border-top-width:22px}
 html.phone .land .lcard{padding:8px 16px} html.phone .land .lcard b{font-size:26px} html.phone .land .lcard span{font-size:12px}
 html.phone #gear{top:4px;right:6px;width:30px;height:30px} html.phone #gear svg{width:17px;height:17px}
@@ -2032,7 +2036,7 @@ function renderSounds(){ const L=S.lastL;
   const ov = S.phase==="over" ? (S.evSid||"")+"-"+(S.evN||0) : ""; if (ov && ov!==sndOver){ sndOver=ov; play("gamewin"); } }
 let tvLookKey="";
 function render(){ if (!S) return; if (window.__tvMode){ const k=JSON.stringify(S.hostLook||{}); if (k!==tvLookKey){ tvLookKey=k; try{ applyLook(); }catch(e){} } } syncWedges(); try{ renderSounds(); }catch(e){} try{ achCheck(); }catch(e){} try{ statCheck(); }catch(e){} try{ noteSeen(); sendSeen(); }catch(e){}
-  const inGame = S.phase!=="lobby";
+  const inGame = S.phase!=="lobby"; document.documentElement.classList.toggle("ingame", inGame); if (inGame && (window.scrollY || document.documentElement.scrollTop)) window.scrollTo(0,0);
   $("title").classList.add("hide"); $("sharedBg").classList.toggle("hide", inGame); $("lobby").classList.toggle("hide", inGame); $("game").classList.toggle("hide", !inGame);
   if (!inGame){ $("over").classList.add("hide"); solveUI(false); $("land").classList.add("hide"); return renderLobby(); }
   $("gameCode").textContent=code; $("roundInfo").textContent = S.phase==="bonus"?"Bonus round":S.phase==="over"?"Game over":"Round "+S.round+" of "+S.settings.rounds+(S.phase==="toss"?" (toss-up)":"");
@@ -2158,7 +2162,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.21.4"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.21.5"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2710,6 +2714,10 @@ $("castGo").onclick=async ()=>{ const tv=$("castIn").value.toUpperCase().replace
   cl.on("error", ()=>{}); };
 window.__tv = { watch:tvWatch, open:openTvPair };
 
+// in a game, a finger drag can't scroll the page (pop-up panels like Settings can still scroll inside themselves)
+document.addEventListener("touchmove", e=>{ if (!document.documentElement.classList.contains("ingame")) return;
+  let el=e.target; while (el && el!==document.body){ if (el.scrollHeight>el.clientHeight+2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return; el=el.parentElement; }
+  e.preventDefault(); }, {passive:false});
 // ===================================================================== events
 $("hostBtn").onclick=doHost; $("joinBtn").onclick=doJoin;
 (()=>{ let hv=null, sv=null; try{ hv=JSON.parse(sessionStorage.getItem("asc-hostgame")||"null"); sv=JSON.parse(sessionStorage.getItem("asc-last")||"null"); }catch(e){}
