@@ -49,8 +49,8 @@ input:focus,button:focus-visible{outline:3px solid var(--teal);outline-offset:2p
 .tvBadge{transition:opacity 1s;position:fixed;right:14px;top:58px;z-index:30;background:#0008;color:#d9d3f5;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px;pointer-events:none}
 .tvBadge.hide{display:none} .tvBadge.fade{opacity:0}
 /* while watching: no controls, just the show */
-html.tv #game .ctrls,html.tv #game .abcWrap,html.tv #game .draftNote,html.tv #startBar,html.tv .lTop .lBack,html.tv #updBar,html.tv .rsShare,html.tv #castBox{display:none!important}
-html.tv #game .dock{background:transparent;box-shadow:none;padding-top:4px}
+html.tv #game .ctrls,html.tv #game .draftNote,html.tv #startBar,html.tv .lTop .lBack,html.tv #updBar,html.tv .rsShare,html.tv #castBox{display:none!important}
+html.tv #game .dock{padding-top:6px} html.tv #game .abcWrap{pointer-events:none} html.tv #game .abc .k{cursor:default}
 html.tv #game .statusBar .msg{font-size:clamp(18px,2.2vw,30px);font-weight:900;text-align:center;width:100%}
 html.tv #game,html.tv #lobby{cursor:none}
 html.tv #turnBanner{font-size:clamp(40px,7vw,90px)}
@@ -1195,7 +1195,8 @@ let AC=null;
 // phones get their own layout; desktops never do, however small the window
 function detectPhone(){ const small=Math.min(screen.width,screen.height)<=600, touch=matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints>0;
   const ua=/iPhone|iPod|Android.*Mobile|Mobile.*Firefox|Windows Phone/i.test(navigator.userAgent);
-  document.documentElement.classList.toggle("phone", ua || (touch && small)); }
+  const tvdev=document.documentElement.classList.contains("tvdev");   // TVs report a small "touch" screen but are big: never the phone layout
+  document.documentElement.classList.toggle("phone", !tvdev && (ua || (touch && small))); }
 detectPhone(); addEventListener("orientationchange", ()=>setTimeout(detectPhone,200));
 const PREF = Object.assign({vol:70, mute:false, ship:true, speed:"normal", land:true, ghost:true, calm:false, sfxTicks:true},
   (()=>{ try{ return JSON.parse(localStorage.getItem("wob-prefs")||"{}"); }catch(e){ return {}; } })());
@@ -2124,7 +2125,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.21.1"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.21.2"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
