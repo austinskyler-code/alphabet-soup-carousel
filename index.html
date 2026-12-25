@@ -30,6 +30,29 @@ input:focus,button:focus-visible{outline:3px solid var(--teal);outline-offset:2p
 #updBar .updSpin{display:inline-block;font-size:17px;animation:updSpin 2.4s linear infinite} @keyframes updSpin{to{transform:rotate(360deg)}}
 #updBar .updX{background:#ffffff14;color:#d9d3f5;padding:8px 10px;font-size:13px;white-space:nowrap}
 @media (max-width:560px){ #updBar{bottom:44px;gap:7px;padding:7px 6px 7px 10px;width:calc(100vw - 16px)} #updBar .updIc{display:none} #updBar .updTx b{font-size:12.5px} #updBar .updTx small{font-size:11px} #updBar .updGo{padding:8px 10px;font-size:13px} #updBar .updX{padding:8px;font-size:12px} }
+
+/* ===== TV screen ===== */
+.tTv{margin-top:14px;background:#ffffff14!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px #ffffff2a!important;font-size:14px;padding:8px 16px;border-radius:999px}
+#tvPair{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1200px 700px at 50% 0,#3b2a7a,#14102b 70%)}
+#tvPair.hide{display:none}
+.tvCard{text-align:center;max-width:900px}
+.tvH{font:400 clamp(28px,4vw,54px) Bungee,sans-serif;color:var(--gold,#ffc83d);letter-spacing:.06em}
+.tvSub{font-size:clamp(15px,1.8vw,22px);color:#d9d3f5;font-weight:700;margin:6px 0 18px}
+.tvSteps{font-size:clamp(15px,1.7vw,22px);line-height:1.6;color:#f3efff}
+.tvCode{font:400 clamp(60px,11vw,150px)/1.1 Bungee,sans-serif;letter-spacing:.18em;color:#fff;margin:14px 0;text-shadow:0 8px 0 #0006,0 0 40px #ffc83d88}
+.tvOr{font-size:15px;color:#b9b0de;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tvOr input,.castBox input{width:120px;text-align:center;font:400 20px Bungee,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:6px 8px;border-radius:10px;border:2px solid #ffffff33;background:#0005;color:#fff}
+.tvStatus{margin:16px 0 12px;font-weight:800;color:#ffd54a;min-height:22px;font-size:clamp(14px,1.6vw,20px)}
+.castBox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.castBox.hide{display:none}
+.tvBadge{transition:opacity 1s;position:fixed;right:14px;top:58px;z-index:30;background:#0008;color:#d9d3f5;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px;pointer-events:none}
+.tvBadge.hide{display:none} .tvBadge.fade{opacity:0}
+/* while watching: no controls, just the show */
+html.tv #game .ctrls,html.tv #game .abcWrap,html.tv #game .draftNote,html.tv #startBar,html.tv .lTop .lBack,html.tv #updBar,html.tv .rsShare,html.tv #castBox{display:none!important}
+html.tv #game .dock{background:transparent;box-shadow:none;padding-top:4px}
+html.tv #game .statusBar .msg{font-size:clamp(18px,2.2vw,30px);font-weight:900;text-align:center;width:100%}
+html.tv #game,html.tv #lobby{cursor:none}
+html.tv #turnBanner{font-size:clamp(40px,7vw,90px)}
 </style>
 </head>
 <body>
@@ -125,10 +148,23 @@ input:focus,button:focus-visible{outline:3px solid var(--teal);outline-offset:2p
       <button class="tIco" data-t="stats" type="button"><span class="ic">📊</span><b>Stats</b><small id="tStatN"></small></button>
       <button class="tIco" data-t="settings" type="button"><span class="ic">⚙️</span><b>Settings</b><small>Sound and more</small></button>
     </nav>
+    <button class="tTv" id="tTv" type="button">📺 Use this as the TV screen</button>
   </div>
   <div class="tFoot"><span class="tVer" id="tVer"></span><span class="connBadge" id="tConn"></span><span class="tCount" id="tCount"></span></div>
 </section>
 <div class="over hide" id="infoModal"><div class="card infoCard"><div class="lookTop"><h2 id="infoTitle"></h2><button class="ghost" id="infoClose" type="button">Close</button></div><div id="infoBody" class="infoBody"></div></div></div>
+<section id="tvPair" class="hide">
+  <div class="tvCard">
+    <div class="tvH">📺 TV SCREEN</div>
+    <p class="tvSub">This screen will show the game for the whole room. Everyone plays on their own phone.</p>
+    <div class="tvSteps"><b>1.</b> On a phone, open the game and host a room.<br><b>2.</b> In the lobby, tap <b>📺 Cast to TV</b> and enter this code:</div>
+    <div class="tvCode" id="tvCode">·····</div>
+    <div class="tvOr">or type the room code here: <input id="tvRoomIn" maxlength="5" placeholder="ROOM" autocomplete="off" spellcheck="false"><button id="tvRoomGo" type="button">Watch</button></div>
+    <div class="tvStatus" id="tvStatus">Connecting…</div>
+    <button class="ghost" id="tvBack" type="button">← Back</button>
+  </div>
+</section>
+<div class="tvBadge hide" id="tvBadge">📺 TV screen · Room <b id="tvBadgeCode"></b></div>
 <section id="lobby" class="hide">
   <div class="lTop">
     <button class="lBack" id="toTitle" type="button"><span>&larr;</span> Menu</button>
@@ -160,7 +196,8 @@ input:focus,button:focus-visible{outline:3px solid var(--teal);outline-offset:2p
   <div class="roomWrap hide" id="roomCard">
     <div class="roomStrip">
       <div class="rsCode"><span class="eyebrow">Room code</span><div class="roomTiles" id="roomCode">-----</div></div>
-      <div class="rsShare"><button class="ghost" id="copyLink" type="button">📋 Copy invite</button><span class="note" id="linkNote"></span></div>
+      <div class="rsShare"><button class="ghost" id="copyLink" type="button">📋 Copy invite</button><button class="ghost" id="castBtn" type="button">📺 Cast to TV</button><span class="note" id="linkNote"></span></div>
+      <div class="castBox hide" id="castBox"><span>TV code:</span><input id="castIn" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="castGo" type="button">Send</button><span class="note" id="castNote"></span></div>
     </div>
     <div class="lobbyGrid3">
       <div class="panel lpPlayers">
@@ -2060,7 +2097,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.20.1"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.21.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2564,6 +2601,41 @@ async function doJoin(){ if (joining || S) return; const name=$("nameIn").value.
     if (tries===8) joinFallback().then(sw=>{ if (sw){ hello(); ping(); } });
     hello(); }, 1000);
   setInterval(ping, 3000); for (let i=1;i<6;i++) setTimeout(ping, i*300); }
+
+
+// ===================================================================== TV screen
+// The TV shows a pairing code and listens for it on the relay. A phone in the lobby sends the room code to that pairing code,
+// and the TV then joins the room as a watcher: it receives the game like everyone else but never takes a seat.
+let tvMode=false, tvCl=null;
+const tvTopic = c => "alphabet-soup-carousel/tv/v1/"+c;
+async function openTvPair(){ $("title").classList.add("hide"); $("tvPair").classList.remove("hide"); try{ play("join"); }catch(e){}
+  const c=Array.from({length:5},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.random()*32|0]).join(""); $("tvCode").textContent=c; $("tvStatus").textContent="Connecting…";
+  if (!(await loadMqtt())){ $("tvStatus").textContent="Couldn't reach the online service. Type the room code above instead."; return; }
+  try{ if (tvCl) tvCl.end(true); }catch(e){}
+  try{ tvCl=mqtt.connect(BROKERS[0],{clientId:"asctv_"+Math.random().toString(36).slice(2,10), clean:true, reconnectPeriod:3000, keepalive:30}); }catch(e){ return; }
+  tvCl.on("connect", ()=>{ tvCl.subscribe(tvTopic(c)); $("tvStatus").textContent="Waiting for a phone to cast…"; });
+  tvCl.on("message", (tp,buf)=>{ let d; try{ d=JSON.parse(buf.toString()); }catch(e){ return; } if (d && d.k==="tv" && /^[A-Z0-9]{5}$/.test(d.room||"")) tvWatch(d.room); });
+  tvCl.on("error", ()=>{}); }
+async function tvWatch(room){ if (S) return; room=String(room).toUpperCase().replace(/[^A-Z0-9]/g,""); if (room.length!==5){ $("tvStatus").textContent="Room codes have 5 letters and numbers."; return; }
+  $("tvStatus").textContent="Joining room "+room+"…"; code=room; isHost=false; tvMode=true;
+  try{ if (MODE==="room") MODE="relay"; await connect(false); }catch(e){ $("tvStatus").textContent=e.message||"Couldn't connect."; tvMode=false; return; }
+  let tries=0; const iv=setInterval(()=>{ if (S){ clearInterval(iv); document.documentElement.classList.add("tv"); $("tvPair").classList.add("hide"); $("tvBadge").classList.remove("hide"); $("tvBadgeCode").textContent=room; setTimeout(()=>$("tvBadge").classList.add("fade"), 8000); try{ tvCl && tvCl.end(true); }catch(e){} return; }
+    try{ T.send({k:"sync", id:myId}); }catch(e){}
+    if (++tries===10) $("tvStatus").textContent="Still looking for room "+room+"… make sure the host has the game open on the website (not the Claude link)."; }, 1000); }
+$("tTv").onclick=openTvPair;
+$("tvBack").onclick=()=>{ try{ tvCl && tvCl.end(true); }catch(e){} $("tvPair").classList.add("hide"); $("title").classList.remove("hide"); };
+$("tvRoomGo").onclick=()=>tvWatch($("tvRoomIn").value);
+$("tvRoomIn").addEventListener("keydown", e=>{ if (e.key==="Enter") tvWatch($("tvRoomIn").value); });
+// phone side: send this room's code to the TV
+$("castBtn").onclick=()=>{ $("castBox").classList.toggle("hide"); $("castNote").textContent = MODE==="room" ? "Tip: TVs can't open the Claude link, so host from the website for TV games." : ""; setTimeout(()=>$("castIn").focus(),0); };
+$("castIn").addEventListener("keydown", e=>{ if (e.key==="Enter") $("castGo").click(); });
+$("castGo").onclick=async ()=>{ const tv=$("castIn").value.toUpperCase().replace(/[^A-Z0-9]/g,""); if (tv.length!==5){ $("castNote").textContent="The TV code has 5 characters."; return; }
+  $("castNote").textContent="Sending…"; if (!(await loadMqtt())){ $("castNote").textContent="Couldn't reach the online service. Type the room code on the TV instead."; return; }
+  let cl; try{ cl=mqtt.connect(BROKERS[0],{clientId:"asccast_"+Math.random().toString(36).slice(2,10), clean:true, connectTimeout:7000}); }catch(e){ return; }
+  let n=0; cl.on("connect", ()=>{ const iv=setInterval(()=>{ try{ cl.publish(tvTopic(tv), JSON.stringify({k:"tv", room:code})); }catch(e){} if (++n>=8){ clearInterval(iv); try{ cl.end(true); }catch(e){} } }, 700);
+    $("castNote").textContent="Sent! The TV should switch to your game in a few seconds."; });
+  cl.on("error", ()=>{}); };
+window.__tv = { watch:tvWatch, open:openTvPair };
 
 // ===================================================================== events
 $("hostBtn").onclick=doHost; $("joinBtn").onclick=doJoin;
