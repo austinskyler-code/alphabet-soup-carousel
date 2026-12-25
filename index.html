@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Alphabet Soup Carousel, a two-player party word game: spin a prize wheel, call letters, buy vowels and solve hidden phrases on a tile board, with buzz-in toss-up rounds and a bonus round. One player hosts and shares a room code, the other joins. A fun homemade game-show style puzzle game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&family=Fredoka:wght@700&family=Abril+Fatface&family=Tilt+Neon&family=Audiowide&family=Orbitron:wght@800&family=Pacifico&family=Comfortaa:wght@700&family=Bangers&family=Press+Start+2P&family=Cinzel+Decorative:wght@900&display=swap" rel="stylesheet">
+<script>(function(){ try{ var u=navigator.userAgent||""; if (/\bAFT[A-Z0-9]*\b|FireTV|Fire TV|SMART-?TV|SmartTV|GoogleTV|Android TV|BRAVIA|Web0S|webOS|Tizen|CrKey|HbbTV|NetCast|Roku/i.test(u) || /[?&]tv=1/.test(location.search)) document.documentElement.classList.add("tvdev"); }catch(e){} })();</script>
 <style>
 :root{color-scheme:dark;--bg:#1b0f3a;--bg2:#2a1858;--panel:#352070;--ink:#fff8e8;--dim:#c9bfe8;--gold:#ffc83d;--pink:#ff5d8f;--teal:#2fd3c6;--green:#1f8a5b;--tile:#f7f3e8;--tileink:#141020}
 *{box-sizing:border-box;min-width:0}
@@ -53,6 +54,17 @@ html.tv #game .dock{background:transparent;box-shadow:none;padding-top:4px}
 html.tv #game .statusBar .msg{font-size:clamp(18px,2.2vw,30px);font-weight:900;text-align:center;width:100%}
 html.tv #game,html.tv #lobby{cursor:none}
 html.tv #turnBanner{font-size:clamp(40px,7vw,90px)}
+
+/* ===== TV browsers only (html.tvdev): nothing here touches phones or computers ===== */
+html.tvdev #tTv{position:fixed;top:14px;left:16px;z-index:25;margin:0;font-size:17px;font-weight:900;padding:10px 18px;border-radius:999px;background:linear-gradient(180deg,#fff2b8,#ffd54a 45%,#d99a10)!important;color:#2a1a5a!important;box-shadow:0 5px 0 #7a5800,0 0 24px #ffd54a99!important;animation:tvPulse 2s ease-in-out infinite}
+html.tvdev #tTv:focus{outline:4px solid #fff;outline-offset:3px}
+@keyframes tvPulse{50%{transform:scale(1.05)}}
+@media (max-height:560px){ html.tvdev #title .tInner{zoom:.86} }
+@media (max-height:500px){ html.tvdev #title .tInner{zoom:.76} }
+html.tvdev #tvPair .tvCard{zoom:.92}
+@media (max-height:500px){ html.tvdev #tvPair .tvCard{zoom:.8} }
+html.tvdev button:focus-visible,html.tvdev input:focus-visible{outline:4px solid #ffd54a;outline-offset:3px}
+.rejoinBtn{display:block;margin:10px auto 0;background:linear-gradient(180deg,#7ff0c5,#2fbf8a)!important;color:#0b2a1e!important;font-weight:900;padding:10px 18px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -1286,7 +1298,7 @@ addEventListener("pointerdown", ()=>{ try{ AC = AC || new (window.AudioContext||
 
 // ===================================================================== networking
 // One player hosts and is the referee: it owns the game state and sends it to everyone.
-const myId = rid();
+const myId = (()=>{ try{ let v=sessionStorage.getItem("asc-myid"); if (!v){ v=rid(); sessionStorage.setItem("asc-myid", v); } return v; }catch(e){ return rid(); } })();
 let isHost=false, code="", T=null, offset=0, bestRtt=1e9, hostSeen=0;
 const PREFIX = "spinsolve-cw-";
 function makeCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; return [...Array(5)].map(()=>a[Math.random()*a.length|0]).join(""); }
@@ -1429,7 +1441,8 @@ addEventListener("online", ()=>reconnectToHost(true));
 document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && T && isHost && S && S.phase!=="lobby"){ try{ if (T.kick) T.kick(()=>{ try{ T.bcast({k:"state", s:S, left:dlLeft()}); }catch(e){} }); }catch(e){} } });
 addEventListener("pageshow", e=>{ if (e.persisted) reconnectToHost(true); });
 window.__relayBreak = () => relayClients.forEach(c=>c.removeAllListeners("message"));
-function push(){ if (S.sub!=="solving") S.draft=null; S.seq=++seq; if (T) T.bcast({k:"state", s:S, left:dlLeft()}); render(); botTick(); }
+function push(){ if (S.sub!=="solving") S.draft=null; S.seq=++seq; if (T) T.bcast({k:"state", s:S, left:dlLeft()}); render(); botTick();
+  if (isHost && MODE!=="local"){ try{ sessionStorage.setItem("asc-hostgame", JSON.stringify({code, S, at:Date.now()})); }catch(e){} } }
 function freshState(){ return { phase:"lobby", players:[], settings:{bots:true, layout:"silly", rounds:3, topics:["gaming","grumps","memes","anime","food","movies","bands","nhl","skyrim","starwars","pokemon","classic"], bonus:true, toss:true},
   round:0, cat:"", text:"", shown:[], used:[], turn:0, sub:"", spin:null, wedge:null, msg:"", deadline:0, toss:null, bonus:null, solvedBy:null,
   wheelRot:0, draft:null, fx:null, ver:GAME_VERSION, ev:[], evN:0, evSid:Math.random().toString(36).slice(2,10) }; }
@@ -1442,12 +1455,16 @@ const pById = id => S.players.find(x=>x.id===id);
 const wedgeAt = R => { const step=360/WEDGES.length; return Math.floor(((((-R)%360)+360)%360)/step) % WEDGES.length; };
 const wedgeFrac = R => { const step=360/WEDGES.length, a=((((-R)%360)+360)%360)/step; return a-Math.floor(a); };
 
-function hostRecv(pid, m){ if (!m) return;
+const heard={};
+function hostRecv(pid, m){ if (!m) return; { const who=m.id||m.from; if (who){ heard[who]=now(); const g=S && S.players.find(p=>p.id===who && p.gone); if (g && S.phase!=="lobby" && S.phase!=="over"){ g.gone=false; S.msg=g.name+" is back!"; push(); } } }
   if (m.k==="seen"){ if (Array.isArray(m.keys)){ let n=0; for (const k of m.keys) if (typeof k==="string" && k.length<12 && !USED.has(k)){ USED.add(k); n++; } if (n) saveUsed(); } return; }
   if (m.k==="ping"){ T.sendTo(pid, {k:"pong", t0:m.t0, th:now()}); return; }
   if (m.k==="sync"){ if (T && T.sendTo) T.sendTo(pid,{k:"state", s:S, left:dlLeft()}); else if (T) T.bcast({k:"state", s:S}); return; }
   if (m.k==="hello"){ let p=S.players.find(x=>x.id===m.id);
     if (p && S.phase==="lobby" && m.name){ const nn=String(m.name).trim().slice(0,16); if (nn) p.name=nn; }
+    if (!p && S.phase!=="lobby"){ const nm=String(m.name||"").trim().toLowerCase(); const g=S.players.find(x=>!x.bot && x.id!==myId && x.name.toLowerCase()===nm && (x.gone || now()-(heard[x.id]||0)>6000));
+      if (g){ g.id=m.id; g.gone=false; heard[m.id]=now(); S.msg=g.name+" is back!"; push(); return; } }
+    if (p && p.gone && S.phase!=="lobby"){ p.gone=false; S.msg=p.name+" is back!"; }
     if (!p){ if (S.phase!=="lobby" || S.players.filter(x=>!x.bot).length>=3) { T.sendTo(pid,{k:"full"}); return; }
       p={id:m.id, name:String(m.name||"Player").slice(0,16), bank:0, total:0, color:freeColor(), ...cleanCos(m)}; const bi=S.players.findIndex(x=>x.bot); if (S.players.length>=3 && bi>=0) S.players.splice(bi,1); S.players.push(p); syncBots(); }
     push(); return; }
@@ -1455,7 +1472,15 @@ function hostRecv(pid, m){ if (!m) return;
 function hostDrop(pid){ if (!S) return; const i=S.players.findIndex(p=>p.id===pid); if (i<0) return;
   const p=S.players[i];
   if (S.phase==="lobby"){ S.players.splice(i,1); syncBots(); push(); return; }
-  p.gone=true; S.msg=p.name+" disconnected."; if (S.phase==="main" && S.players[S.turn]===p) nextTurn(); else push(); }
+  p.gone=true; S.msg=p.name+" left the game.";
+  if (S.phase==="main" && S.players[S.turn]===p && S.sub!=="done") nextTurn(p.name+" left the game.");
+  else if (S.phase==="bonus" && S.bonus && S.bonus.pid===p.id && S.sub!=="done") bonusEnd(false);
+  else push(); }
+// players who go quiet (closed the tab, phone died) are noticed: lobby seats free up, game turns get skipped. Coming back undoes it.
+setInterval(()=>{ if (!isHost || !S || !T) return; const tnow=now();
+  S.players.forEach(p=>{ if (p.bot || p.id===myId) return; if (!heard[p.id]){ heard[p.id]=tnow; return; }
+    const quiet=tnow-heard[p.id];
+    if (S.phase==="lobby" ? quiet>30000 : (quiet>20000 && !p.gone && S.phase!=="over")) hostDrop(p.id); }); }, 3000);
 
 // The host's browser remembers every puzzle it has used, across games, so nothing repeats
 // until every puzzle in the chosen topics has been played. Then that pile starts fresh.
@@ -1681,7 +1706,9 @@ function clientRecv(m){ if (!m) return;
   if (m.k==="full"){ $("joinErr").textContent="That game is already running or full."; return; }
   if (m.k==="state"){ hostSeen=now(); if (S && m.s.seq<S.seq) return;
     if (typeof m.left==="number"){ const d = m.left>0 ? now()+m.left : 0; if (!d || !localDl || Math.abs(d-localDl)>350) localDl=d; }
-    if (S && m.s.seq===S.seq) return; S=m.s; if (!S.deadline) localDl=0; render(); } }
+    if (S && m.s.seq===S.seq) return; S=m.s; if (!S.deadline) localDl=0; render();
+    if (!tvMode && S.phase==="lobby" && !S.players.some(p=>p.id===myId) && lastHelloName && now()-lastReHello>4000){ lastReHello=now(); try{ T.send({k:"hello", id:myId, name:lastHelloName, ...myCos()}); }catch(e){} } } }
+let lastHelloName="", lastReHello=0;
 function lostHost(){ $("msg").textContent="The host left the game."; }
 
 // ===================================================================== rendering
@@ -2097,7 +2124,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.21.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.21.1"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2581,6 +2608,17 @@ function renderLobby(){ verWarn(); $("joinCard").classList.add("hide"); $("roomC
 
 function inviteLink(){ return location.href.split("#")[0]+"#join-"+code; }
 
+function rearmAfterResume(){ clearAll(); const msgBack="The host is back!";
+  if (S.phase==="toss") startToss();
+  else if (S.phase==="main"){ if (S.sub==="done") setT(nextRound, 2500); else { S.spin=null; S.wedge=null; S.sub="choose"; skipGone(); chooseTimer(); S.msg=msgBack+" "+cur().name+", you're up."; push(); } }
+  else if (S.phase==="bonus"){ if (S.sub==="solving"){ S.deadline=now()+60000; setT(()=>bonusEnd(false), 60000); S.msg=msgBack+" 60 seconds. Solve it!"; push(); } else if (S.sub==="done") setT(endGame, 2500); else { S.msg=msgBack; push(); } }
+  else push(); }
+async function resumeHost(sv){ isHost=true; code=sv.code; S=sv.S; seq=S.seq||0; $("joinErr").textContent="Reconnecting to room "+code+"…";
+  try{ if (MODE!=="room"){ const r=await relayTransport(); if (!r) throw new Error("Couldn't reach the online service."); T=bothT(r,null); } }catch(e){ $("joinErr").textContent=e.message; isHost=false; S=null; return; }
+  S.players.forEach(p=>{ if (!p.bot && p.id!==myId) heard[p.id]=now(); }); rearmAfterResume(); }
+async function rejoinLast(){ let sv=null, hv=null; try{ hv=JSON.parse(sessionStorage.getItem("asc-hostgame")||"null"); sv=JSON.parse(sessionStorage.getItem("asc-last")||"null"); }catch(e){}
+  if (hv && hv.S && hv.S.phase!=="over" && Date.now()-hv.at<3*3600e3) return resumeHost(hv);
+  if (sv && Date.now()-sv.at<3*3600e3){ $("nameIn").value=sv.name; $("codeIn").value=sv.code; doJoin(); } }
 async function doHost(){ const name=$("nameIn").value.trim()||"Host"; isHost=true; code=makeCode(); S=freshState();
   try{ await connect(true); }catch(e){ $("joinErr").textContent=e.message; isHost=false; return; }
   S.players.push({id:myId, name, bank:0, total:0, color:COLORS[0], ...myCos()}); syncBots(); push(); }
@@ -2591,7 +2629,8 @@ async function doJoin(){ if (joining || S) return; const name=$("nameIn").value.
   joining=true; setTimeout(()=>joining=false, 26000);
   code=c; isHost=false; $("joinErr").textContent="Joining...";
   try{ await connect(false); }catch(e){ $("joinErr").textContent=e.message; return; }
-  const hello=()=>T.send({k:"hello", id:myId, name, ...myCos()});
+  lastHelloName=name; const hello=()=>T.send({k:"hello", id:myId, name, ...myCos()});
+  try{ sessionStorage.setItem("asc-last", JSON.stringify({code:c, name, at:Date.now()})); }catch(e){}
   hello(); ping(); let tries=0;
   const iv=setInterval(()=>{ if (S){ clearInterval(iv); joining=false; $("joinErr").textContent=""; return; }
     if (++tries>25){ clearInterval(iv); joining=false; $("joinErr").textContent = MODE==="room"
@@ -2622,7 +2661,7 @@ async function tvWatch(room){ if (S) return; room=String(room).toUpperCase().rep
   let tries=0; const iv=setInterval(()=>{ if (S){ clearInterval(iv); document.documentElement.classList.add("tv"); $("tvPair").classList.add("hide"); $("tvBadge").classList.remove("hide"); $("tvBadgeCode").textContent=room; setTimeout(()=>$("tvBadge").classList.add("fade"), 8000); try{ tvCl && tvCl.end(true); }catch(e){} return; }
     try{ T.send({k:"sync", id:myId}); }catch(e){}
     if (++tries===10) $("tvStatus").textContent="Still looking for room "+room+"… make sure the host has the game open on the website (not the Claude link)."; }, 1000); }
-$("tTv").onclick=openTvPair;
+$("tTv").onclick=openTvPair; if (document.documentElement.classList.contains("tvdev")) $("tTv").textContent="📺 TV screen";
 $("tvBack").onclick=()=>{ try{ tvCl && tvCl.end(true); }catch(e){} $("tvPair").classList.add("hide"); $("title").classList.remove("hide"); };
 $("tvRoomGo").onclick=()=>tvWatch($("tvRoomIn").value);
 $("tvRoomIn").addEventListener("keydown", e=>{ if (e.key==="Enter") tvWatch($("tvRoomIn").value); });
@@ -2639,6 +2678,10 @@ window.__tv = { watch:tvWatch, open:openTvPair };
 
 // ===================================================================== events
 $("hostBtn").onclick=doHost; $("joinBtn").onclick=doJoin;
+(()=>{ let hv=null, sv=null; try{ hv=JSON.parse(sessionStorage.getItem("asc-hostgame")||"null"); sv=JSON.parse(sessionStorage.getItem("asc-last")||"null"); }catch(e){}
+  const room = hv && hv.S && hv.S.phase!=="over" && Date.now()-hv.at<3*3600e3 ? hv.code : (sv && Date.now()-sv.at<3*3600e3 ? sv.code : "");
+  if (!room) return; const b=document.createElement("button"); b.type="button"; b.id="rejoinBtn"; b.className="rejoinBtn"; b.textContent="↩ Get back into room "+room;
+  const anchor=$("joinErr"); anchor.parentNode.insertBefore(b, anchor); b.onclick=()=>{ b.remove(); rejoinLast(); }; })();
 $("codeIn").addEventListener("keydown", e=>{ if (e.key==="Enter") doJoin(); });
 $("copyLink").onclick=async()=>{ const txt = MODE==="peer" ? inviteLink() : code; try{ await navigator.clipboard.writeText(txt); $("copyLink").textContent="Copied!"; }catch(e){ $("linkNote").textContent=txt; } setTimeout(()=>$("copyLink").textContent="Copy invite link",1500); };
 document.addEventListener("click", e=>{ const t=e.target.closest("button"); if (!t || !S) return;
