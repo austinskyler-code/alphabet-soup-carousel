@@ -79,7 +79,7 @@ html.tv #game .sc .ttl{font-size:9px}
 html.tv #game .sc .turnTag{font-size:9px;padding:2px 8px 1px;bottom:-9px}
 html.tv #game .sc .turnRing{border-width:2px;border-radius:16px}
 html.tv #game .sc.turn{transform:translateY(-2px) scale(1.03)}
-html.tv #game .arena{grid-template-columns:minmax(0,1fr) clamp(220px,27vw,380px);gap:12px}
+html.tv #game .arena{grid-template-rows:auto minmax(0,1.9fr) auto minmax(90px,1fr) auto;gap:5px 12px}
 html.tv #game .playCol{gap:4px}
 html.tv #game .cat{font-size:15px;margin:0}
 html.tv #game .boardFit{min-height:0}
@@ -99,6 +99,7 @@ html.tv #game .spinCard .spHead{font-size:13px}
 
 html.ingame,html.ingame body{overflow:hidden!important;height:100%;overscroll-behavior:none}
 html.ingame #game{overflow:hidden;touch-action:manipulation}
+html.ingame #game button,html.ingame #solveModal button{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html.phone.ingame #game{height:100vh;height:100dvh;max-height:100dvh}
 </style>
 </head>
@@ -1153,6 +1154,54 @@ html.phone #game .pointer{border-left-width:10px;border-right-width:10px;border-
 html.phone .land .lcard{padding:8px 16px} html.phone .land .lcard b{font-size:26px} html.phone .land .lcard span{font-size:12px}
 html.phone #gear{top:4px;right:6px;width:30px;height:30px} html.phone #gear svg{width:17px;height:17px}
 html.phone #setPanel{top:40px;right:8px}
+
+/* ===== v1.23 game-show layout: board on top, the top half of the wheel, letters underneath ===== */
+#game .arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1.35fr) auto minmax(110px,1fr) auto;
+  grid-template-areas:"cat cat cat" "board board board" "status status status" "spin wheel ctrls" "abc abc abc";gap:6px 16px}
+#game .playCol,#game .wheelCol,#game .dock{display:contents}
+#game .cat{grid-area:cat;text-align:center}
+#game .boardFit{grid-area:board;min-height:0}
+#game .statusBar{grid-area:status;width:100%;max-width:1100px;justify-self:center}
+#game .wheelFit{grid-area:wheel;min-height:0;min-width:0;container-type:size;display:grid;place-items:end center}
+#game .wheelbox{width:min(100cqw,200cqh);aspect-ratio:2/1;height:auto;max-width:none;margin:0;clip-path:inset(-80px -80px 0 -80px)}
+#game .wheelbox canvas{position:absolute;left:0;top:0;width:100%;height:auto}
+#game .wheelbox::after{content:"";position:absolute;left:-6%;right:-6%;bottom:0;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold) 18%,var(--gold) 82%,transparent);box-shadow:0 0 14px #ffc83d88;z-index:2;pointer-events:none}
+#game .wedgeGlow{inset:auto;left:2.6%;top:5.2%;width:94.8%;height:auto;aspect-ratio:1}
+#game .land{inset:0 0 6% 0}
+#game .spinCard{grid-area:spin;align-self:center;width:100%;max-width:400px;justify-self:end}
+#game .ctrls{grid-area:ctrls;height:auto;align-self:center;justify-self:start;width:100%;max-width:400px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center}
+#game .ctrls:empty{display:grid}
+#game .ctrls button{width:100%;padding:0 10px}
+#game .ctrls .buzz,#game .ctrls button:only-child{grid-column:1/-1}
+#game .abcWrap{grid-area:abc;width:100%;max-width:1100px;justify-self:center;box-sizing:border-box;background:var(--panel);border-radius:16px;padding:8px 12px 10px;border-top:0;box-shadow:0 10px 26px #0006,inset 0 0 0 1px #ffffff12}
+html.phone #game .abcWrap{background:none;box-shadow:none;max-width:none}
+html.phone #game .wheelFit{place-items:end center}
+html.phone #game .ctrls{display:flex;width:auto;max-width:none}
+html.phone #game .ctrls button{width:auto}
+html.phone #game .spinCard{max-width:none}
+html.phone #game .land{inset:0 0 4% 0}
+html.tv #game .spinCard{max-width:300px}
+#game{overflow:clip}
+#game .ctrls button{font-size:15px}
+@media (max-height:720px){
+  html:not(.phone) #game .arena{grid-template-rows:auto minmax(90px,1.5fr) auto minmax(80px,1fr) auto;gap:4px 14px}
+  html:not(.phone) #game .abc button{height:30px;font-size:15px}
+  html:not(.phone) #game .abcHead{display:none}
+  html:not(.phone) #game .abcWrap{padding:6px 10px}
+  html:not(.phone) #game .ctrls button{height:38px}
+  html:not(.phone) #game .spinCard{height:auto;padding:8px 12px;gap:4px}
+  html:not(.phone) #game .spFoot{display:none}
+  html:not(.phone) #game .statusBar{height:28px}
+  html:not(.phone) #game .sc{padding:4px 12px}
+}
+html.tv.tv #game .arena{grid-template-rows:auto minmax(0,2.3fr) auto minmax(70px,1fr) auto;gap:4px 12px}
+html.tv.tv #game .abc button{height:24px;font-size:12px}
+html.tv.tv #game .abcWrap{padding:5px 10px}
+/* phones: spare height goes around the board, the wheel shows as a full-width half circle, and the keys get bigger when there's room */
+html.phone #game .boardFit{flex:1 0 calc((100vw - 16px) / 2.45);display:grid;place-items:center}
+html.phone #game .wheelFit{flex:0 1 calc((100vw - 16px) / 2 + 14px);min-height:70px}
+html.phone #game .abc button{height:clamp(46px,6.6dvh,58px)}
+html.phone #game .ctrls{height:auto} html.phone #game .ctrls button{height:clamp(42px,5.4dvh,50px)}
 </style>
 <button id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
 <div id="setPanel" class="hide"><h3>Settings</h3><div id="setBody"></div></div>
@@ -2162,7 +2211,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.22.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.23.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2718,6 +2767,21 @@ window.__tv = { watch:tvWatch, open:openTvPair };
 document.addEventListener("touchmove", e=>{ if (!document.documentElement.classList.contains("ingame")) return;
   let el=e.target; while (el && el!==document.body){ if (el.scrollHeight>el.clientHeight+2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return; el=el.parentElement; }
   e.preventDefault(); }, {passive:false});
+// taps on touch screens act on finger-up, even if the finger wiggles a little (Pixel phones were dropping those taps)
+(()=>{ let down=null, firedAt=0;
+  const keyOf = b => b.id ? "#"+b.id : b.dataset.l ? `#abc button[data-l="${b.dataset.l}"]` : b.dataset.s ? `#sKeys button[data-s="${b.dataset.s}"]` : null;
+  document.addEventListener("pointerdown", e=>{ down=null; if (e.pointerType==="mouse" || !document.documentElement.classList.contains("ingame")) return;
+    const b=e.target.closest && e.target.closest("#game button, #solveModal button, #over button"); if (!b || b.id==="bSpin") return;
+    down={el:b, key:keyOf(b), x:e.clientX, y:e.clientY, t:now()}; }, true);
+  const finish = (e, cancelled) => { const d=down; down=null; if (!d) return;
+    if (!cancelled && Math.hypot(e.clientX-d.x, e.clientY-d.y)>45) return; if (now()-d.t>1500) return;
+    const b = d.el.isConnected ? d.el : (d.key && document.querySelector(d.key)); if (!b || b.disabled) return;
+    firedAt=now(); b.click(); };
+  document.addEventListener("pointerup", e=>finish(e,false), true);
+  document.addEventListener("pointercancel", e=>finish(e,true), true);
+  // the phone's own click comes a moment later: swallow it so the tap doesn't count twice
+  document.addEventListener("click", e=>{ if (e.isTrusted && now()-firedAt<800 && e.target.closest && e.target.closest("#game button, #solveModal button, #over button")){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();
 // ===================================================================== events
 $("hostBtn").onclick=doHost; $("joinBtn").onclick=doJoin;
 (()=>{ let hv=null, sv=null; try{ hv=JSON.parse(sessionStorage.getItem("asc-hostgame")||"null"); sv=JSON.parse(sessionStorage.getItem("asc-last")||"null"); }catch(e){}
