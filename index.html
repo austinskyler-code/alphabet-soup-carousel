@@ -2060,7 +2060,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.20.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.20.1"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2317,11 +2317,35 @@ async function linkStart(asHost, codeIn){ const c = asHost ? Array.from({length:
     if (takeSnap(d.snap)){ if (!got){ got=true; send(); } const g=(d.snap.s&&d.snap.s.games||0)+Object.values(d.snap.linked||{}).reduce((t,l)=>t+((l&&l.s&&l.s.games)||0),0);
       const old = !d.snap.ver || verNum(d.snap.ver) < verNum(GAME_VERSION);
       linkState.status = old ? "Linked, but your other device is on an older version"+(d.snap.ver?" ("+d.snap.ver+")":"")+", so it couldn't send everything. Reload the game on that device until it shows v"+GAME_VERSION+" in the corner, then link again."
-        : "Linked with your "+(d.snap.label||"other device")+"! It sent "+g+" game"+(g===1?"":"s")+" of stats, plus achievements and looks."; refreshStats(); setTimeout(()=>{ try{ cl.end(true); }catch(e){} }, 4000); } });
+        : "Linked with your "+(d.snap.label||"other device")+"! It sent "+g+" game"+(g===1?"":"s")+" of stats, plus achievements and looks. From now on they'll stay in sync by themselves."; refreshStats(); if (SYNC.cls) syncPush(true); else syncStart(); setTimeout(()=>{ try{ cl.end(true); }catch(e){} }, 4000); } });
   cl.on("error", ()=>{});
   const iv=setInterval(()=>{ if (got || !linkState || linkState.code!==c){ clearInterval(iv); return; } send(); }, 2000);
   setTimeout(()=>{ clearInterval(iv); if (!got){ try{ cl.end(true); }catch(e){} if (linkState && linkState.code===c){ linkState.status="Timed out. Try again, or use copy-and-paste."; refreshStats(); } } }, 180000); }
 const verNum = v => String(v||"0").split(".").reduce((t,x)=>t*1000+(+x||0),0);
+// ---- automatic sync between linked devices ----
+// Each device leaves its latest stats in a "mailbox" for every device it's linked with (a pinned message on the free relay),
+// and reads its own mailbox whenever it's open. Works even if the other device is off: the pinned copy waits for it.
+const SYNC = { cls:null, key:"", t:0, lastIn:0, lastOut:0 };
+const syncTopic = (to, from) => "alphabet-soup-carousel/sync/v1/to/"+to+"/"+from;
+function syncPeers(){ return [...new Set(Object.keys(STATS.linked||{}).map(k=>k.replace(/^acct_/,"")))].filter(id=>id && id!==DEV && /^[a-z0-9]{4,}$/i.test(id)); }
+async function syncStart(){ if (SYNC.cls || SYNC.starting || !syncPeers().length) return; SYNC.starting=true;
+  try{ if (!(await loadMqtt())) return;
+    SYNC.cls = (TESTRELAY ? ["ws://localhost:8090/mqtt"] : BROKERS).map(url=>{ let c; try{ c=mqtt.connect(url,{clientId:"ascs_"+Math.random().toString(36).slice(2,10), clean:true, reconnectPeriod:5000, connectTimeout:8000, keepalive:30}); }catch(e){ return null; }
+      c.on("connect", ()=>{ c.subscribe(syncTopic(DEV,"+"),{qos:1}); syncPush(true); });
+      c.on("message", (tp,buf)=>{ let d; try{ d=JSON.parse(buf.toString()); }catch(e){ return; } const sn=d && d.snap; if (!sn || !sn.dev || sn.dev===DEV) return;
+        const cur=STATS.linked[sn.dev]||STATS.linked["acct_"+sn.dev]; if (cur && (+cur.at||0) >= (+sn.at||0)) return;
+        if (takeSnap(sn)){ SYNC.lastIn=Date.now(); try{ if (!$("infoModal").classList.contains("hide") && ($("infoModal").classList.contains("statsMode")||$("infoModal").classList.contains("linkMode"))) refreshStats(); }catch(e){} } });
+      c.on("error", ()=>{}); return c; }).filter(Boolean);
+  } finally { SYNC.starting=false; } }
+function syncPush(force){ if (!SYNC.cls){ syncStart(); return; } const peers=syncPeers(); if (!peers.length) return;
+  const snap=mySnap(), key=JSON.stringify([snap.s, snap.L, snap.ach, snap.look, snap.name, Object.keys(snap.linked||{}).sort(), peers]);
+  if (!force && key===SYNC.key) return; SYNC.key=key; const txt=JSON.stringify({k:"snap", snap});
+  let sent=false; SYNC.cls.forEach(c=>{ if (!c.connected) return; peers.forEach(p=>{ try{ c.publish(syncTopic(p,DEV), txt, {retain:true, qos:1}); sent=true; }catch(e){} }); });
+  if (sent) SYNC.lastOut=Date.now(); else SYNC.key=""; }
+function syncSoon(){ try{ clearTimeout(SYNC.t); SYNC.t=setTimeout(()=>syncPush(false), 3000); }catch(e){} }
+window.__statsRef = () => STATS;
+setTimeout(syncStart, 2500); setInterval(()=>syncPush(false), 60000);
+window.__sync = { push:()=>syncPush(true), peers:syncPeers, state:()=>({in:SYNC.lastIn, out:SYNC.lastOut, on:!!SYNC.cls}) };
 // ---- "new version is out" banner. Two ways to hear about it:
 // 1) re-read the website copy every few minutes; 2) a pinned note on the free relay that the newest copy keeps up to date.
 const UPD = { shown:"", seen:"", timer:0 };
@@ -2366,7 +2390,8 @@ function refreshStats(){ if ($("infoModal").classList.contains("linkMode")){ $("
 function linkHtml(){ const devs=Object.values(STATS.linked||{});
   const acct = CLOUD && CLOUD.ready ? `<p class="stLinked">☁️ <b>Saved to your Claude account.</b> On the Claude link, your phone and computer share stats automatically. Use a link code below to bring in stats from the website or the downloaded file.</p>` : "";
   return `<section class="stLink">
-   <p>Each device keeps its own stats. Link them and each one adds the other's numbers into your stats, picks up the other's achievements, and a device you haven't customized yet copies your looks. Link again any time to bring them up to date. Nothing gets counted twice.</p>
+   <p>Link your devices once and they keep each other up to date automatically: every game you play on one shows up in your stats on the others, along with achievements. A device you haven't customized yet copies your looks. Nothing gets counted twice.</p>
+   ${devs.length?`<p class="stLinked">🔄 <b>Auto-sync is ${SYNC.cls?"on":"starting"}.</b> ${SYNC.lastIn?"Last update from another device: "+new Date(SYNC.lastIn).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})+". ":""}Each device picks up the others' newest stats whenever it's open.</p>`:""}
    ${acct}
    ${devs.length?`<p class="stLinked">Linked: ${devs.map(d=>`<b>${esc(d.label)}</b> (updated ${new Date(d.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})})`).join(", ")}</p>`:""}
    <div class="stLinkRow"><button data-lk="host">Get a link code</button><span>or</span><input id="lkIn" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false"><button data-lk="join">Link</button></div>
@@ -2377,7 +2402,7 @@ function linkHtml(){ const devs=Object.values(STATS.linked||{});
 // Each device writes ONLY its own copy to your Claude account. Every device reads all the copies and adds them up,
 // so nothing one device saves can wipe what another one saved.
 var CLOUD = {db:null, uid:null, ready:false, t:0, others:{}, status:"off"};
-function touchSave(){ if (CLOUD && CLOUD.ready){ clearTimeout(CLOUD.t); CLOUD.t=setTimeout(cloudPush, 2500); } }
+function touchSave(){ if (CLOUD && CLOUD.ready){ clearTimeout(CLOUD.t); CLOUD.t=setTimeout(cloudPush, 2500); } syncSoon(); }
 const HAD_PREFS = (()=>{ try{ return !!localStorage.getItem("wob-prefs"); }catch(e){ return false; } })();
 const HAD_NAME = (()=>{ try{ return !!localStorage.getItem("ss-name"); }catch(e){ return false; } })();
 function cloudDoc(dev){ return CLOUD.db.doc("data/users/"+CLOUD.uid+"/dev_"+dev); }
