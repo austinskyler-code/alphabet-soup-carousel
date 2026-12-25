@@ -395,10 +395,25 @@ html.phone #ship{width:34px;height:32px} html.phone #ship canvas{width:34px;heig
 :is(html.bd-neon #game,.bdPrev.bd-neon) .cell{background:transparent;box-shadow:inset 0 0 0 1.5px #00f0ff40}
 :is(html.bd-neon #game,.bdPrev.bd-neon) .cell.p{background:#0d0d22;box-shadow:inset 0 0 0 2px #ff2e88,0 0 8px #ff2e8866}
 :is(html.bd-neon #game,.bdPrev.bd-neon) .cell.l{background:#0d0d22;color:#7df9ff;text-shadow:0 0 8px #00f0ff,0 0 16px #00f0ff;box-shadow:inset 0 0 0 2px #00f0ff,0 0 10px #00f0ff88}
-:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap{background:radial-gradient(ellipse at 30% 20%,#3d4b44,#26302b);box-shadow:inset 0 0 0 10px #7a5232,inset 0 0 0 12px #4e331e,0 12px 30px #0008}
-:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell{background:transparent;box-shadow:inset 0 0 0 1.5px #ffffff22}
-:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell.p{background:#ffffff14;box-shadow:inset 0 0 0 2px #ffffff55}
-:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell.l{background:transparent;color:#f6f3ea;text-shadow:0 0 1px #fff,1px 1px 0 #ffffff33;box-shadow:inset 0 -3px 0 #ffffff55}
+/* Chalkboard: green slate in a wooden frame, chalk-dust haze, sketched boxes, handwritten chalk letters, tray with chalk and an eraser */
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap{border:12px solid transparent;border-radius:14px;padding:14px 14px 30px;
+  background:radial-gradient(ellipse 30% 18% at 22% 28%,#ffffff10,transparent 70%) padding-box,radial-gradient(ellipse 34% 14% at 74% 62%,#ffffff0d,transparent 70%) padding-box,radial-gradient(ellipse 18% 10% at 55% 15%,#ffffff0b,transparent 70%) padding-box,
+  radial-gradient(ellipse at 50% 40%,#2f5a45,#1f3f30 80%) padding-box,
+  repeating-linear-gradient(90deg,#9a6a3c 0 6px,#8a5c32 6px 9px,#a7764a 9px 17px,#7f532b 17px 20px) border-box;
+  box-shadow:inset 0 0 0 2px #00000055,inset 0 0 30px #0006,0 0 0 2px #4a2e15,0 12px 30px #0008}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap::before{content:"";inset:6px 6px 24px;border-radius:4px;opacity:.55;
+  background:linear-gradient(8deg,transparent 46%,#ffffff12 47%,transparent 49%) 0 0/100% 100%,linear-gradient(-4deg,transparent 70%,#ffffff0e 71%,transparent 73%) 0 0/100% 100%,
+  radial-gradient(circle,#ffffff14 .6px,transparent 1.2px) 0 0/7px 7px}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap::after{content:"";left:-12px;right:-12px;bottom:-12px;height:20px;border-radius:0 0 6px 6px;
+  background:linear-gradient(90deg,transparent 14%,#f6f4ee 14% 20%,transparent 20% 24%,#ffd1dc 24% 28.5%,transparent 28.5% 33%,#cfe6ff 33% 37%,transparent 37% 62%,#3a3a44 62% 75%,transparent 75%) 0 3px/100% 6px no-repeat,
+  linear-gradient(90deg,transparent 62%,#d9c9a3 62% 75%,transparent 75%) 0 9px/100% 3px no-repeat,
+  linear-gradient(#a7764a,#6e4723);box-shadow:0 3px 5px #0007,inset 0 1px 0 #c8955f}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell{background:transparent;box-shadow:none}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell.p{background:#ffffff0a;border-radius:3px 6px 4px 5px/5px 3px 6px 4px;box-shadow:inset 0 0 0 1.5px #ffffffa0,inset 1px 1px 0 1.5px #ffffff30,0 0 3px #ffffff22}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell.l{background:#ffffff0a;border-radius:3px 6px 4px 5px/5px 3px 6px 4px;color:#f4f1e6;box-shadow:inset 0 0 0 1.5px #ffffff70;
+  text-shadow:0 0 1px #fff,0.6px 0.6px 0 #ffffffaa,-0.6px 0.4px 0 #ffffff66,0 0 6px #ffffff55;transform:rotate(-2deg)}
+:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell.l:nth-child(3n){transform:rotate(1.5deg)} :is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell.l:nth-child(4n+1){transform:rotate(-.5deg) translateY(1px)}
+.bdPrev.bd-chalk .boardwrap{border-width:6px!important;padding:5px 5px 14px!important} .bdPrev.bd-chalk .boardwrap::after{left:-6px;right:-6px;bottom:-6px;height:11px;background-size:100% 3px,100% 2px,auto;background-position:0 2px,0 5px,0 0}
 :is(html.bd-wood #game,.bdPrev.bd-wood) .boardwrap{background:repeating-linear-gradient(92deg,#8a5a2e 0 14px,#7a4e27 14px 22px,#95653a 22px 40px);box-shadow:inset 0 0 0 4px #4e2f15,0 12px 30px #0008}
 :is(html.bd-wood #game,.bdPrev.bd-wood) .cell{background:#5a3a1f88;box-shadow:inset 0 2px 4px #0006}
 :is(html.bd-wood #game,.bdPrev.bd-wood) .cell.p{background:linear-gradient(#f7ead0,#e6d0a6);box-shadow:0 3px 0 #a07a45,inset 0 1px 0 #fff}
@@ -439,10 +454,6 @@ html:not([class*="bd-"]) #game .boardwrap::before,:is(html.bd-classic #game,.bdP
 @keyframes neonBuzz{0%,100%{opacity:1}48%{opacity:1}49%{opacity:.35}50%{opacity:1}52%{opacity:.5}53%{opacity:1}}
 :is(html.bd-neon #game,.bdPrev.bd-neon) .cell.p,:is(html.bd-neon #game,.bdPrev.bd-neon) .cell.l{border-radius:3px}
 /* Chalkboard: eraser smudges, chalk tray with chalk */
-:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap{padding-bottom:26px}
-:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap::before{content:"";inset:12px;border-radius:6px;background:radial-gradient(ellipse 22% 14% at 18% 30%,#ffffff12,transparent),radial-gradient(ellipse 26% 12% at 78% 64%,#ffffff10,transparent),radial-gradient(ellipse 16% 10% at 52% 18%,#ffffff0c,transparent)}
-:is(html.bd-chalk #game,.bdPrev.bd-chalk) .boardwrap::after{content:"";left:8%;right:8%;bottom:6px;height:10px;border-radius:3px;background:linear-gradient(90deg,transparent 12%,#f4f1e8 12% 17%,transparent 17% 24%,#f7d6e0 24% 28%,transparent 28% 70%,#cfe6ff 70% 76%,transparent 76%) 0 1px/100% 5px no-repeat,linear-gradient(#5c3b20,#3d2512);box-shadow:0 2px 3px #0006}
-:is(html.bd-chalk #game,.bdPrev.bd-chalk) .cell.p{border-radius:2px;box-shadow:inset 0 0 0 2px #ffffff55,inset 0 0 6px #ffffff22}
 /* Woodshop: brass nails in the corners, chunky wooden tiles */
 :is(html.bd-wood #game,.bdPrev.bd-wood) .boardwrap::before{content:"";inset:6px;background:radial-gradient(circle at 50% 40%,#fff2b0,#b8892a 55%,#5a3d10 70%,transparent 72%) 0 0/12px 12px no-repeat,radial-gradient(circle at 50% 40%,#fff2b0,#b8892a 55%,#5a3d10 70%,transparent 72%) 100% 0/12px 12px no-repeat,radial-gradient(circle at 50% 40%,#fff2b0,#b8892a 55%,#5a3d10 70%,transparent 72%) 0 100%/12px 12px no-repeat,radial-gradient(circle at 50% 40%,#fff2b0,#b8892a 55%,#5a3d10 70%,transparent 72%) 100% 100%/12px 12px no-repeat}
 :is(html.bd-wood #game,.bdPrev.bd-wood) .cell.p,:is(html.bd-wood #game,.bdPrev.bd-wood) .cell.l{border-radius:6px;background-image:repeating-linear-gradient(100deg,#00000008 0 3px,transparent 3px 9px),linear-gradient(#f7ead0,#e2c896)}
@@ -480,7 +491,6 @@ html:not([class*="bd-"]) #game .boardwrap::before,:is(html.bd-classic #game,.bdP
 :is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .boardwrap::after{content:"";right:10px;top:6px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd1f0,#c77dff 55%,#5a189a);box-shadow:0 0 0 0 transparent;outline:2px solid #ffd6a588;outline-offset:-1px;transform:rotate(-20deg) scaleY(1);filter:drop-shadow(0 0 6px #c77dff)}
 :is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .cell.p,:is(html.bd-galaxy #game,.bdPrev.bd-galaxy) .cell.l{border-radius:9px}
 .bdPrev .boardwrap::after,.bdPrev .boardwrap::before{transform-origin:center}
-.bdPrev.bd-chalk .boardwrap{padding-bottom:16px!important} .bdPrev.bd-chalk .boardwrap::after{height:6px;bottom:4px}
 .bdPrev.bd-frost .boardwrap{padding-top:13px!important} .bdPrev.bd-frost .boardwrap::before{height:9px;background-size:9px 9px,12px 6px}
 .bdPrev.bd-notebook .boardwrap{padding-top:14px!important} .bdPrev.bd-notebook .boardwrap::before{height:13px;top:-3px;background-size:11px 13px,11px 8px}
 .bdPrev.bd-roller .boardwrap{padding:12px!important} .bdPrev.bd-roller .boardwrap::before{padding:6px;background-size:10px 10px}
@@ -2032,7 +2042,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.19.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.19.1"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
