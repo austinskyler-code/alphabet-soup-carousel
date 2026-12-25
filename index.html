@@ -1281,23 +1281,29 @@ let relayClients=[];
 async function relayTransport(){ if (!(await loadMqtt())) return null;
   relayClients.forEach(c=>{ try{ c.end(true); }catch(e){} }); relayClients=[];
   const topic="alphabet-soup-carousel/v1/"+code, seen=new Set(), order=[]; let handler=null;
-  const up = await new Promise(res=>{ let ok=0, done=0, fin=false; const finish=v=>{ if (!fin){ fin=true; res(v); } };
-    BROKERS.forEach(url=>{ let c; try{ c=mqtt.connect(url,{clientId:"asc_"+Math.random().toString(36).slice(2,10), clean:true, reconnectPeriod:2000, connectTimeout:7000, keepalive:30}); }catch(e){ if (++done===BROKERS.length) finish(ok>0); return; }
-      relayClients.push(c);
-      c.on("connect", ()=>{ c.subscribe(topic,{qos:0}); ok++; finish(true); });
-      c.on("message", (t,buf)=>{ let d; try{ d=JSON.parse(buf.toString()); }catch(e){ return; }
-        if (!d || !d.mid || seen.has(d.mid)) return; seen.add(d.mid); order.push(d.mid); if (order.length>400) seen.delete(order.shift());
-        if (handler) handler(d); });
-      c.on("error", ()=>{}); });
+  const urls = TESTRELAY ? ["ws://localhost:8090/mqtt"] : BROKERS;
+  // one connection per relay; phones drop these silently when they sleep, so they can be thrown away and remade
+  const open1 = (url, onUp) => { let c; try{ c=mqtt.connect(url,{clientId:"asc_"+Math.random().toString(36).slice(2,10), clean:true, reconnectPeriod:2000, connectTimeout:7000, keepalive:15}); }catch(e){ return null; }
+    c.on("connect", ()=>{ c.subscribe(topic,{qos:0}); if (onUp) onUp(); });
+    c.on("message", (t,buf)=>{ let d; try{ d=JSON.parse(buf.toString()); }catch(e){ return; }
+      if (!d || !d.mid || seen.has(d.mid)) return; seen.add(d.mid); order.push(d.mid); if (order.length>400) seen.delete(order.shift());
+      if (handler) handler(d); });
+    c.on("error", ()=>{}); return c; };
+  const up = await new Promise(res=>{ let ok=0, fin=false; const finish=v=>{ if (!fin){ fin=true; res(v); } };
+    urls.forEach(url=>{ const c=open1(url, ()=>{ ok++; finish(true); }); if (c) relayClients.push(c); });
     setTimeout(()=>finish(ok>0), 7500); });
   if (!up) return null;
-  return busTransport(d=>{ d.mid=Math.random().toString(36).slice(2)+Date.now().toString(36); const txt=JSON.stringify(d);
+  const bt = busTransport(d=>{ d.mid=Math.random().toString(36).slice(2)+Date.now().toString(36); const txt=JSON.stringify(d);
       relayClients.forEach(c=>{ if (c.connected) c.publish(topic, txt, {qos:0}); }); },
-    fn=>handler=fn, "relay"); }
+    fn=>handler=fn, "relay");
+  bt.kick = onUp => { const old=relayClients; relayClients=[]; old.forEach(c=>{ try{ c.end(true); }catch(e){} });
+    urls.forEach(url=>{ const c=open1(url, onUp); if (c) relayClients.push(c); }); };
+  return bt; }
 // host listens on the relay and on direct links at once, and answers each player the way they came in
 function bothT(a, b){ return { kind: a&&b ? "relay+direct" : (a||b).kind,
   send: p => (a||b).send(p),
   sendTo: (pid,p) => { if (b && conns.has(pid)) b.sendTo(pid,p); else if (a) a.sendTo(pid,p); },
+  kick: f => { if (a && a.kick) a.kick(f); if (b && b.kick) b.kick(f); },
   bcast: p => { if (a) a.bcast(p); if (b) b.bcast(p); } }; }
 // --- direct browser-to-browser (PeerJS) when the page is hosted outside Claude
 let peer=null; const conns=new Map(); let hostConn=null;
@@ -1373,7 +1379,19 @@ function clearAll(){ timers.forEach(clearTimeout); timers=[]; clearInterval(reve
 // keeps everyone in step: a missed update gets corrected within a couple of seconds
 setInterval(()=>{ if (!T || !S) return;
   if (isHost){ T.bcast({k:"state", s:S, left:dlLeft()}); }
-  else if (now()-hostSeen > 3000){ try{ T.send({k:"sync", id:myId}); }catch(e){} } }, 1500);
+  else if (now()-hostSeen > 3000){ try{ T.send({k:"sync", id:myId}); }catch(e){} if (now()-hostSeen > 6000) reconnectToHost(); } }, 1500);
+// a phone that slept, switched apps or lost Wi-Fi often keeps a dead connection: throw it away and ask for the game again
+let lastKick=0;
+function reconnectToHost(force){ if (!T || isHost || !S || S.phase==="lobby" && !force) return; if (!force && now()-lastKick < 8000) return; lastKick=now();
+  try{ if (T.kick) T.kick(()=>{ try{ T.send({k:"sync", id:myId}); }catch(e){} }); }catch(e){}
+  try{ T.send({k:"sync", id:myId}); }catch(e){} }
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && T && !isHost && S){ const before=hostSeen; try{ T.send({k:"sync", id:myId}); }catch(e){}
+  if (now()-hostSeen > 2500) reconnectToHost(true); else setTimeout(()=>{ if (hostSeen===before) reconnectToHost(true); }, 1200); } });
+addEventListener("online", ()=>reconnectToHost(true));
+// the host's own device can doze off too: refresh its connections when it wakes up and re-send the game
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && T && isHost && S && S.phase!=="lobby"){ try{ if (T.kick) T.kick(()=>{ try{ T.bcast({k:"state", s:S, left:dlLeft()}); }catch(e){} }); }catch(e){} } });
+addEventListener("pageshow", e=>{ if (e.persisted) reconnectToHost(true); });
+window.__relayBreak = () => relayClients.forEach(c=>c.removeAllListeners("message"));
 function push(){ if (S.sub!=="solving") S.draft=null; S.seq=++seq; if (T) T.bcast({k:"state", s:S, left:dlLeft()}); render(); botTick(); }
 function freshState(){ return { phase:"lobby", players:[], settings:{bots:true, layout:"silly", rounds:3, topics:["gaming","grumps","memes","anime","food","movies","bands","nhl","skyrim","starwars","classic"], bonus:true, toss:true},
   round:0, cat:"", text:"", shown:[], used:[], turn:0, sub:"", spin:null, wedge:null, msg:"", deadline:0, toss:null, bonus:null, solvedBy:null,
@@ -2042,7 +2060,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.19.1"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.19.2"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
