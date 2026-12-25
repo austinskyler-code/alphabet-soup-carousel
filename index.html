@@ -33,6 +33,13 @@ input:focus,button:focus-visible{outline:3px solid var(--teal);outline-offset:2p
 @media (max-width:560px){ #updBar{bottom:44px;gap:7px;padding:7px 6px 7px 10px;width:calc(100vw - 16px)} #updBar .updIc{display:none} #updBar .updTx b{font-size:12.5px} #updBar .updTx small{font-size:11px} #updBar .updGo{padding:8px 10px;font-size:13px} #updBar .updX{padding:8px;font-size:12px} }
 
 /* ===== TV screen ===== */
+.tPills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px} .tPills .tTv{margin-top:0}
+.tNotes{position:relative} .nDot{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#ff4d7d;box-shadow:0 0 0 2px #1a1240,0 0 10px #ff4d7d;animation:nDot 2.4s ease-in-out infinite} .nDot.hide{display:none} @keyframes nDot{50%{transform:scale(.8);opacity:.75}}
+.notesList{display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:min(64dvh,560px);overscroll-behavior:contain;padding-right:4px}
+.pn{padding:12px 14px;border-radius:14px;background:#ffffff0c;box-shadow:inset 0 0 0 1px #ffffff18} .pn.new{background:#ffc83d14;box-shadow:inset 0 0 0 2px #ffc83d88}
+.pn h4{margin:0 0 6px;display:flex;gap:8px;align-items:center;font:400 15px Bungee,sans-serif;color:var(--gold)} .pn h4 em{font:900 11px Nunito,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;background:#ff4d7d;color:#fff;padding:2px 7px;border-radius:99px} .pn h4 small{margin-left:auto;font:700 12px Nunito,sans-serif;color:var(--dim)}
+.pn ul{margin:0;padding-left:20px;line-height:1.45} .pn li{margin:2px 0}
+.pnHead{margin:0 0 10px;font-weight:800;color:var(--dim)}
 .tTv{margin-top:14px;background:#ffffff14!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px #ffffff2a!important;font-size:14px;padding:8px 16px;border-radius:999px}
 #tvPair{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1200px 700px at 50% 0,#3b2a7a,#14102b 70%)}
 #tvPair.hide{display:none}
@@ -196,7 +203,7 @@ html.phone.ingame #game{height:100vh;height:100dvh;max-height:100dvh}
       <button class="tIco" data-t="stats" type="button"><span class="ic">📊</span><b>Stats</b><small id="tStatN"></small></button>
       <button class="tIco" data-t="settings" type="button"><span class="ic">⚙️</span><b>Settings</b><small>Sound and more</small></button>
     </nav>
-    <button class="tTv" id="tTv" type="button">📺 Use this as the TV screen</button>
+    <div class="tPills"><button class="tTv tNotes" id="tNotes" type="button">📜 Patch notes<i class="nDot hide" id="tNotesDot"></i></button><button class="tTv" id="tTv" type="button">📺 Use this as the TV screen</button></div>
   </div>
   <div class="tFoot"><span class="tVer" id="tVer"></span><span class="connBadge" id="tConn"></span><span class="tCount" id="tCount"></span></div>
 </section>
@@ -290,8 +297,8 @@ html.phone.ingame #game{height:100vh;height:100dvh;max-height:100dvh}
 html.phone .sc .turnTag{font-size:8.5px;padding:3px 6px 2px;bottom:-9px}
 #turnBanner{position:fixed;left:50%;top:34%;z-index:40;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;font:400 clamp(30px,6vw,64px)/1.05 Bungee,sans-serif;color:#16102a;background:var(--c,#ffc83d);padding:.32em .8em .26em;border-radius:22px;box-shadow:0 14px 40px #000b,0 0 0 5px #fff6,0 0 60px var(--c,#ffc83d);text-align:center;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #turnBanner small{display:block;font:900 .3em Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:.2em}
-#turnBanner.show{animation:turnPop 1.5s cubic-bezier(.2,1.4,.4,1) forwards}
-@keyframes turnPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.9)}}
+#turnBanner.show{animation:turnPop 1.7s cubic-bezier(.25,.8,.3,1) forwards}
+@keyframes turnPop{0%{opacity:0;transform:translate(-50%,-46%) scale(.94)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.9)}}
 .sc .n{font-weight:900;color:var(--c)}
 .sc .bank{font-family:Bungee,sans-serif;font-size:26px}
 .sc .tot{color:var(--dim);font-size:14px;font-weight:800}
@@ -308,7 +315,7 @@ html.phone .sc .turnTag{font-size:8.5px;padding:3px 6px 2px;bottom:-9px}
 .cell.lit{background:#5ab3ff;animation:lit .5s}
 .cell.flip{animation:flip .32s ease-out}
 @keyframes lit{from{transform:scale(1.15)}}
-@keyframes flip{0%{transform:scale(1.22);filter:brightness(1.7)}60%{transform:scale(.96)}100%{transform:none;filter:none}}
+@keyframes flip{0%{transform:scale(1.07);filter:brightness(1.25)}100%{transform:none;filter:none}}
 .msg{text-align:center;font-size:20px;font-weight:900;margin:14px 0 6px;min-height:30px}
 .timer{text-align:center;color:var(--gold);font-family:Bungee,sans-serif;font-size:22px;min-height:30px}
 .ctrls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
@@ -418,14 +425,14 @@ html.phone #ship{width:34px;height:32px} html.phone #ship canvas{width:34px;heig
 .coin{position:fixed;z-index:9;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#ffc83d 55%,#c8920a);color:#7a5200;font:900 15px/26px Bungee,sans-serif;text-align:center;box-shadow:0 0 10px #ffc83daa;pointer-events:none}
 .bill{position:fixed;z-index:9;padding:6px 12px;border-radius:10px;background:#5cc46a;color:#0d3b16;font:400 18px Bungee,sans-serif;border:3px solid #fff;box-shadow:0 6px 18px #000a;white-space:nowrap;pointer-events:none}
 .swapIcon{position:fixed;z-index:9;transform:translate(-50%,-50%);font:400 64px/1 Bungee,sans-serif;color:#3b82f6;text-shadow:0 0 18px #3b82f6,0 4px 0 #fff;animation:swapI 1.3s ease forwards;pointer-events:none}
-@keyframes swapI{0%{transform:translate(-50%,-50%) scale(0) rotate(-180deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.2) rotate(0);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(.8) rotate(180deg);opacity:0}}
+@keyframes swapI{0%{transform:translate(-50%,-50%) scale(.85);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-60%) scale(.95);opacity:0}}
 .floatTxt{position:fixed;z-index:9;transform:translate(-50%,-50%);font:400 24px Bungee,sans-serif;text-shadow:0 3px 0 #000a;animation:floatT 1.5s ease-out forwards;pointer-events:none;white-space:nowrap}
-@keyframes floatT{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}20%{transform:translate(-50%,-70%) scale(1.15);opacity:1}100%{transform:translate(-50%,-190%) scale(1);opacity:0}}
-.sc.robbed{animation:robbed .9s}
-@keyframes robbed{0%,100%{translate:0}15%{translate:-10px 0;background:#7a1f3d}30%{translate:9px 0}45%{translate:-7px 0;background:#7a1f3d}60%{translate:5px 0}75%{translate:-3px 0}}
+@keyframes floatT{0%{transform:translate(-50%,-30%) scale(.9);opacity:0}20%{transform:translate(-50%,-70%) scale(1);opacity:1}100%{transform:translate(-50%,-190%) scale(1);opacity:0}}
+.sc.robbed{animation:robbed 1.2s ease-in-out}
+@keyframes robbed{0%,100%{box-shadow:0 0 0 0 #ff5d8f00}35%{box-shadow:0 0 0 4px #ff5d8faa,0 0 26px #ff5d8f88;background:#5a2236}}
 .sc.rich{animation:rich 1.2s}
 @keyframes rich{0%{box-shadow:0 0 0 0 #ffc83d00}30%{box-shadow:0 0 0 6px #ffc83d,0 0 40px #ffc83d;scale:1.05}100%{box-shadow:0 0 0 0 #ffc83d00;scale:1}}
-.sc.cflip{animation:cflip 1.1s ease-in-out}
+.sc.cflip{animation:cflip 1.3s cubic-bezier(.45,0,.25,1)}
 @keyframes cflip{0%{transform:perspective(600px) rotateY(0)}50%{transform:perspective(600px) rotateY(180deg);background:#1e3a8a}100%{transform:perspective(600px) rotateY(360deg)}}
 .spinCard{margin:14px auto 0;max-width:470px;background:var(--panel);border-radius:18px;padding:12px 16px;box-shadow:0 10px 26px #0006,inset 0 0 0 1px #ffffff12;display:grid;gap:10px}
 .spHead{display:flex;align-items:center;gap:10px;font-size:17px}
@@ -536,7 +543,7 @@ html:not([class*="bd-"]) #game .boardwrap::before,:is(html.bd-classic #game,.bdP
 /* Neon Grid: retro floor grid + corner brackets, pink and cyan tiles */
 :is(html.bd-neon #game,.bdPrev.bd-neon) .boardwrap::before{content:"";inset:45% 0 0 0;border-radius:0 0 inherit inherit;background:linear-gradient(#ff2e8833 1px,transparent 1px) 0 0/100% 14px,linear-gradient(90deg,#ff2e8826 1px,transparent 1px) 0 0/22px 100%;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
 :is(html.bd-neon #game,.bdPrev.bd-neon) .boardwrap::after{content:"";inset:5px;background:linear-gradient(#00f0ff,#00f0ff) 0 0/18px 3px,linear-gradient(#00f0ff,#00f0ff) 0 0/3px 18px,linear-gradient(#ff2e88,#ff2e88) 100% 100%/18px 3px,linear-gradient(#ff2e88,#ff2e88) 100% 100%/3px 18px;background-repeat:no-repeat;filter:drop-shadow(0 0 4px #00f0ff);animation:neonBuzz 4s steps(1) infinite}
-@keyframes neonBuzz{0%,100%{opacity:1}48%{opacity:1}49%{opacity:.35}50%{opacity:1}52%{opacity:.5}53%{opacity:1}}
+@keyframes neonBuzz{0%,100%{opacity:1}50%{opacity:.85}}
 :is(html.bd-neon #game,.bdPrev.bd-neon) .cell.p,:is(html.bd-neon #game,.bdPrev.bd-neon) .cell.l{border-radius:3px}
 /* Chalkboard: eraser smudges, chalk tray with chalk */
 /* Woodshop: brass nails in the corners, chunky wooden tiles */
@@ -655,7 +662,7 @@ html:not(.phone) #game .scores{padding-top:16px}
 /* neon: lightning bolt + second tube */
 .nc-neon::before{content:"";right:calc(-9px*var(--dz));top:calc(-12px*var(--dz));width:calc(15px*var(--dz));height:calc(26px*var(--dz));background:var(--c);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 32'%3E%3Cpath d='M13 0L1 18h7.5L5 32 19 12h-7.5L15 0z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 32'%3E%3Cpath d='M13 0L1 18h7.5L5 32 19 12h-7.5L15 0z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c));animation:neonFlick 3.2s steps(1) infinite;transform:rotate(14deg)}
 .nc-neon::after{content:"";inset:-6px;border-radius:calc(var(--r,14px) + 5px);border:2px solid var(--c);opacity:.55;box-shadow:0 0 10px var(--c);animation:neonFlick 4.1s steps(1) infinite reverse}
-@keyframes neonFlick{0%,18%,22%,60%,64%,100%{opacity:1}20%,62%{opacity:.15}}
+@keyframes neonFlick{0%,100%{opacity:1}50%{opacity:.8}}
 /* holo: spinning prism + sparkle drift */
 .nc-holo{overflow:visible!important}
 .nc-holo::before{content:"";top:calc(-13px*var(--dz));right:calc(-8px*var(--dz));width:calc(24px*var(--dz));height:calc(24px*var(--dz));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff8cf0'/%3E%3Cstop offset='.35' stop-color='%238fe3ff'/%3E%3Cstop offset='.7' stop-color='%23b6ffb0'/%3E%3Cstop offset='1' stop-color='%23ffe98a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 2h16l7 9-15 19L1 11z' fill='url%28%23g%29' stroke='white' stroke-width='1.2'/%3E%3Cpath d='M1 11h30M8 2l4 9 4-9 4 9 4-9M12 11l4 19 4-19' fill='none' stroke='white' stroke-opacity='.75' stroke-width='.9'/%3E%3C/svg%3E");animation:gemSpin 3s linear infinite;filter:drop-shadow(0 0 6px #ffffffaa) drop-shadow(0 2px 3px #0008)}
@@ -1016,6 +1023,12 @@ html.phone .roomStrip{flex-wrap:nowrap;justify-content:space-between;padding:6px
 html.phone .rsCode .eyebrow{display:none}
 html.phone .roomStrip .roomTiles{gap:4px} html.phone .roomStrip .roomTiles span{width:30px;font-size:19px;border-radius:6px}
 html.phone .rsShare .ghost{min-height:30px!important;padding:4px 10px;font-size:12px}
+.rsShare .ghost{white-space:nowrap}
+.roomStrip{flex-wrap:wrap} .roomStrip .castBox{flex:1 0 100%;justify-content:center;margin-top:2px}
+.castBox .note{flex:1 0 100%;text-align:center;margin:0}
+html.phone .roomStrip{flex-wrap:wrap;row-gap:8px}
+html.phone .castBox span:first-child{font-size:14px} html.phone .castBox input{width:110px;font-size:17px;padding:5px 6px} html.phone .castBox button{min-height:36px;padding:4px 18px;font-size:15px}
+html.phone .castBox .note{font-size:12px}
 html.phone .lobbyGrid3 .panel{border-radius:14px}
 html.phone .lpPlayers .seat{min-height:0;padding:5px 6px;border-radius:10px}
 html.phone .lpPlayers .seat .diff{display:none}
@@ -1111,10 +1124,10 @@ html.phone .lpRules .startBar .note{display:none}
   background:conic-gradient(from var(--a,0deg),#fff 0 var(--w,15deg),transparent var(--w,15deg));
   -webkit-mask:radial-gradient(circle,transparent 16%,#000 17%);mask:radial-gradient(circle,transparent 16%,#000 17%);mix-blend-mode:soft-light}
 .wedgeGlow.on{animation:wglow 2.6s ease-in-out}
-@keyframes wglow{0%{opacity:0}18%{opacity:.95}45%{opacity:.55}70%{opacity:.85}100%{opacity:0}}
+@keyframes wglow{0%{opacity:0}30%{opacity:.7}70%{opacity:.6}100%{opacity:0}}
 /* smoother landing card: eases in, holds, fades out (no bounce or spin) */
 .land .lcard{animation:landIn 2.4s cubic-bezier(.22,1,.36,1) forwards!important}
-.land.shake .lcard{animation:landIn 2.4s cubic-bezier(.22,1,.36,1) forwards,shk .35s .4s 2!important}
+.land.shake .lcard{animation:landIn 2.4s cubic-bezier(.22,1,.36,1) forwards!important;box-shadow:0 0 0 4px #ff5d8f88,0 12px 40px #000a}
 @keyframes landIn{0%{transform:translateY(14px) scale(.82);opacity:0}16%{transform:none;opacity:1}82%{transform:none;opacity:1}100%{transform:translateY(-8px) scale(.96);opacity:0}}
 .land .rays{animation:raysSoft 2.4s ease-out forwards!important}
 @keyframes raysSoft{0%{transform:scale(.6) rotate(0);opacity:0}20%{opacity:.3}80%{opacity:.22}100%{transform:scale(1) rotate(25deg);opacity:0}}
@@ -1194,6 +1207,16 @@ html.tv #game .spinCard{max-width:300px}
   html:not(.phone) #game .statusBar{height:28px}
   html:not(.phone) #game .sc{padding:4px 12px}
 }
+#game .boardFit{position:relative}
+#missCard{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:flex;align-items:center;gap:.45em;padding:.35em .9em .3em;border-radius:18px;
+  font:400 clamp(22px,3.4vw,44px)/1 Bungee,sans-serif;color:#fff;background:linear-gradient(180deg,#e2507a,#b5345e);box-shadow:0 12px 34px #000a,0 0 0 3px #ffffff40;white-space:nowrap}
+#missCard .mx{font-size:.8em;opacity:.9}
+#missCard.show{animation:missIn 1.5s cubic-bezier(.25,.8,.3,1) forwards}
+@keyframes missIn{0%{opacity:0;transform:translate(-50%,-44%) scale(.94)}16%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-54%) scale(.98)}}
+html.phone #missCard{font-size:22px}
+#game .sc{transition:border-color .45s ease,background .45s ease,opacity .45s ease,filter .45s ease}
+#setPanel,.over .card,.lookCard{overscroll-behavior:contain}
+html.modalOpen,html.modalOpen body{overflow:hidden!important;overscroll-behavior:none}
 html.tv.tv #game .arena{grid-template-rows:auto minmax(0,2.3fr) auto minmax(70px,1fr) auto;gap:4px 12px}
 html.tv.tv #game .abc button{height:24px;font-size:12px}
 html.tv.tv #game .abcWrap{padding:5px 10px}
@@ -1201,7 +1224,7 @@ html.tv.tv #game .abcWrap{padding:5px 10px}
 html.phone #game .boardFit{flex:1 0 calc((100vw - 16px) / 2.45);display:grid;place-items:center}
 html.phone #game .wheelFit{flex:0 1 calc((100vw - 16px) / 2 + 14px);min-height:70px}
 html.phone #game .abc button{height:clamp(46px,6.6dvh,58px)}
-html.phone #game .ctrls{height:auto} html.phone #game .ctrls button{height:clamp(42px,5.4dvh,50px)}
+html.phone #game .ctrls{height:clamp(42px,5.4dvh,50px);flex:none} html.phone #game .ctrls button{height:100%}
 </style>
 <button id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
 <div id="setPanel" class="hide"><h3>Settings</h3><div id="setBody"></div></div>
@@ -1526,7 +1549,7 @@ addEventListener("online", ()=>reconnectToHost(true));
 document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && T && isHost && S && S.phase!=="lobby"){ try{ if (T.kick) T.kick(()=>{ try{ T.bcast({k:"state", s:S, left:dlLeft()}); }catch(e){} }); }catch(e){} } });
 addEventListener("pageshow", e=>{ if (e.persisted) reconnectToHost(true); });
 window.__relayBreak = () => relayClients.forEach(c=>c.removeAllListeners("message"));
-function push(){ if (S.sub!=="solving") S.draft=null; if (isHost){ try{ S.hostLook=Object.assign({}, look()); }catch(e){} } S.seq=++seq; if (T) T.bcast({k:"state", s:S, left:dlLeft()}); render(); botTick();
+function push(){ if (S.sub!=="solving") S.draft=null; if (isHost){ try{ S.hostLook=Object.assign({}, look()); }catch(e){} S.ver=GAME_VERSION; } S.seq=++seq; if (T) T.bcast({k:"state", s:S, left:dlLeft()}); render(); botTick();
   if (isHost && MODE!=="local"){ try{ sessionStorage.setItem("asc-hostgame", JSON.stringify({code, S, at:Date.now()})); }catch(e){} } }
 function freshState(){ return { phase:"lobby", players:[], settings:{bots:true, layout:"silly", rounds:3, topics:["gaming","grumps","memes","anime","food","movies","bands","nhl","skyrim","starwars","pokemon","cars","classic"], bonus:true, toss:true},
   round:0, cat:"", text:"", shown:[], used:[], turn:0, sub:"", spin:null, wedge:null, msg:"", deadline:0, toss:null, bonus:null, solvedBy:null,
@@ -1625,11 +1648,13 @@ function tossFail(why){ clearAll(); const left=hidden().length; S.shown=[...S.te
 function startMain(first){ clearAll(); setPuzzle(); S.bonus=null; S.phase="main"; S.players.forEach(p=>{p.bank=0; p.bigboy=false;});
   S.turn=first; skipGone(); S.sub="choose"; S.wedge=null; chooseTimer(); S.msg="Round "+S.round+": "+cur().name+", you're up!"; push(); }
 function skipGone(){ for (let k=0;k<S.players.length && S.players[S.turn].gone;k++) S.turn=(S.turn+1)%S.players.length; }
+function missThen(text, big, ms){ clearAll(); S.sub="miss"; S.deadline=0; S.msg=text; S.miss=big ? {id:Date.now()+"-"+Math.random().toString(36).slice(2,6), text:big} : null; push();
+  setT(()=>{ S.miss=null; nextTurn(""); }, ms||1500); }
 function nextTurn(why){ clearAll(); S.turn=(S.turn+1)%S.players.length; skipGone(); S.sub="choose"; chooseTimer();
   S.msg=(why?why+" ":"")+cur().name+"'s turn."; push(); }
-function letterTimer(){ S.deadline=now()+60000; setT(()=>{ ev("timeout", cur()); nextTurn("Too slow!"); }, 60000); }
+function letterTimer(){ S.deadline=now()+60000; setT(()=>{ ev("timeout", cur()); missThen("Too slow!", "Time's up!", 1400); }, 60000); }
 // 30 seconds to spin, buy or solve, then the turn passes
-function chooseTimer(){ S.deadline=now()+30000; setT(()=>{ SFX.buzz(); ev("timeout", cur()); nextTurn("Out of time!"); }, 30000); }
+function chooseTimer(){ S.deadline=now()+30000; setT(()=>{ SFX.buzz(); ev("timeout", cur()); missThen("Out of time!", "Time's up!", 1400); }, 30000); }
 
 function act(pid, m){ if (!S) return;
   const a=m.a;
@@ -1654,19 +1679,19 @@ function act(pid, m){ if (!S) return;
     setT(()=>{ const w=wedgeInfo(idx, S.round, S.spin.frac); S.wedge=w;
       const others=S.players.filter(o=>o!==p && !o.gone);
       ev("land", p, {w: w.kind==="bankrupt"||w.kind==="lose"||w.kind==="yoink"||w.kind==="swap"||w.kind==="bigboy" ? w.kind : w.beans ? "beans" : w.mystery ? "mystery" : "cash", v:w.val||0});
-      if (w.kind==="bankrupt"){ ev("bankrupt", p, {lost:p.bank}); p.bank=0; p.bigboy=false; fx("bankrupt",{pid:p.id}); nextTurn(p.name+" went BANKRUPT!"); }
+      if (w.kind==="bankrupt"){ ev("bankrupt", p, {lost:p.bank}); p.bank=0; p.bigboy=false; fx("bankrupt",{pid:p.id}); missThen(p.name+" went BANKRUPT!", null, 1900); }
       else if (w.kind==="yoink"){ let got=0; const from=[]; others.forEach(o=>{ const t=Math.min(500,o.bank); o.bank-=t; got+=t; if (t) from.push({pid:o.id, amt:t}); }); p.bank+=got; fx("yoink", {to:p.id, from}); ev("yoink", p, {got}); from.forEach(f=>ev("yoinked", pById(f.pid), {amt:f.amt}));
         S.sub="choose"; chooseTimer(); S.msg = got ? "YOINK! "+p.name+" steals "+money(got)+"!" : "YOINK! ...but there was nothing to steal."; push(); }
       else if (w.kind==="swap"){ const o=[...others].sort((a,b)=>b.bank-a.bank)[0];
         if (o){ fx("swap", {a:p.id, b:o.id, aOld:p.bank, bOld:o.bank}); ev("swap", p, {gain:o.bank-p.bank}); ev("swapped", o, {gain:p.bank-o.bank}); const t=o.bank; o.bank=p.bank; p.bank=t; } else fx("wrong"); S.sub="choose"; chooseTimer();
         S.msg = o ? "SWAP! "+p.name+" and "+o.name+" trade round money!" : "SWAP! Nobody to swap with."; push(); }
-      else if (w.kind==="lose"){ fx("wrong"); nextTurn(p.name+" loses a turn."); }
+      else if (w.kind==="lose"){ fx("wrong"); missThen(p.name+" loses a turn.", null, 1700); }
       else { if (w.kind==="bigboy"){ p.bigboy=(+p.bigboy||0)+1; fx("solve"); }
         S.sub="letter"; S.msg = w.kind==="bigboy" ? (p.bigboy>1 ? "BIG BOY x"+p.bigboy+"! Solve this round for "+money(p.bigboy*1000000)+". Pick a consonant ($500)." : "THE BIG BOY! Solve this round for a MILLION. Pick a consonant ($500).") : w.mystery ? "MYSTERY wedge! Pick a consonant to find out what it's worth." : w.label+"! Pick a consonant."; letterTimer(); push(); } }, S.spin.dur+250); return; }
   if (a==="letter" && S.sub==="letter"){ const L=String(m.L).toUpperCase(); if (!ALPHA.includes(L) || VOW.includes(L) || S.used.includes(L)) return;
     clearAll(); S.used.push(L); const pos=letterPos(S.text,L);
     S.lastL={id:++letterSeq, pid:p.id, L, n:pos.length, vowel:false}; ev("letter", p, {L, c:pos.length, e:(S.wedge.val||0)*pos.length});
-    if (!pos.length){ fx("wrong"); return nextTurn("No "+L+"."); }
+    if (!pos.length){ fx("wrong"); return missThen("No "+L+".", "No "+L, 1600); }
     S.shown.push(...pos); p.bank+=S.wedge.val*pos.length;
     if (!hidden().length) return solved(p.id, Math.max(p.bank,1000) + (p.bigboy||0)*1000000, "main", p.bigboy);
     S.sub="choose"; chooseTimer();
@@ -1675,17 +1700,17 @@ function act(pid, m){ if (!S) return;
   if (a==="vowel" && S.sub==="vowel"){ const L=String(m.L).toUpperCase(); if (!VOW.includes(L) || S.used.includes(L)) return;
     clearAll(); p.bank-=VOWEL_COST; S.used.push(L); const pos=letterPos(S.text,L);
     S.lastL={id:++letterSeq, pid:p.id, L, n:pos.length, vowel:true}; ev("vowel", p, {L, c:pos.length});
-    if (!pos.length){ fx("wrong"); return nextTurn("No "+L+"."); }
+    if (!pos.length){ fx("wrong"); return missThen("No "+L+".", "No "+L, 1600); }
     S.shown.push(...pos);
     if (!hidden().length) return solved(p.id, Math.max(p.bank,1000) + (p.bigboy||0)*1000000, "main", p.bigboy);
     S.sub="choose"; chooseTimer(); S.msg=pos.length+" "+L+(pos.length>1?"'s":"")+"!"; push(); return; }
   if (a==="pass" && (S.sub==="choose" || S.sub==="letter")){ ev("pass", p); return nextTurn(p.name+" passed."); }
   if (a==="cancel" && S.sub==="vowel"){ clearAll(); S.sub="choose"; chooseTimer(); S.msg=""; push(); return; }
   if (a==="solveStart" && S.sub==="choose"){ clearAll(); S.sub="solving"; S.deadline=now()+60000; S.msg=p.name+" is solving!"; push();
-    setT(()=>{ SFX.buzz(); ev("timeout", p); nextTurn("Time's up!"); }, 60000); return; }
+    setT(()=>{ SFX.buzz(); ev("timeout", p); missThen("Time's up!", "Time's up!", 1400); }, 60000); return; }
   if (a==="solve" && S.sub==="solving"){ clearAll();
     if (norm(m.guess)===norm(S.text)) return solved(pid, Math.max(p.bank,1000) + (p.bigboy||0)*1000000, "main", p.bigboy);
-    ev("wrongsolve", p, {how:"main"}); fx("wrong"); return nextTurn("\""+String(m.guess).slice(0,40)+"\" isn't it."); }
+    ev("wrongsolve", p, {how:"main"}); fx("wrong"); return missThen("\""+String(m.guess).slice(0,40)+"\" isn't it.", "Not quite!", 1800); }
 }
 
 // ===================================================================== bots (host only)
@@ -2072,11 +2097,14 @@ function scoresHtml(){ return S.players.map((p,i)=>`<div class="sc nc-${p.card||
   ${p.title?`<div class="ttl">${esc(p.title)}</div>`:""}<div class="n">${esc(p.name)}${p.bot?" (bot)":""}${p.id===myId?" (you)":""}${p.gone?" (left)":""}${p.bigboy&&S.phase==="main"?' <span style="background:var(--gold);color:#16102a;border-radius:6px;padding:0 6px;font-size:13px">BIG BOY'+(p.bigboy>1?' x'+p.bigboy:'')+'</span>':""}</div><div class="bank">${money(S.phase==="main"?p.bank:p.total)}</div>
   <div class="tot">${S.phase==="main"?"Total "+money(p.total):"Total"}</div>${S.phase==="main"&&i===S.turn&&S.players.length>1?`<div class="turnRing"></div><div class="turnTag">▼ ${p.id===myId?"YOUR TURN":esc(p.name)+"'S TURN"}</div>`:""}</div>`).join(""); }
 
-let sndL=-1, sndTurn="", sndOver="", turnBannerWho="";
+let sndL=-1, sndTurn="", sndOver="", turnBannerWho="", missShown="";
+function showMiss(){ const m=S && S.miss; if (!m || m.id===missShown) return; const first=missShown===""; missShown=m.id; if (first && S.sub!=="miss") return;
+  const host=document.querySelector("#game .boardFit"); if (!host) return; let el=$("missCard"); if (!el){ el=document.createElement("div"); el.id="missCard"; host.appendChild(el); }
+  el.innerHTML=`<span class="mx">✕</span>${esc(m.text)}`; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); }
 function showTurnBanner(p){ let b=$("turnBanner"); if (!b){ b=document.createElement("div"); b.id="turnBanner"; document.body.appendChild(b); }
   const me = p.id===myId; b.style.setProperty("--c", p.color); b.innerHTML = me ? "<small>It's</small>Your turn!" : "<small>Now playing</small>"+esc(p.name)+"'s turn";
   b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); }
-function renderSounds(){ const L=S.lastL;
+function renderSounds(){ showMiss(); const L=S.lastL;
   if (L && L.id!==sndL){ const first=sndL===-1; sndL=L.id; if (!first){ if (L.vowel) play("vowel"); if (!L.n) setTimeout(()=>play("miss"), L.vowel?250:0); } }
   const mineNow = S.phase==="main" && S.players[S.turn] && S.players[S.turn].id===myId;
   if (mineNow && !sndTurn && S.players.length>1) play("turn"); sndTurn = mineNow ? "x" : "";
@@ -2211,7 +2239,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.23.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.23.1"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2226,6 +2254,54 @@ function titleWheel(){ const c=$("titleWheel"); if (c) paintWheel(c.getContext("
 function connLabel(){ return MODE==="room" ? ["Claude room","#5dff8a"] : MODE==="peer" ? [T && T.kind==="relay" ? "Online (relay)" : T && T.kind==="peer" ? "Online (direct)" : "Online","#7dc9ff"] : MODE==="local" ? ["Same-computer test","#ffb347"] : MODE==="roomfail" ? ["Not connected","#ff5d5d"] : ["Connecting...","#888"]; }
 function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ const el=$(id); if (el){ el.textContent="Connection: "+t; el.style.setProperty("--cb",c); el.title="Everyone in a game needs the same connection type. Players on the Claude link and players on your own hosted copy can't see each other."; } }); }
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
+// ---- patch notes: what's new, with a dot until you've read the ones since you last played
+const NOTES = [
+  {v:"1.23.1", items:["A short pause and a \"No\" card after a wrong guess, then the next turn starts", "Smoother, gentler animations all round", "The wheel no longer jumps when you spin on a phone", "Tidier Cast to TV box in the lobby", "TVs update themselves to the newest version", "Scrolling in Settings scrolls the settings, not the screen behind", "Patch notes, with a dot when there's something new"]},
+  {v:"1.23.0", items:["New game-show look: the top half of the wheel with the letters right underneath", "Taps on phones register more reliably"]},
+  {v:"1.22.0", items:["New topic: Cars"]},
+  {v:"1.21.5", items:["Bigger letter keys on phones", "No more scrolling during a game"]},
+  {v:"1.21.4", items:["The TV uses the host's look"]},
+  {v:"1.21.3", items:["Cleaner TV layout with a bigger board"]},
+  {v:"1.21.2", items:["The TV shows the wheel and letters too"]},
+  {v:"1.21.1", items:["Players can leave and rejoin a game", "TV layout fixes"]},
+  {v:"1.21.0", items:["Cast to TV: show the game on a TV while everyone plays on their phones"]},
+  {v:"1.20.1", items:["Linked devices keep stats in sync automatically"]},
+  {v:"1.20.0", items:["New topic: Pokémon"]},
+  {v:"1.19.2", items:["Connection fixes"]},
+  {v:"1.19.1", items:["Reworked Chalkboard board"]},
+  {v:"1.19.0", items:["New board designs", "Tidier Customize menu"]},
+  {v:"1.18.3", items:["More Game Grumps puzzles"]},
+  {v:"1.18.2", items:["Every puzzle now has at least 4 letters"]},
+  {v:"1.18.1", items:["New wheel ticking sounds while it spins"]},
+  {v:"1.18.0", items:["Every name card has its own font", "Clearer whose turn it is"]},
+  {v:"1.17.2", items:["Puzzle clean-up"]},
+  {v:"1.17.1", items:["Puzzle clean-up"]},
+  {v:"1.17.0", items:["A reminder when a new version is out", "The whole game fits on one screen"]},
+  {v:"1.16.4", items:["Bug fixes"]},
+  {v:"1.16.3", items:["Bug fixes"]},
+  {v:"1.16.2", items:["Bug fixes"]},
+  {v:"1.16.1", items:["Bug fixes"]},
+  {v:"1.16.0", items:["Bug fixes"]},
+  {v:"1.15.1", items:["Bug fixes"]},
+  {v:"1.15.0", items:["Bug fixes"]},
+  {v:"1.14.0", items:["Stats now track only you", "Link devices moved to Settings"]},
+  {v:"1.13.7", items:["Bug fixes"]},
+  {v:"1.13.6", items:["Linked devices share stats"]},
+  {v:"1.13.5", items:["Bug fixes"]},
+  {v:"1.13.3", items:["Linking devices also brings achievements, looks and sounds"]},
+  {v:"1.13.2", items:["Bug fixes"]},
+  {v:"1.13.1", items:["Bug fixes"]}];
+const NOTES_KEY="asc-notes-read";
+function notesSeen(){ try{ return localStorage.getItem(NOTES_KEY); }catch(e){ return GAME_VERSION; } }
+(()=>{ try{ if (localStorage.getItem(NOTES_KEY)===null){ const played = !!localStorage.getItem("wob-prefs") || !!localStorage.getItem("asc-stats");
+  localStorage.setItem(NOTES_KEY, played ? "1.22.0" : GAME_VERSION); } }catch(e){} })();
+const notesNew = n => /^\d/.test(n.v) && n.v.split(".").length===3 && verNum(n.v) > verNum(notesSeen()||"0");
+function notesDot(){ const d=$("tNotesDot"); if (d) d.classList.toggle("hide", !NOTES.some(notesNew)); }
+function openNotes(){ const anyNew=NOTES.some(notesNew);
+  info("Patch notes", `<p class="pnHead">${anyNew?"Here's what changed since you last played.":"You're all caught up. Here's what's been changing."} You're on v${GAME_VERSION}.</p><div class="notesList">`+
+    NOTES.map(n=>`<div class="pn ${notesNew(n)?"new":""}"><h4>v${n.v}${notesNew(n)?"<em>New</em>":""}</h4><ul>${n.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")+"</div>");
+  $("infoModal").classList.add("notesMode"); try{ localStorage.setItem(NOTES_KEY, GAME_VERSION); }catch(e){} notesDot(); }
+$("tNotes").onclick=openNotes; setTimeout(notesDot, 0);
 function info(title, html){ $("infoTitle").textContent=title; $("infoBody").innerHTML=html; $("infoModal").classList.remove("hide"); }
 function whoAv(){ const n=$("nameIn").value.trim(); $("whoAv").textContent = n ? n[0].toUpperCase() : "?"; }
 $("nameIn").addEventListener("input", whoAv);
@@ -2263,7 +2339,7 @@ $("infoBody").addEventListener("click", e=>{ if (!$("infoModal").classList.conta
 $("infoBody").addEventListener("click", e=>{ if ($("infoModal").classList.contains("statsMode") || $("infoModal").classList.contains("linkMode")) return; const f=e.target.closest("[data-f]"), a=e.target.closest("[data-a]"); if (!f && !a) return;
   if (f) achFilter=f.dataset.f; if (a) achSel = achSel===a.dataset.a ? null : a.dataset.a;
   const sc=$("infoBody").querySelector(".achScroll"), y=sc?sc.scrollTop:0; $("infoBody").innerHTML=achHtml(); const sc2=$("infoBody").querySelector(".achScroll"); if (sc2) sc2.scrollTop=y; });
-$("infoClose").onclick=()=>{ $("infoModal").classList.add("hide"); $("infoModal").classList.remove("achMode","statsMode","sndMode","linkMode"); if (!$("title").classList.contains("hide")) titleExtras(); };
+$("infoClose").onclick=()=>{ $("infoModal").classList.add("hide"); $("infoModal").classList.remove("achMode","statsMode","sndMode","linkMode","notesMode"); if (!$("title").classList.contains("hide")) titleExtras(); };
 $("infoModal").addEventListener("click", e=>{ if (e.target.id==="infoModal") $("infoModal").classList.add("hide"); });
 
 // ===================================================================== achievements (each player's own, saved in their browser)
@@ -2697,7 +2773,7 @@ function inviteLink(){ return location.href.split("#")[0]+"#join-"+code; }
 
 function rearmAfterResume(){ clearAll(); const msgBack="The host is back!";
   if (S.phase==="toss") startToss();
-  else if (S.phase==="main"){ if (S.sub==="done") setT(nextRound, 2500); else { S.spin=null; S.wedge=null; S.sub="choose"; skipGone(); chooseTimer(); S.msg=msgBack+" "+cur().name+", you're up."; push(); } }
+  else if (S.phase==="main"){ if (S.sub==="done") setT(nextRound, 2500); else if (S.sub==="miss"){ S.miss=null; nextTurn(msgBack); } else { S.spin=null; S.wedge=null; S.sub="choose"; skipGone(); chooseTimer(); S.msg=msgBack+" "+cur().name+", you're up."; push(); } }
   else if (S.phase==="bonus"){ if (S.sub==="solving"){ S.deadline=now()+60000; setT(()=>bonusEnd(false), 60000); S.msg=msgBack+" 60 seconds. Solve it!"; push(); } else if (S.sub==="done") setT(endGame, 2500); else { S.msg=msgBack; push(); } }
   else push(); }
 async function resumeHost(sv){ isHost=true; code=sv.code; S=sv.S; seq=S.seq||0; $("joinErr").textContent="Reconnecting to room "+code+"…";
@@ -2748,6 +2824,13 @@ async function tvWatch(room){ if (S) return; room=String(room).toUpperCase().rep
   let tries=0; const iv=setInterval(()=>{ if (S){ clearInterval(iv); document.documentElement.classList.add("tv"); $("tvPair").classList.add("hide"); $("tvBadge").classList.remove("hide"); $("tvBadgeCode").textContent=room; setTimeout(()=>$("tvBadge").classList.add("fade"), 8000); try{ tvCl && tvCl.end(true); }catch(e){} return; }
     try{ T.send({k:"sync", id:myId}); }catch(e){}
     if (++tries===10) $("tvStatus").textContent="Still looking for room "+room+"… make sure the host has the game open on the website (not the Claude link)."; }, 1000); }
+function tvReload(v, room){ if (window.__tvReloading) return; try{ if (sessionStorage.getItem("asc-tvtried")===v) return; sessionStorage.setItem("asc-tvtried", v); }catch(e){ return; } window.__tvReloading=true;
+  try{ sessionStorage.setItem("asc-tvresume", JSON.stringify({room:room||"", at:Date.now()})); }catch(e){}
+  if (/github\.io$/.test(location.hostname)){ const u=new URL(location.href); u.searchParams.set("v", v); u.hash=""; location.replace(u.toString()); } else location.reload(); }
+setInterval(()=>{ try{ if (window.__tvMode && S && S.ver && verNum(S.ver)>verNum(GAME_VERSION)) tvReload(S.ver, code);
+  else if (!hiddenEl("tvPair") && !S && UPD.want && verNum(UPD.want)>verNum(GAME_VERSION)) tvReload(UPD.want, ""); }catch(e){} }, 2000);
+function tvResume(){ let r=null; try{ r=JSON.parse(sessionStorage.getItem("asc-tvresume")||"null"); sessionStorage.removeItem("asc-tvresume"); }catch(e){}
+  if (!r || Date.now()-r.at>120000) return; openTvPair(); if (r.room) setTimeout(()=>tvWatch(r.room), 400); }
 $("tTv").onclick=openTvPair; if (document.documentElement.classList.contains("tvdev")) $("tTv").textContent="📺 TV screen";
 $("tvBack").onclick=()=>{ window.__tvMode=false; tvMode=false; try{ tvCl && tvCl.end(true); }catch(e){} $("tvPair").classList.add("hide"); $("title").classList.remove("hide"); };
 $("tvRoomGo").onclick=()=>tvWatch($("tvRoomIn").value);
@@ -2764,7 +2847,12 @@ $("castGo").onclick=async ()=>{ const tv=$("castIn").value.toUpperCase().replace
 window.__tv = { watch:tvWatch, open:openTvPair };
 
 // in a game, a finger drag can't scroll the page (pop-up panels like Settings can still scroll inside themselves)
-document.addEventListener("touchmove", e=>{ if (!document.documentElement.classList.contains("ingame")) return;
+const openPanel = () => { const sp=$("setPanel"); if (sp && !sp.classList.contains("hide")) return sp; return [...document.querySelectorAll(".over")].find(o=>!o.classList.contains("hide") && o.id!=="over") || null; };
+setInterval(()=>document.documentElement.classList.toggle("modalOpen", !!openPanel()), 250);
+document.addEventListener("touchmove", e=>{ if (e.target.closest && e.target.closest("input[type=range]")) return; const pan=openPanel();
+  if (pan){ let el=e.target; if (!pan.contains(el)){ e.preventDefault(); return; }
+    while (el && el!==pan.parentElement){ if (el.scrollHeight>el.clientHeight+2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return; el=el.parentElement; } e.preventDefault(); return; }
+  if (!document.documentElement.classList.contains("ingame")) return;
   let el=e.target; while (el && el!==document.body){ if (el.scrollHeight>el.clientHeight+2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return; el=el.parentElement; }
   e.preventDefault(); }, {passive:false});
 // taps on touch screens act on finger-up, even if the finger wiggles a little (Pixel phones were dropping those taps)
@@ -2828,6 +2916,7 @@ document.addEventListener("keydown", e=>{ if (!S || e.target.tagName==="INPUT") 
 // start
 (async()=>{ MODE=await pickMode();
   if (MODE==="roomfail"){ $("modeNote").textContent=""; $("joinErr").textContent="Couldn't connect to the game room. Reload this page and try again."; $("hostBtn").disabled=$("joinBtn").disabled=true; return; }
+  setTimeout(tvResume, 300);
   $("modeNote").textContent = MODE==="room" ? "Playing through Claude: everyone with this page open can join with the code."
     : MODE==="local" ? "Same-computer test mode." : "Online: your friends just need the invite link or the code.";
   const m=location.hash.match(/join-([A-Z0-9]{5})/i); if (m) $("codeIn").value=m[1].toUpperCase();
