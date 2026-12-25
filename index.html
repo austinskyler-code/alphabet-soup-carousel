@@ -65,6 +65,37 @@ html.tvdev #tvPair .tvCard{zoom:.92}
 @media (max-height:500px){ html.tvdev #tvPair .tvCard{zoom:.8} }
 html.tvdev button:focus-visible,html.tvdev input:focus-visible{outline:4px solid #ffd54a;outline-offset:3px}
 .rejoinBtn{display:block;margin:10px auto 0;background:linear-gradient(180deg,#7ff0c5,#2fbf8a)!important;color:#0b2a1e!important;font-weight:900;padding:10px 18px;border-radius:12px}
+
+/* ===== TV watching view: bigger board, slimmer cards and letters (only while a TV is casting) ===== */
+html.tv #game{padding:6px 14px 8px;gap:6px}
+html.tv #game .top{min-height:0}
+html.tv #game .top h1,html.tv #game .top .brand{font-size:18px}
+html.tv #game .scores{gap:8px;padding-top:10px}
+html.tv #game .sc{padding:4px 12px 5px;border-radius:12px;flex:1 1 150px;border-width:2px}
+html.tv #game .sc .n{font-size:12px}
+html.tv #game .sc .bank{font-size:17px;line-height:1.15}
+html.tv #game .sc .tot{font-size:10px}
+html.tv #game .sc .ttl{font-size:9px}
+html.tv #game .sc .turnTag{font-size:9px;padding:2px 8px 1px;bottom:-9px}
+html.tv #game .sc .turnRing{border-width:2px;border-radius:16px}
+html.tv #game .sc.turn{transform:translateY(-2px) scale(1.03)}
+html.tv #game .arena{grid-template-columns:minmax(0,1fr) clamp(220px,27vw,380px);gap:12px}
+html.tv #game .playCol{gap:4px}
+html.tv #game .cat{font-size:15px;margin:0}
+html.tv #game .boardFit{min-height:0}
+html.tv #game .dock{margin:0;padding:6px 10px 7px;gap:4px;border-radius:12px}
+html.tv #game .statusBar{min-height:0;gap:8px}
+html.tv #game .statusBar .msg{font-size:15px!important;font-weight:900}
+html.tv #game .timer{font-size:12px;padding:2px 10px}
+html.tv #game .abcWrap{padding-top:4px}
+html.tv #game .abcHead{height:11px;margin-bottom:3px;font-size:9px}
+html.tv #game .abcHead .eyebrow{font-size:9px}
+html.tv #game .abc{gap:3px}
+html.tv #game .abc button{height:20px;font-size:10.5px;border-radius:5px;padding:0}
+html.tv #game .abc button sup,html.tv #game .abc button i{font-size:7px}
+html.tv #game .wheelCol{gap:6px}
+html.tv #game .spinCard{padding:6px 10px}
+html.tv #game .spinCard .spHead{font-size:13px}
 </style>
 </head>
 <body>
@@ -2125,7 +2156,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.21.2"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.21.3"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
