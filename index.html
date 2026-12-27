@@ -1071,7 +1071,7 @@ html.phone .lpRules .startBar .note{display:none}
       </div>
     </div>
     <div class="wheelCol">
-      <div class="wheelFit"><div class="wheelbox"><div class="pointer"></div><canvas id="wheel" width="760" height="760"></canvas><div class="wedgeGlow" id="wedgeGlow"></div><div class="land hide" id="land"><div class="rays"></div><div class="lcard" id="landCard"></div></div></div></div>
+      <div class="wheelFit"><div class="wheelbox"><div class="pointer"></div><canvas id="wheel" width="760" height="760"></canvas><div class="wedgeGlow" id="wedgeGlow"></div><div class="land hide" id="land"><div class="rays"></div><div class="lcard" id="landCard"></div></div></div></div><div class="trayHint">Grab the wheel and fling it</div><div class="trayCtl"><button type="button" id="trayX">✕ Not yet</button><button type="button" id="trayHold">Hold to spin</button></div>
       <div class="spinCard" id="spinCard">
         <div class="spHead"><span class="spDot" id="spDot"></span><b id="spName"></b><span class="spState" id="spState"></span></div>
         <div class="spMeterRow"><span class="eyebrow">Power</span><div class="meter"><i id="meterFill"></i></div><span class="spPct" id="spPct"></span></div>
@@ -1213,26 +1213,39 @@ html:not(.phone) #game .sc .tot{grid-area:tot;font-size:10.5px;opacity:.85;line-
 html.tv #game .sc{flex:0 1 260px;min-height:44px;padding:4px 12px}
 html.tv #game .sc .bank{font-size:20px}
 
-/* ===== v1.25 stage (computers and TVs): the big board sits in the middle; the wheel waits, faded, behind everything
-   and glides forward when it's time to spin, then settles back once it has landed ===== */
-html:not(.phone) #game .arena{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;position:relative;isolation:isolate}
+/* ===== v1.26 board centre stage; the half wheel rises from the bottom of the screen, over everything, when it's time to spin ===== */
+html:not(.phone) #game .arena{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
 html:not(.phone) #game .playCol{display:contents}
-html:not(.phone) #game .cat{grid-row:1;grid-column:1;z-index:2}
-html:not(.phone) #game .boardFit{grid-row:2;grid-column:1;z-index:2}
-html:not(.phone) #game .dock{grid-row:3;grid-column:1;z-index:2;width:100%;max-width:1320px;justify-self:center;box-sizing:border-box}
-html:not(.phone) #game .wheelCol{grid-row:1/-1;grid-column:1;z-index:1;position:relative;display:block;min-height:0;pointer-events:none}
-html:not(.phone) #game .wheelFit{position:absolute;inset:0;flex:none}
-html:not(.phone) #game .wheelbox{opacity:.12;transform:scale(.92);filter:saturate(.45) blur(1.5px)}
-html:not(.phone) #game .spinCard{position:absolute;right:2%;top:50%;width:min(300px,24%);height:auto;transform:translate(0,-50%) translateX(14px);opacity:0}
-html:not(.phone) #game .cat,html:not(.phone) #game .boardFit,html:not(.phone) #game .dock,html:not(.phone) #game .wheelbox,html:not(.phone) #game .spinCard{
-  transition:opacity .75s cubic-bezier(.4,0,.2,1),transform .75s cubic-bezier(.4,0,.2,1),filter .75s cubic-bezier(.4,0,.2,1)}
-html:not(.phone) #game.wheelUp .wheelCol{z-index:3}
-html:not(.phone) #game.wheelUp .wheelbox{opacity:1;transform:none;filter:none}
-html:not(.phone) #game.wheelUp .spinCard{opacity:1;transform:translate(0,-50%)}
-html:not(.phone) #game.wheelUp .boardFit,html:not(.phone) #game.wheelUp .cat{opacity:.08;transform:scale(.97);filter:blur(2px)}
-html:not(.phone) #game.wheelUp .dock{opacity:.3}
-html:not(.phone) #game .boardFit{transform-origin:50% 50%}
-@media (prefers-reduced-motion:reduce){html:not(.phone) #game .wheelbox,html:not(.phone) #game .boardFit,html:not(.phone) #game .cat,html:not(.phone) #game .dock,html:not(.phone) #game .spinCard{transition-duration:.01s}}
+html:not(.phone) #game .cat{grid-row:1;grid-column:1}
+html:not(.phone) #game .boardFit{grid-row:2;grid-column:1}
+html:not(.phone) #game .dock{grid-row:3;grid-column:1;width:100%;max-width:1320px;justify-self:center;box-sizing:border-box}
+html.phone #game .boardFit{flex:1 0 auto}
+html.phone #game .abc button{height:clamp(46px,8.2dvh,72px);font-size:clamp(19px,2.9dvh,26px)}
+html.phone #game .ctrls{height:clamp(44px,6.4dvh,56px)} html.phone #game .ctrls button{height:100%}
+html.phone #game .msg{font-size:clamp(14px,2dvh,17px)}
+html #game{--tw:min(94vw,124vh)}
+html.phone #game{--tw:min(100vw,96vh)}
+html #game .wheelCol{position:fixed!important;inset:0;z-index:60;display:block!important;pointer-events:none;overflow:hidden;margin:0;padding:0;gap:0}
+html #game .wheelCol::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 100%,#000000a8,#00000070 55%,#00000030);opacity:0;transition:opacity .7s ease}
+html #game .wheelCol .wheelFit{position:absolute!important;left:50%;bottom:0;top:auto;width:var(--tw);height:calc(var(--tw) * .56);min-height:0;flex:none;order:0;display:block;container-type:normal;
+  transform:translate(-50%,104%);transition:transform .85s cubic-bezier(.22,.9,.24,1);will-change:transform}
+html #game .wheelCol .wheelbox{position:absolute;left:0;top:0;width:100%!important;height:auto;aspect-ratio:1;max-width:none;margin:0;filter:drop-shadow(0 -10px 40px #0009)}
+html #game .wheelCol .land{inset:0 0 44% 0}
+html #game .wheelCol .spinCard{position:absolute!important;left:50%;bottom:calc(var(--tw) * .56 + 14px);width:min(440px,92vw);height:auto;margin:0;order:0;box-sizing:border-box;
+  transform:translate(-50%,24px);opacity:0;transition:opacity .5s ease,transform .7s cubic-bezier(.22,.9,.24,1)}
+html #game .trayCtl{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;display:flex;gap:10px;align-items:center;transition:opacity .45s ease .25s,transform .6s cubic-bezier(.22,.9,.24,1) .2s;pointer-events:none}
+html #game .trayCtl button{min-height:50px;border-radius:99px;font:400 18px/1 Bungee,sans-serif;padding:0 26px;white-space:nowrap}
+html #game #trayHold{background:linear-gradient(180deg,#ffd75a,#f2a51c);color:#2a1a00;box-shadow:0 6px 0 #a8650a,0 10px 24px #0008}
+html #game #trayX{background:#1a1038cc;color:#fff;border:2px solid #ffffff55;padding:0 18px;font-size:15px}
+html #game .trayHint{position:absolute;left:50%;bottom:86px;transform:translate(-50%,0);opacity:0;color:#fff;font-weight:900;font-size:14px;text-shadow:0 2px 6px #000;white-space:nowrap;transition:opacity .5s ease .4s;pointer-events:none}
+html #game.trayUp .wheelCol::before{opacity:1}
+html #game.trayUp .wheelCol .wheelFit{transform:translate(-50%,0);pointer-events:auto}
+html #game.trayUp .wheelCol .spinCard{opacity:1;transform:translate(-50%,0)}
+html #game.trayMine .trayCtl{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+html #game.trayMine:not(.traySpin) .trayHint{opacity:.9}
+html #game.traySpin .trayCtl{opacity:0;transform:translate(-50%,30px);pointer-events:none;transition-delay:0s}
+html.phone #game .trayCtl button{min-height:46px;font-size:15px;padding:0 18px}
+@media (prefers-reduced-motion:reduce){html #game .wheelCol .wheelFit,html #game .wheelCol .spinCard,html #game .trayCtl{transition-duration:.01s}}
 </style>
 <button id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
 <div id="setPanel" class="hide"><h3>Settings</h3><div id="setBody"></div></div>
@@ -1658,7 +1671,7 @@ function startMain(first){ clearAll(); setPuzzle(); S.bonus=null; S.phase="main"
 function skipGone(){ for (let k=0;k<S.players.length && S.players[S.turn].gone;k++) S.turn=(S.turn+1)%S.players.length; }
 function missThen(text, big, ms){ clearAll(); S.sub="miss"; S.deadline=0; S.msg=text; S.miss=big ? {id:Date.now()+"-"+Math.random().toString(36).slice(2,6), text:big} : null; push();
   setT(()=>{ S.miss=null; nextTurn(""); }, ms||1500); }
-function nextTurn(why){ clearAll(); S.turn=(S.turn+1)%S.players.length; skipGone(); S.sub="choose"; chooseTimer();
+function nextTurn(why){ clearAll(); S.aim=null; S.turn=(S.turn+1)%S.players.length; skipGone(); S.sub="choose"; chooseTimer();
   S.msg=(why?why+" ":"")+cur().name+"'s turn."; push(); }
 function letterTimer(){ S.deadline=now()+60000; setT(()=>{ ev("timeout", cur()); missThen("Too slow!", "Time's up!", 1400); }, 60000); }
 // 30 seconds to spin, buy or solve, then the turn passes
@@ -1678,11 +1691,12 @@ function act(pid, m){ if (!S) return;
   if (S.phase==="bonus") return bonusAct(pid, m);
   if (S.phase!=="main" || cur().id!==pid) return;
   const p=cur();
-  if (a==="spin" && S.sub==="choose" && consLeft()){ clearAll();
+  if (a==="aim"){ if (S.sub==="choose"){ const v = m.on ? p.id : null; if (S.aim!==v){ S.aim=v; push(); } } return; }
+  if (a==="spin" && S.sub==="choose" && consLeft()){ clearAll(); const lead = m.ready ? 150 : 900; S.aim=null;
     // harder spins go further and last longer; where it stops still has some luck in it
     const pw=Math.max(.12, Math.min(1, +m.power || .5)), drag=Math.max(0, Math.min(720, +m.drag || 0));
     const from=S.wheelRot+drag, to=from+360*(1.2+4.3*pw)+Math.random()*360, dur=Math.round(2600+3600*pw), idx=wedgeAt(to);
-    S.wheelRot=to; S.spin={id:seq+1, from, to, dur, idx, pw, frac:wedgeFrac(to), pid:p.id};
+    S.wheelRot=to; S.spin={id:seq+1, from, to, dur, idx, pw, frac:wedgeFrac(to), pid:p.id, lead};
     ev("spin", p, {pw}); S.sub="spinning"; S.msg=p.name+" spins"+(pw>.85?" HARD":pw<.3?" gently":"")+"..."; push();
     setT(()=>{ const w=wedgeInfo(idx, S.round, S.spin.frac); S.wedge=w;
       const others=S.players.filter(o=>o!==p && !o.gone);
@@ -1695,7 +1709,7 @@ function act(pid, m){ if (!S) return;
         S.msg = o ? "SWAP! "+p.name+" and "+o.name+" trade round money!" : "SWAP! Nobody to swap with."; push(); }
       else if (w.kind==="lose"){ fx("wrong"); missThen(p.name+" loses a turn.", null, 1700); }
       else { if (w.kind==="bigboy"){ p.bigboy=(+p.bigboy||0)+1; fx("solve"); }
-        S.sub="letter"; S.msg = w.kind==="bigboy" ? (p.bigboy>1 ? "BIG BOY x"+p.bigboy+"! Solve this round for "+money(p.bigboy*1000000)+". Pick a consonant ($500)." : "THE BIG BOY! Solve this round for a MILLION. Pick a consonant ($500).") : w.mystery ? "MYSTERY wedge! Pick a consonant to find out what it's worth." : w.label+"! Pick a consonant."; letterTimer(); push(); } }, S.spin.dur+250); return; }
+        S.sub="letter"; S.msg = w.kind==="bigboy" ? (p.bigboy>1 ? "BIG BOY x"+p.bigboy+"! Solve this round for "+money(p.bigboy*1000000)+". Pick a consonant ($500)." : "THE BIG BOY! Solve this round for a MILLION. Pick a consonant ($500).") : w.mystery ? "MYSTERY wedge! Pick a consonant to find out what it's worth." : w.label+"! Pick a consonant."; letterTimer(); push(); } }, S.spin.dur+S.spin.lead+250); return; }
   if (a==="letter" && S.sub==="letter"){ const L=String(m.L).toUpperCase(); if (!ALPHA.includes(L) || VOW.includes(L) || S.used.includes(L)) return;
     clearAll(); S.used.push(L); const pos=letterPos(S.text,L);
     S.lastL={id:++letterSeq, pid:p.id, L, n:pos.length, vowel:false}; ev("letter", p, {L, c:pos.length, e:(S.wedge.val||0)*pos.length});
@@ -1860,7 +1874,7 @@ function setWheel(deg, ms, ease){ cv.style.transition = ms ? `transform ${ms}ms 
 // where the wheel actually is on screen right now (follows the real animation, so ticks line up with the wedges)
 function wheelNowDeg(){ const m=getComputedStyle(cv).transform, v=m && m.match(/matrix\(([^)]+)\)/); if (!v) return null; const [a,b]=v[1].split(",").map(parseFloat); return Math.atan2(b,a)*180/Math.PI; }
 let spinTickRun=0, lastTickAt=0;
-function animateSpin(sp){ setWheel(sp.from, 0); void cv.offsetWidth; setWheel(sp.to, sp.dur);
+function animateSpin(sp){ setWheel(sp.from, 0); void cv.offsetWidth; const run0=spinTickRun+1; if (sp.lead>0){ spinTickRun=run0; setTimeout(()=>{ if (spinTickRun===run0) animateSpin(Object.assign({}, sp, {lead:0})); }, sp.lead); return; } setWheel(sp.to, sp.dur);
   // a tick every time a wedge passes the pointer: fast at first, slowing down as the wheel does
   const run=++spinTickRun, step=360/WEDGES.length, t0=now(); let acc=sp.from, prev=wheelNowDeg(), last=Math.floor(sp.from/step);
   const tick=()=>{ if (run!==spinTickRun) return; const raw=wheelNowDeg();
@@ -1875,12 +1889,21 @@ function spinPreview(){ let g=45, at=0; for (let k=0;k<16;k++){ setTimeout(()=>p
 let charging=null, meterVal=0, dragging=null;
 const canSpin = () => S && S.phase==="main" && S.sub==="choose" && S.players[S.turn] && S.players[S.turn].id===myId && consLeft2();
 function meterLoop(){ if (!charging) return; const t=(now()-charging)/1300; meterVal = 1-Math.abs(1-(t%2)); $("meterFill").style.width=(meterVal*100)+"%"; $("spPct").textContent=Math.round(meterVal*100)+"%"; requestAnimationFrame(meterLoop); }
-function startCharge(){ if (!canSpin() || charging) return; charging=now(); meterLoop(); }
-// the wheel comes forward while someone is spinning (and while its landing card shows), then fades back behind the board
-setInterval(()=>{ const g=$("game"); if (!g) return; const land=$("land");
-  const up = !!(S && S.phase==="main" && (S.sub==="spinning" || charging || (land && !land.classList.contains("hide"))));
-  if (g.classList.contains("wheelUp")!==up) g.classList.toggle("wheelUp", up); }, 80);
-function releaseCharge(){ if (!charging) return; charging=null; const pw=Math.max(.12,meterVal); send("spin",{power:pw}); }
+function startCharge(from){ if (!canSpin() || charging) return; chargeFrom=from||""; if (!trayOpen) setTray(true); charging=now(); meterLoop(); }
+// the half wheel rises from the bottom when it's time to spin: for you as soon as you press Spin, for everyone else
+// while you're lining it up, while it spins and while its landing card shows
+let trayOpen=false, trayUpAt=0, chargeFrom="";
+function setTray(on){ if (trayOpen===on) return; trayOpen=on; if (on) trayUpAt=now(); try{ send("aim",{on}); }catch(e){} }
+setInterval(()=>{ const g=$("game"); if (!g) return; const land=$("land"), landOn=!!(land && !land.classList.contains("hide"));
+  if (trayOpen && !canSpin()) trayOpen=false;
+  const turnId = S && S.players && S.players[S.turn] ? S.players[S.turn].id : "";
+  const mine = trayOpen && canSpin(), spin = !!(S && S.phase==="main" && (S.sub==="spinning" || landOn));
+  const up = !!(S && S.phase==="main" && (spin || mine || (S.sub==="choose" && S.aim && S.aim===turnId && S.aim!==myId)));
+  g.classList.toggle("trayUp", up); g.classList.toggle("trayMine", mine); g.classList.toggle("traySpin", spin || !!charging); }, 60);
+const trayReady = () => trayOpen && now()-trayUpAt>900;
+function releaseCharge(){ if (!charging) return; const held=now()-charging; charging=null;
+  if (chargeFrom==="button" && held<320){ meterVal=0; $("meterFill").style.width="0%"; $("spPct").textContent=""; return; }   // a quick tap just brings the wheel up
+  const pw=Math.max(.12,meterVal); send("spin",{power:pw, ready:trayReady()}); }
 const wheelAngle = e => { const r=cv.getBoundingClientRect(); return Math.atan2(e.clientY-(r.top+r.height/2), e.clientX-(r.left+r.width/2))*180/Math.PI; };
 cv.addEventListener("pointerdown", e=>{ if (!canSpin()) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
   dragging={a0:wheelAngle(e), last:wheelAngle(e), total:0, samples:[{t:now(),v:0}]}; setWheel(wheelRot,0); });
@@ -1891,7 +1914,7 @@ cv.addEventListener("pointermove", e=>{ if (!dragging) return; let a=wheelAngle(
   $("meterFill").style.width=Math.min(100,Math.max(0,vel/1.4*100))+"%"; });
 cv.addEventListener("pointerup", e=>{ if (!dragging) return; const d=dragging; dragging=null;
   const s0=d.samples[0], s1=d.samples[d.samples.length-1], vel=(s1.v-s0.v)/Math.max(1,s1.t-s0.t);   // degrees per ms, clockwise
-  if (vel>0.12 && now()-s1.t<120) send("spin",{power:Math.min(1,vel/1.4), drag:Math.max(0,d.total)});
+  if (vel>0.12 && now()-s1.t<120) send("spin",{power:Math.min(1,vel/1.4), drag:Math.max(0,d.total), ready:trayReady()});
   else { setWheel(S.wheelRot||0, 300, "ease-out"); $("meterFill").style.width="0%"; } });
 
 // ---- the starfighter: drifts over the board and zaps letters to flip them
@@ -1994,7 +2017,7 @@ function paintWheel(g, size, st, round){ const n=WEDGES.length, R=size*0.4868, s
   if (st.rim && st.rim.dots){ for (let i=0;i<n*2;i++){ const a=-Math.PI/2+i*step/2; g.beginPath(); g.arc(Math.cos(a)*(R+st.rim.w*k*.45),Math.sin(a)*(R+st.rim.w*k*.45),2.6*k,0,Math.PI*2); g.fillStyle=st.rim.dots; g.fill(); } }
   if (st.rim && st.rim.waves){ g.strokeStyle="#0077b6"; g.lineWidth=2*k; g.beginPath(); for (let a=0;a<=Math.PI*2+.01;a+=.02){ const rr=R+st.rim.w*k*.45+Math.sin(a*40)*2*k; const x=Math.cos(a)*rr, y=Math.sin(a)*rr; a?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); }
   const hr=58*k; g.beginPath(); g.arc(0,0,hr,0,Math.PI*2); g.fillStyle=st.hub[0]; g.fill(); g.lineWidth=6*k; g.strokeStyle=st.hub[1]; g.stroke();
-  g.fillStyle=st.hub[2]; g.font=(st.pixel?14:22)*k+"px "+(st.pixel?"'Press Start 2P', monospace":"Bungee, sans-serif"); g.textAlign="center"; g.textBaseline="middle"; g.fillText("SPIN",0,2*k); g.restore(); }
+  g.fillStyle=st.hub[2]; g.font=(st.pixel?14:22)*k+"px "+(st.pixel?"'Press Start 2P', monospace":"Bungee, sans-serif"); g.textAlign="center"; g.textBaseline="middle"; if (!(g.canvas && g.canvas.id==="wheel")) g.fillText("SPIN",0,2*k); g.restore(); }   // in the game only the top half of the wheel shows, so the hub word would be cut in half
 
 const LOOK_DEFAULT = {helper:"ship", theme:"grape", font:"bungee", wheel:"classic", board:"classic", card:"classic", title:""};
 const NAMECARDS = {classic:{name:"Classic", how:"Your player colour"}, gold:{name:"Gold Foil", how:"Shiny and shimmering"}, neon:{name:"Neon Pulse", how:"Glowing border"},
@@ -2191,7 +2214,7 @@ function renderCtrls(){ const me=myId, ctr=$("ctrls"), keys=$("abc");
     if (S.sub==="solving" && S.toss.buzz===me) solve=true; }
   else if (S.phase==="main" && S.players[S.turn] && S.players[S.turn].id===me){ const p=S.players[S.turn];
     const ph=document.documentElement.classList.contains("phone");
-    if (S.sub==="choose") html=`<button id="bSpin" ${consLeft2()?"":"disabled"}>${ph?"SPIN":"Hold to SPIN"}</button><button class="alt" id="bBuy" ${p.bank>=VOWEL_COST&&vowLeft2()?"":"disabled"}>${ph?"Vowel":"Buy a vowel"} ($${VOWEL_COST})</button><button class="pink" id="bSolve">Solve</button><button class="ghost" id="bPass">Pass</button>`;
+    if (S.sub==="choose") html=`<button id="bSpin" ${consLeft2()?"":"disabled"}>${ph?"SPIN":"Spin"}</button><button class="alt" id="bBuy" ${p.bank>=VOWEL_COST&&vowLeft2()?"":"disabled"}>${ph?"Vowel":"Buy a vowel"} ($${VOWEL_COST})</button><button class="pink" id="bSolve">Solve</button><button class="ghost" id="bPass">Pass</button>`;
     if (S.sub==="letter"){ keyMode="c"; html=`<button class="ghost" id="bPass">Pass</button>`; } if (S.sub==="vowel"){ keyMode="v"; html=`<button class="ghost" id="bCancel">Never mind</button>`; }
     if (S.sub==="solving") solve=true; }
   else if (S.phase==="bonus" && S.bonus.pid===me){ if (S.sub==="pick") keyMode="b"; if (S.sub==="solving"){ solve=true; keyMode="s"; html=`<button class="ghost" id="bSBack">&#9003; Back</button><button class="pink" id="bSGo">Solve it!</button>`; } }
@@ -2269,7 +2292,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.25.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.26.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2286,7 +2309,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
-  {v:"1.25.0", items:["The board takes centre stage: the wheel waits faded in the background, glides forward for each spin, then settles back","Slimmer name cards"]},
+  {v:"1.26.0", items:["The board takes centre stage","Press Spin and the wheel rises from the bottom of the screen: grab it and fling it, or hold to spin","The wheel finishes rising before it starts turning","Slimmer name cards"]},
   {v:"1.24.0", items:["Bigger wheel","Smaller, neater name cards in the game on computers and TVs"]},
   {v:"1.23.3", items:["Holding the Spin button on a phone no longer starts selecting text"]},
   {v:"1.23.2", items:["No more cut-off letters: long names, titles and messages shrink or wrap to fit, on every screen and with every font","The main menu fits on short screens","Bug fixes"]},
@@ -2933,7 +2956,9 @@ document.addEventListener("change", e=>{ const t=e.target; if (!isHost || !S) re
   if (t.dataset.bs){ const b=S.players.find(x=>x.id===t.dataset.bs); if (b){ b.skill=Math.max(1,Math.min(5,+t.value)); push(); } return; }
   if (t.id==="optBonus"){ S.settings.bonus=t.checked; push(); } if (t.id==="optToss"){ S.settings.toss=t.checked; push(); } });
 $("startBtn").onclick=()=>{ if (isHost && S.players.length) startGame(); };
-document.addEventListener("pointerdown", e=>{ if (e.target.closest && e.target.closest("#bSpin")) startCharge(); });
+document.addEventListener("pointerdown", e=>{ if (!e.target.closest) return; if (e.target.closest("#bSpin")) startCharge("button"); else if (e.target.closest("#trayHold")) startCharge("tray"); });
+$("trayX").onclick=()=>{ if (!charging) setTray(false); };
+addEventListener("keydown", e=>{ if (e.key==="Escape" && trayOpen && !charging) setTray(false); });
 document.addEventListener("pointerup", ()=>releaseCharge());
 document.addEventListener("pointercancel", ()=>releaseCharge());
 $("sBack").onclick=sBack; $("sGo").onclick=sSubmit; $("sPass").onclick=()=>send("tpass");
