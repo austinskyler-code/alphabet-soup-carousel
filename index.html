@@ -1263,11 +1263,6 @@ canvas,img{-webkit-user-drag:none}
 .sc.nc-carbon .turnRing::before{background:conic-gradient(from var(--tr),transparent 0 70%,#ff2a2a 88%,#fff 95%,transparent 100%);animation:trSpin 1.3s linear infinite;filter:drop-shadow(0 0 6px #ff2a2a)}
 .sc.nc-carbon .turnRing::after{left:14px;right:14px;top:-3px;height:8px;border-radius:2px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/8px 8px;box-shadow:0 0 0 1px #0008;animation:trFlag .9s linear infinite}
 @keyframes trFlag{to{background-position:16px 0}}
-/* Sunset Strip: a warm sun rises up behind the card and the edge glows sunset colours */
-.sc.nc-sunset .turnRing::before{background:linear-gradient(var(--tr),#ffd36e,#ff7a59,#ff4f8b,#a855f7,#ffd36e);animation:trSpin 5s linear infinite;filter:drop-shadow(0 0 8px #ff8a5b)}
-.sc.nc-sunset .turnRing i:nth-child(1){right:8%;top:-34px;width:84px;height:34px;background:radial-gradient(circle,#fff6d0 0 16%,#ffc861 26%,#ff8a5b88 38%,#ff7a5900 54%) no-repeat;background-size:84px 84px;animation:trSun 3.6s ease-in-out infinite}
-.sc.nc-sunset .turnRing i:nth-child(2){right:calc(8% + 2px);top:-2px;width:80px;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffd36e,transparent);animation:trBreath 3.6s ease-in-out infinite}
-@keyframes trSun{0%,100%{background-position:50% 26px;opacity:.4}50%{background-position:50% -12px;opacity:1}}
 /* Starry Night: shooting stars streak over the card, with a twinkling starlit border */
 .sc.nc-starry .turnRing::before{background:radial-gradient(circle,#fff 0 1.4px,transparent 2px) 0 0/12px 12px,linear-gradient(#9fb4ff66,#c9a7ff66);padding:3px;animation:trStarDrift 6s linear infinite;filter:drop-shadow(0 0 5px #b6c4ff)}
 .sc.nc-starry .turnRing i{top:20%;left:-10%;width:60px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);filter:drop-shadow(0 0 4px #fff);opacity:0;transform:rotate(-18deg);animation:trShoot 3.6s ease-in infinite}
@@ -1286,11 +1281,22 @@ canvas,img{-webkit-user-drag:none}
 .sc.nc-pixel .turnRing i:nth-child(1){right:-8px;top:-14px;width:12px;height:12px;background:#ffd84a;box-shadow:0 0 0 2px #b8860b,inset -3px -3px 0 #e0a800,inset 3px 3px 0 #fff3a0;image-rendering:pixelated;animation:trCoin .9s steps(6) infinite}
 @keyframes trMarch{to{background-position:16px 0,-16px 100%,0 -16px,100% 16px}}
 @keyframes trCoin{0%,100%{transform:translateY(0) scaleX(1)}25%{transform:translateY(-6px) scaleX(.5)}50%{transform:translateY(-9px) scaleX(.15)}75%{transform:translateY(-6px) scaleX(.5)}}
-/* Royal: a little crown floats down onto the card and bobs, with a regal gold-and-velvet glow */
-.sc.nc-royal .turnRing::before{background:conic-gradient(from var(--tr),#d4af37,#fff3c4,#d4af37,#7b2cbf,#d4af37);animation:trSpin 6s linear infinite;filter:drop-shadow(0 0 8px #d4af37)}
-.sc.nc-royal .turnRing i:nth-child(1){left:50%;top:-24px;width:30px;height:20px;margin-left:-15px;background:#ffd76a;clip-path:polygon(0 100%,0 25%,22% 60%,50% 0,78% 60%,100% 25%,100% 100%);filter:drop-shadow(0 2px 3px #000a);animation:trCrown 2.6s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes trCrown{0%{transform:translateY(-10px) rotate(-8deg);opacity:0}20%{opacity:1}35%,65%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-4px) rotate(-3deg)}100%{transform:translateY(0) rotate(0)}}
+/* Sunset: golden-hour sun rays fan out slowly from behind the card, and the edge shimmers like warm light on water */
+.sc.nc-sunset .turnRing::before{padding:3px;background:linear-gradient(90deg,#ffd36e,#ff8a5b,#ff4f8b,#ff8a5b,#ffd36e);background-size:300% 100%;animation:trSlide 4s linear infinite;filter:drop-shadow(0 0 7px #ff9a5b)}
+.sc.nc-sunset .turnRing i:nth-child(1){inset:-20px;border-radius:34px;padding:20px;z-index:-1;
+  background:repeating-conic-gradient(from var(--tr) at 50% 120%,#ffd36e55 0 4deg,transparent 4deg 13deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:blur(1.5px);animation:trSpin 26s linear infinite,trBreath 4s ease-in-out infinite}
+.sc.nc-sunset .turnRing i:nth-child(2){left:8%;right:8%;bottom:-3px;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,#fff6d0 0 10px,transparent 10px 22px);background-size:200% 100%;filter:drop-shadow(0 0 4px #ffd36e);animation:trRipple 3s linear infinite;opacity:.85}
+@keyframes trRipple{to{background-position:-44px 0}}
+/* Royal: corner jewels glint one after another, two golden lights trace the frame, and a golden sheen sweeps across the velvet */
+.sc.nc-royal .turnRing::before{padding:3px;background:conic-gradient(from var(--tr),#7a5a10 0 20%,#fff3c4 25%,#7a5a10 30% 70%,#fff3c4 75%,#7a5a10 80%);animation:trSpin 5s linear infinite;filter:drop-shadow(0 0 6px #d4af37)}
+.sc.nc-royal .turnRing::after{inset:6px;border-radius:16px;background:linear-gradient(115deg,transparent 38%,#ffe9a055 47%,#fff8 50%,#ffe9a055 53%,transparent 62%) no-repeat;background-size:260% 100%;animation:trGleam 3.4s cubic-bezier(.45,0,.25,1) infinite}
+.sc.nc-royal .turnRing i{width:12px;height:12px;transform:rotate(45deg);background:radial-gradient(circle at 35% 35%,#ffb3e6,#c2185b 55%,#6a0f3a);box-shadow:0 0 0 2px #d4af37,0 2px 4px #0008;animation:trJewel 3.2s ease-in-out infinite}
+.sc.nc-royal .turnRing i:nth-child(1){left:-2px;top:-2px} .sc.nc-royal .turnRing i:nth-child(2){right:-2px;top:-2px;animation-delay:.8s;background:radial-gradient(circle at 35% 35%,#b3d4ff,#3b5bdb 55%,#1a2a6c)}
+.sc.nc-royal .turnRing i:nth-child(3){right:-2px;bottom:-2px;animation-delay:1.6s;background:radial-gradient(circle at 35% 35%,#c8ffd9,#1f9d55 55%,#0c4a26)} .sc.nc-royal .turnRing i:nth-child(4){left:-2px;bottom:-2px;animation-delay:2.4s;background:radial-gradient(circle at 35% 35%,#e9d1ff,#7b2cbf 55%,#3c096c)}
+@keyframes trJewel{0%,70%,100%{filter:brightness(.9);box-shadow:0 0 0 2px #d4af37,0 2px 4px #0008}15%{filter:brightness(1.7);box-shadow:0 0 0 2px #fff3c4,0 0 14px 4px #fff3c4aa}30%{filter:brightness(1)}}
 html.phone .sc .turnRing i{transform:scale(.75)}
+html.phone .sc.nc-royal .turnRing i{transform:rotate(45deg) scale(.75)} html.phone .sc.nc-sunset .turnRing i{transform:none}
 @media (prefers-reduced-motion:reduce){.sc .turnRing::before,.sc .turnRing::after,.sc .turnRing i{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <button id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
@@ -2501,7 +2507,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.31.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.31.1"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2518,6 +2524,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.31.1", items:["New \"your turn\" animations for the Sunset and Royal name cards"]},
   {v:"1.31.0", items:["Every colour theme now has its own animated scene: soda fizz, fish and sun rays, a retro sunset, a campfire forest, bubblegum, a neon arcade, coffee steam, northern lights, a volcano and groovy retro waves","Every name card style has its own \"your turn\" animation"]},
   {v:"1.30.0", items:["Every colour theme has its own slow, gentle background animation","Choose Animated or Still in Customize > Colours"]},
   {v:"1.29.0", items:["100 different (rude) reactions when you call a letter that isn't in the puzzle"]},
