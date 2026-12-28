@@ -1655,7 +1655,8 @@ function holdAfterLand(){ if (S.sub!=="letter" && S.sub!=="choose") return; cons
   // YOINK / SWAP: the same player spins again, so the wheel stays up and only the landing card has to finish
   push();
   setT(()=>{ if (S.sub!=="landed") return; S.sub=tgt; if (tgt==="letter") letterTimer(); else chooseTimer(); push(); }, LAND_HOLD); }
-function nextTurn(why){ clearAll(); S.aim=null; S.turn=(S.turn+1)%S.players.length; skipGone(); S.sub="choose"; chooseTimer();
+function nextTurn(why){ clearAll(); S.aim=null; S.players.forEach(x=>x.bigboy=false);   // a Big Boy only counts for the solve straight after landing on it
+  S.turn=(S.turn+1)%S.players.length; skipGone(); S.sub="choose"; chooseTimer();
   S.msg=(why?why+" ":"")+cur().name+"'s turn."; push(); }
 function letterTimer(){ S.deadline=now()+60000; setT(()=>{ ev("timeout", cur()); missThen("Too slow!", "Time's up!", 1400); }, 60000); }
 // 30 seconds to spin, buy or solve, then the turn passes
@@ -1680,7 +1681,7 @@ function act(pid, m){ if (!S) return;
     // harder spins go further and last longer; where it stops still has some luck in it
     const pw=Math.max(.12, Math.min(1, +m.power || .5)), drag=Math.max(0, Math.min(720, +m.drag || 0));
     const from=S.wheelRot+drag; let to=from+360*(1.2+4.3*pw)+Math.random()*360;
-    if (window.__forceKind){ const st=360/WEDGES.length; for (let k=0;k<WEDGES.length*3;k++){ const t=to+k*st/3; if (wedgeInfo(wedgeAt(t),S.round,.5).kind===window.__forceKind){ to=t; break; } } }   // test hook only
+    if (window.__forceKind){ const st=360/WEDGES.length; for (let k=0;k<WEDGES.length*7;k++){ const t=to+k*st/7; if (wedgeInfo(wedgeAt(t),S.round,wedgeFrac(t)).kind===window.__forceKind){ to=t; break; } } }   // test hook only
     const dur=Math.round(2600+3600*pw), idx=wedgeAt(to);
     S.wheelRot=to; S.spin={id:seq+1, from, to, dur, idx, pw, frac:wedgeFrac(to), pid:p.id, lead};
     ev("spin", p, {pw}); S.sub="spinning"; S.msg=p.name+" spins"+(pw>.85?" HARD":pw<.3?" gently":"")+"..."; push();
@@ -1694,7 +1695,10 @@ function act(pid, m){ if (!S) return;
         if (o){ fx("swap", {a:p.id, b:o.id, aOld:p.bank, bOld:o.bank}); ev("swap", p, {gain:o.bank-p.bank}); ev("swapped", o, {gain:p.bank-o.bank}); const t=o.bank; o.bank=p.bank; p.bank=t; } else fx("wrong"); S.sub="choose"; chooseTimer();
         S.msg = o ? "SWAP! "+p.name+" and "+o.name+" trade round money!" : "SWAP! Nobody to swap with."; push(); }
       else if (w.kind==="lose"){ fx("wrong"); missThen(p.name+" loses a turn.", null, 1700); }
-      else { if (w.kind==="bigboy"){ p.bigboy=(+p.bigboy||0)+1; fx("solve"); }
+      else if (w.kind==="bigboy"){ p.bigboy=1; fx("solve"); S.sub="bigsolve"; S.deadline=now()+30000;   // THE BIG BOY: solve it right now for a million, or pass
+        S.msg="THE BIG BOY! "+p.name+" must solve it now for a MILLION, or pass."; push();
+        setT(()=>{ SFX.buzz(); ev("timeout", p); p.bigboy=false; missThen("Out of time!", "Time's up!", 1400); }, 30000); }
+      else {
         S.sub="letter"; S.msg = w.kind==="bigboy" ? (p.bigboy>1 ? "BIG BOY x"+p.bigboy+"! Solve this round for "+money(p.bigboy*1000000)+". Pick a consonant ($500)." : "THE BIG BOY! Solve this round for a MILLION. Pick a consonant ($500).") : w.mystery ? "MYSTERY wedge! Pick a consonant to find out what it's worth." : w.label+"! Pick a consonant."; letterTimer(); push(); } }, S.spin.dur+S.spin.lead+250); return; }
   if (a==="letter" && S.sub==="letter"){ const L=String(m.L).toUpperCase(); if (!ALPHA.includes(L) || VOW.includes(L) || S.used.includes(L)) return;
     clearAll(); S.used.push(L); const pos=letterPos(S.text,L);
@@ -1712,13 +1716,13 @@ function act(pid, m){ if (!S) return;
     S.shown.push(...pos);
     if (!hidden().length) return solved(p.id, Math.max(p.bank,1000) + (p.bigboy||0)*1000000, "main", p.bigboy);
     S.sub="choose"; chooseTimer(); S.msg=pos.length+" "+L+(pos.length>1?"'s":"")+"!"; push(); return; }
-  if (a==="pass" && (S.sub==="choose" || S.sub==="letter")){ ev("pass", p); return nextTurn(p.name+" passed."); }
+  if (a==="pass" && (S.sub==="choose" || S.sub==="letter" || S.sub==="bigsolve")){ ev("pass", p); return nextTurn(p.name+" passed."); }
   if (a==="cancel" && S.sub==="vowel"){ clearAll(); S.sub="choose"; chooseTimer(); S.msg=""; push(); return; }
-  if (a==="solveStart" && S.sub==="choose"){ clearAll(); S.sub="solving"; S.deadline=now()+60000; S.msg=p.name+" is solving!"; push();
+  if (a==="solveStart" && (S.sub==="choose" || S.sub==="bigsolve")){ clearAll(); S.sub="solving"; S.deadline=now()+60000; S.msg=p.name+" is solving!"; push();
     setT(()=>{ SFX.buzz(); ev("timeout", p); missThen("Time's up!", "Time's up!", 1400); }, 60000); return; }
   if (a==="solve" && S.sub==="solving"){ clearAll();
     if (norm(m.guess)===norm(S.text)) return solved(pid, Math.max(p.bank,1000) + (p.bigboy||0)*1000000, "main", p.bigboy);
-    ev("wrongsolve", p, {how:"main"}); fx("wrong"); return missThen("\""+String(m.guess).slice(0,40)+"\" isn't it.", "Not quite!", 1800); }
+    p.bigboy=false; ev("wrongsolve", p, {how:"main"}); fx("wrong"); return missThen("\""+String(m.guess).slice(0,40)+"\" isn't it.", "Not quite!", 1800); }
 }
 
 // ===================================================================== bots (host only)
@@ -1763,6 +1767,7 @@ function botPlan(){
       if (knows(p) || (!consLeft() && !canBuy)) return act(p.id,{a:"solveStart"});
       if (!consLeft() || (canBuy && Math.random()<0.15+0.2*q)) return act(p.id,{a:"buy"});
       act(p.id,{a:"spin", power:rnd(.3,.95), drag:0}); }};
+    if (S.sub==="bigsolve") return {ms:rnd(1400,2600), go:()=>{ const tryIt = knows(p) || Math.random() < 0.1+0.6*revealed()*q; act(p.id,{a: tryIt ? "solveStart" : "pass"}); }};
     if (S.sub==="letter") return {ms:rnd(1000,2000), go:()=>{ const L=botPickLetter(p,false); if (L) act(p.id,{a:"letter",L}); }};
     if (S.sub==="vowel") return {ms:rnd(900,1600), go:()=>{ const L=botPickLetter(p,true); if (L) act(p.id,{a:"vowel",L}); else act(p.id,{a:"cancel"}); }};
     if (S.sub==="solving") return {ms:500, go:()=>botSolve(p, Math.random()<(knows(p)?0.85+0.15*q:0.25))};
@@ -2166,7 +2171,7 @@ function showLand(w){ if (w){ const k=w.kind; if (k==="lose") play("lose"); else
   if (!PREF.land) return; const el=$("land"), card=$("landCard");
   const k=w.kind, LOOK={bankrupt:["#111","#fff","BANKRUPT","Round money gone!"], lose:["#f4f1ea","#222","LOSE A TURN","Next!"],
     yoink:["#d6336c","#fff","YOINK!","Stealing up to $500"], swap:["#3b82f6","#fff","SWAP!","Trading round money"],
-    bigboy:(()=>{ const n=+((S.players[S.turn]||{}).bigboy)||1; return ["#ffd700","#16102a", n>1?"BIG BOY x"+n:"THE BIG BOY", n>1?"Solve for "+money(n*1000000)+"!":"Solve for a million!"]; })()};
+    bigboy:(()=>{ const n=+((S.players[S.turn]||{}).bigboy)||1; return ["#ffd700","#16102a", n>1?"BIG BOY x"+n:"THE BIG BOY", "Solve now for a million!"]; })()};
   let [bg,fg,big,small] = LOOK[k] || (w.mystery ? ["#5b21b6","#fff","???","Mystery money per letter"] : w.beans ? ["#8b4a2b","#fff","BEANS",money(w.val)+" per letter"] : ["#ffc83d","#16102a",money(w.val),"per letter"]);
   card.innerHTML=`<b>${esc(big)}</b><span>${esc(small)}</span>`; el.style.setProperty("--lc",bg); el.style.setProperty("--lt",fg);
   el.classList.remove("hide","shake"); void el.offsetWidth; el.classList.toggle("shake", !calm() && (k==="bankrupt"||k==="lose"));
@@ -2188,6 +2193,7 @@ function renderCtrls(){ const me=myId, ctr=$("ctrls"), keys=$("abc");
   else if (S.phase==="main" && S.players[S.turn] && S.players[S.turn].id===me){ const p=S.players[S.turn];
     const ph=document.documentElement.classList.contains("phone");
     if (S.sub==="choose") html=`<button id="bSpin" ${consLeft2()?"":"disabled"}>${ph?"SPIN":"Hold to SPIN"}</button><button class="alt" id="bBuy" ${p.bank>=VOWEL_COST&&vowLeft2()?"":"disabled"}>${ph?"Vowel":"Buy a vowel"} ($${VOWEL_COST})</button><button class="pink" id="bSolve">Solve</button><button class="ghost" id="bPass">Pass</button>`;
+    if (S.sub==="bigsolve") html=`<button class="pink" id="bSolve">Solve for $1,000,000</button><button class="ghost" id="bPass">Pass</button>`;
     if (S.sub==="letter"){ keyMode="c"; html=`<button class="ghost" id="bPass">Pass</button>`; } if (S.sub==="vowel"){ keyMode="v"; html=`<button class="ghost" id="bCancel">Never mind</button>`; }
     if (S.sub==="solving") solve=true; }
   else if (S.phase==="bonus" && S.bonus.pid===me){ if (S.sub==="pick") keyMode="b"; if (S.sub==="solving"){ solve=true; keyMode="s"; html=`<button class="ghost" id="bSBack">&#9003; Back</button><button class="pink" id="bSGo">Solve it!</button>`; } }
@@ -2265,7 +2271,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.27.3"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.28.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2282,6 +2288,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.28.0", items:["Landing on THE BIG BOY means you solve right away for a million, or pass"]},
   {v:"1.27.3", items:["The lobby uses the whole screen on big monitors"]},
   {v:"1.27.2", items:["Full-size name cards are back","You can pick a letter as soon as the wheel lands again"]},
   {v:"1.27.1", items:["Back to the classic layout: the full wheel on the right of the board"]},
