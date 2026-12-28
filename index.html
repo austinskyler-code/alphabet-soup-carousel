@@ -184,6 +184,7 @@ html.phone.ingame #game{height:100vh;height:100dvh;max-height:100dvh}
 .note{color:var(--dim);font-size:14px}
 .err{color:#ff8fae;font-weight:800}
 </style>
+<canvas id="themeFx" aria-hidden="true"></canvas>
 <div class="sharedBg" id="sharedBg">
   <div class="tBg" aria-hidden="true">
     <div class="tBeam b1"></div><div class="tBeam b2"></div>
@@ -899,6 +900,9 @@ html.phone .backBtn{position:static;margin-bottom:8px}
 /* ===== shared animated background ===== */
 .sharedBg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(ellipse 120% 80% at 50% 10%,var(--glow,#4a2a96) 0%,var(--bg) 60%,color-mix(in srgb,var(--bg) 70%,#000) 100%)}
 .sharedBg .tBg{position:absolute;inset:0}
+#themeFx{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+#game{position:relative;z-index:2}
+.pvTheme{position:relative} .pvTheme canvas.pvFx{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit} .pvTheme i{position:relative;z-index:1}
 #title{background:none!important}
 #lobby{position:relative;z-index:2;max-width:1120px!important;margin:0 auto;padding:12px 18px 40px!important;min-height:100dvh;box-sizing:border-box}
 /* ===== top bar ===== */
@@ -2020,11 +2024,80 @@ const loadedFonts = new Set();
 function loadFont(id){ const f=FONTS[id]; if (!f || loadedFonts.has(id)) return; loadedFonts.add(id);
   const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family="+f.gf+"&display=swap"; document.head.appendChild(l);
   if (document.fonts) document.fonts.load("30px "+f.fam).then(()=>{ if (id==="press") drawWheel(S&&S.round||1); }).catch(()=>{}); }
+// ---- slow, gentle background animation for each colour theme (can be switched to Still in Customize > Colours)
+const THEME_FX = {
+  grape:{k:"bubble", c:["#b48cff","#ffc83d","#ff8fd1"], n:26},
+  ocean:{k:"bubble", c:["#7fd3ff","#bff0ff","#06d6a0"], n:22, rays:"#5fb8ff"},
+  sunset:{k:"dust", c:["#ffb347","#ff7a9a","#ffd9a0"], n:40},
+  forest:{k:"firefly", c:["#d9ff7a","#ffe27a"], n:22},
+  bubblegum:{k:"bubble", c:["#ff9ad5","#ffd1ec","#c9a7ff"], n:28},
+  arcade:{k:"grid", c:["#ff2bd6","#2bf0ff"], n:28},
+  mocha:{k:"steam", c:["#f3dcc4"], n:9},
+  ice:{k:"snow", c:["#ffffff","#cfefff"], n:70},
+  lava:{k:"ember", c:["#ff7a1a","#ffb03a","#ff3b1a"], n:40},
+  mint:{k:"orb", c:["#9ff2d6","#ffd28a","#ff9fb0"], n:14},
+};
+const fxReduce = (()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } })();
+function fxAnimOn(){ const L=look(); return L.anim===undefined ? !fxReduce : !!L.anim; }
+const fxRand=(a,b)=>a+Math.random()*(b-a);
+function fxLayer(canvas, theme, small){ return {canvas, g:canvas.getContext("2d"), theme, small, parts:[], w:0, h:0, t:0, init:false}; }
+function fxSpawn(L, p, fresh){ const cf=THEME_FX[L.theme]||THEME_FX.grape, W=L.w, H=L.h, s=L.small?.45:1;
+  p.col=cf.c[Math.floor(Math.random()*cf.c.length)]; p.ph=Math.random()*6.28; p.x=Math.random()*W;
+  switch(cf.k){
+    case "bubble": p.r=fxRand(4,16)*s; p.y=fresh?Math.random()*H:H+p.r+5; p.vy=-fxRand(10,26)*s; p.a=fxRand(.18,.4); break;
+    case "dust": p.r=fxRand(.8,2.4)*s; p.y=Math.random()*H; p.vx=fxRand(4,12)*s; p.vy=-fxRand(2,7)*s; p.a=fxRand(.3,.7); break;
+    case "firefly": p.r=fxRand(1.5,3)*s; p.y=Math.random()*H; p.vx=fxRand(-8,8)*s; p.vy=fxRand(-8,8)*s; p.a=1; break;
+    case "grid": p.r=fxRand(.6,1.6)*s; p.y=Math.random()*H*.55; p.a=fxRand(.3,.8); break;
+    case "steam": p.r=fxRand(70,150)*s; p.y=fresh?Math.random()*H:H+p.r; p.vy=-fxRand(6,12)*s; p.vx=fxRand(-3,3)*s; p.a=fxRand(.035,.07); break;
+    case "snow": p.r=fxRand(.8,2.8)*s; p.y=fresh?Math.random()*H:-5; p.vy=fxRand(10,28)*s; p.a=fxRand(.35,.8); break;
+    case "ember": p.r=fxRand(.8,2.4)*s; p.y=fresh?Math.random()*H:H+5; p.vy=-fxRand(18,40)*s; p.a=fxRand(.4,.9); break;
+    case "orb": p.r=fxRand(40,110)*s; p.y=Math.random()*H; p.vx=fxRand(-6,6)*s; p.vy=fxRand(-6,6)*s; p.a=fxRand(.05,.1); break; } }
+function fxStep(L, dt){ const cv=L.canvas, dpr=L.small?2:Math.min(1.5, devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight; if (!W || !H) return;
+  if (cv.width!==Math.round(W*dpr) || cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+  if (L.w!==W || L.h!==H || !L.init){ L.w=W; L.h=H; const cf=THEME_FX[L.theme]||THEME_FX.grape; const n=Math.round(cf.n*(L.small?.5:Math.min(1.4, W*H/(1400*800)+.4)));
+    L.parts=[]; for (let i=0;i<n;i++){ const p={}; fxSpawn(L,p,true); L.parts.push(p); } L.init=true; }
+  const g=L.g, cf=THEME_FX[L.theme]||THEME_FX.grape; L.t+=dt; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  if (cf.rays){ for (let i=0;i<3;i++){ const x=W*(.2+.3*i)+Math.sin(L.t*.12+i*2)*W*.06; const gr=g.createLinearGradient(x,0,x+W*.1,H*.8); gr.addColorStop(0,cf.rays+"22"); gr.addColorStop(1,cf.rays+"00");
+    g.fillStyle=gr; g.beginPath(); g.moveTo(x-W*.03,0); g.lineTo(x+W*.05,0); g.lineTo(x+W*.18,H*.85); g.lineTo(x+W*.02,H*.85); g.closePath(); g.fill(); } }
+  if (cf.k==="grid"){ const hz=H*.62, off=(L.t*14*(L.small?.45:1))%40; g.lineWidth=1; g.strokeStyle=cf.c[0]+"38";
+    for (let y=hz+off*((H-hz)/240); y<H; y+= (y-hz+8)*.35+6){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+    g.strokeStyle=cf.c[1]+"30"; for (let i=-10;i<=10;i++){ g.beginPath(); g.moveTo(W/2+i*W*.02,hz); g.lineTo(W/2+i*W*.16,H); g.stroke(); }
+    const hg=g.createLinearGradient(0,hz-30,0,hz+4); hg.addColorStop(0,cf.c[0]+"00"); hg.addColorStop(1,cf.c[0]+"33"); g.fillStyle=hg; g.fillRect(0,hz-30,W,34); }
+  for (const p of L.parts){ p.ph+=dt;
+    switch(cf.k){
+      case "bubble": p.y+=p.vy*dt; p.x+=Math.sin(p.ph*.8)*8*dt; if (p.y<-p.r-5) fxSpawn(L,p,false);
+        g.globalAlpha=p.a; g.strokeStyle=p.col; g.lineWidth=1.2; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.stroke();
+        g.globalAlpha=p.a*.8; g.fillStyle="#fff"; g.beginPath(); g.arc(p.x-p.r*.35,p.y-p.r*.35,Math.max(.8,p.r*.18),0,6.283); g.fill(); break;
+      case "dust": p.x+=p.vx*dt; p.y+=p.vy*dt; if (p.x>W+5){ p.x=-5; p.y=Math.random()*H; } if (p.y<-5) p.y=H+5;
+        g.globalAlpha=p.a*(.55+.45*Math.sin(p.ph*1.3)); g.fillStyle=p.col; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); break;
+      case "firefly": p.vx+=fxRand(-6,6)*dt; p.vy+=fxRand(-6,6)*dt; p.vx*=.995; p.vy*=.995; p.x+=p.vx*dt; p.y+=p.vy*dt;
+        if (p.x<-10) p.x=W+10; if (p.x>W+10) p.x=-10; if (p.y<-10) p.y=H+10; if (p.y>H+10) p.y=-10;
+        { const a=.25+.6*Math.max(0,Math.sin(p.ph*.9)), rr=p.r*5, gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rr); gr.addColorStop(0,p.col); gr.addColorStop(1,p.col+"00");
+          g.globalAlpha=a*.55; g.fillStyle=gr; g.beginPath(); g.arc(p.x,p.y,rr,0,6.283); g.fill(); g.globalAlpha=a; g.fillStyle="#fff8c8"; g.beginPath(); g.arc(p.x,p.y,p.r*.6,0,6.283); g.fill(); } break;
+      case "grid": g.globalAlpha=p.a*(.4+.6*Math.abs(Math.sin(p.ph*.7))); g.fillStyle="#fff"; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); break;
+      case "steam": p.y+=p.vy*dt; p.x+=p.vx*dt+Math.sin(p.ph*.3)*4*dt; if (p.y<-p.r) fxSpawn(L,p,false);
+        { const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); gr.addColorStop(0,p.col); gr.addColorStop(1,p.col+"00"); g.globalAlpha=p.a; g.fillStyle=gr; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); } break;
+      case "snow": p.y+=p.vy*dt; p.x+=Math.sin(p.ph*.7)*10*dt; if (p.y>H+5) fxSpawn(L,p,false);
+        g.globalAlpha=p.a; g.fillStyle=p.col; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); break;
+      case "ember": p.y+=p.vy*dt; p.x+=Math.sin(p.ph*1.1)*12*dt; if (p.y<-5) fxSpawn(L,p,false);
+        { const fade=Math.min(1, p.y/(H*.6)); const rr=p.r*4, gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rr); gr.addColorStop(0,p.col); gr.addColorStop(1,p.col+"00");
+          g.globalAlpha=p.a*fade*(.6+.4*Math.sin(p.ph*5)); g.fillStyle=gr; g.beginPath(); g.arc(p.x,p.y,rr,0,6.283); g.fill(); } break;
+      case "orb": p.x+=p.vx*dt; p.y+=p.vy*dt; if (p.x<-p.r) p.x=W+p.r; if (p.x>W+p.r) p.x=-p.r; if (p.y<-p.r) p.y=H+p.r; if (p.y>H+p.r) p.y=-p.r;
+        { const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); gr.addColorStop(0,p.col); gr.addColorStop(1,p.col+"00"); g.globalAlpha=p.a*(.7+.3*Math.sin(p.ph*.4)); g.fillStyle=gr; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); } break; } }
+  g.globalAlpha=1; }
+let fxMain=null, fxPrev=[], fxLast=0, fxAcc=0;
+function fxSet(theme){ const cv=$("themeFx"); if (!cv) return; if (!fxMain || fxMain.theme!==theme){ fxMain=fxLayer(cv, theme, false); } cv.style.display = fxAnimOn() ? "" : "none"; }
+function fxPreview(cv, theme){ fxPrev=fxPrev.filter(l=>l.canvas.isConnected); fxPrev.push(fxLayer(cv, theme, true)); }
+(function fxLoop(t){ requestAnimationFrame(fxLoop); const dt=Math.min(.1, (t-(fxLast||t))/1000); fxLast=t; fxAcc+=dt; if (fxAcc<1/30) return; const step=fxAcc; fxAcc=0;
+  if (document.hidden) return;
+  if (fxMain && fxAnimOn()) fxStep(fxMain, step);
+  if (fxPrev.length){ const open=$("lookModal") && !$("lookModal").classList.contains("hide"); fxPrev=fxPrev.filter(l=>l.canvas.isConnected); if (open) fxPrev.forEach(l=>fxStep(l, step)); } })(0);
 function applyLook(){ { const cl=document.documentElement.classList; Object.keys(BOARDS).forEach(k=>cl.remove("bd-"+k)); cl.add("bd-"+(look().board||"classic")); }
   const L=look(), t=THEMES[L.theme]||THEMES.grape, f=FONTS[L.font]||FONTS.bungee, root=document.documentElement.style;
   Object.entries(t.v).forEach(([k,v])=>root.setProperty("--"+k, v));
   loadFont(L.font); if (L.wheel==="arcade") loadFont("press");
   root.setProperty("--boardfont", f.fam+", Bungee, sans-serif"); root.setProperty("--fscale", f.s);
+  fxSet(L.theme||"grape");
   drawHelper(); drawWheel(S&&S.round||1); if ($("title") && !$("title").classList.contains("hide")){ titleWheel(); titleExtras(); } }
 function drawHelper(){ const h=HELPERS[look().helper]||HELPERS.ship; sc.clearRect(0,0,14,13);
   pad14(h.art).forEach((row,y)=>[...row].forEach((ch,x)=>{ if (h.pal[ch]){ sc.fillStyle=h.pal[ch]; sc.fillRect(x,y,1,1); } }));
@@ -2276,7 +2349,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.29.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.30.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2293,6 +2366,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.30.0", items:["Every colour theme has its own slow, gentle background animation","Choose Animated or Still in Customize > Colours"]},
   {v:"1.29.0", items:["100 different (rude) reactions when you call a letter that isn't in the puzzle"]},
   {v:"1.28.0", items:["Landing on THE BIG BOY means you solve right away for a million, or pass"]},
   {v:"1.27.3", items:["The lobby uses the whole screen on big monitors"]},
@@ -2756,6 +2830,7 @@ function renderLook(){ const L=look(), grid=$("lookGrid"); grid.innerHTML="";
     const pv=document.createElement("div"); pv.className="pv";
     if (lookTab==="helper"){ pv.appendChild(helperSprite(id)); pv.classList.add("pvHelper", "mv-"+it.move); }
     else if (lookTab==="theme"){ const v=it.v; pv.style.background=`radial-gradient(ellipse at 50% 0%,${v.glow},${v.bg} 70%)`;
+      setTimeout(()=>{ const cv2=document.createElement("canvas"); cv2.className="pvFx"; pv.prepend(cv2); fxPreview(cv2, id); }, 0);
       pv.innerHTML=`<i style="background:${v.panel}"></i><i style="background:linear-gradient(${v.board1},${v.board2})"></i><i style="background:${v.gold}"></i><i style="background:${v.pink}"></i><i style="background:${v.teal}"></i>`; pv.classList.add("pvTheme"); }
     else if (lookTab==="card"){ const c=myCos(); let nm="You"; try{ nm=($("nameIn")&&$("nameIn").value.trim())||localStorage.getItem("ss-name")||"You"; }catch(e){}
       pv.classList.add("pvCard"); pv.innerHTML=`<div class="sc nc-${id} ncPrev" style="--c:#ffc83d">${c.title?`<div class="ttl">${esc(c.title)}</div>`:""}<div class="n">${esc(nm)}</div><div class="bank">$2,500</div></div>`; }
@@ -2766,11 +2841,15 @@ function renderLook(){ const L=look(), grid=$("lookGrid"); grid.innerHTML="";
     b.appendChild(pv); const nm=document.createElement("div"); nm.className="nm"; nm.textContent=it.name; b.appendChild(nm);
     if (it.how){ const hw=document.createElement("div"); hw.className="how"; hw.textContent=it.how; b.appendChild(hw); }
     grid.appendChild(b); });
+  if (lookTab==="theme"){ const on=fxAnimOn(), box=document.createElement("div"); box.className="titlePick";
+    box.innerHTML=`<div class="eyebrow">Background</div><div class="titleChips"><button type="button" data-anim="1" class="${on?"on":""}">✨ Animated</button><button type="button" data-anim="0" class="${on?"":"on"}">Still</button></div>`;
+    grid.prepend(box); }
   if (lookTab==="card"){ const got=ACHS.filter(a=>ACH.got[a[0]]), L2=look(), box=document.createElement("div"); box.className="titlePick";
     box.innerHTML=`<div class="eyebrow">Title under your name</div><div class="titleChips"><button type="button" data-title="" class="${!L2.title?"on":""}">No title</button>${got.map(a=>`<button type="button" data-title="${a[0]}" class="${L2.title===a[0]?"on":""}">${a[1]} ${esc(a[2])}</button>`).join("")}</div>${got.length?"":'<p class="note">Unlock achievements to earn titles.</p>'}`;
     grid.appendChild(box); } }
 $("lookTabs").addEventListener("click", e=>{ const t=e.target.closest("[data-tab]"); if (!t) return; lookTab=t.dataset.tab; renderLook(); });
-$("lookGrid").addEventListener("click", e=>{ const tt=e.target.closest("[data-title]");
+$("lookGrid").addEventListener("click", e=>{ const tt=e.target.closest("[data-title]"); const an=e.target.closest("[data-anim]");
+  if (an){ PREF.look=Object.assign(look(), {anim:an.dataset.anim==="1"}); savePrefs(); applyLook(); renderLook(); if (isHost && S) push(); return; }
   if (tt){ PREF.look=Object.assign(look(), {title:tt.dataset.title}); savePrefs(); sendCos(); renderLook(); return; }
   const t=e.target.closest("[data-pick]"); if (!t) return;
   unlock("style"); PREF.look=Object.assign(look(), {[lookTab]:t.dataset.pick}); if (isHost && S) setTimeout(()=>{ try{ push(); }catch(e){} },0); if (lookTab==="card") setTimeout(sendCos,0); if (lookTab==="helper") PREF.ship=true; savePrefs(); applyLook(); renderLook(); });
