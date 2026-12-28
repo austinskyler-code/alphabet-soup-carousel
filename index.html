@@ -1229,6 +1229,69 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 input,textarea,[contenteditable],input *,textarea *,.selectable,.selectable *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 canvas,img{-webkit-user-drag:none}
 
+
+/* ===== v1.31 a different "it's your turn" animation for every name card style ===== */
+@property --tr{syntax:"<angle>";inherits:false;initial-value:0deg}
+.sc .turnRing{animation:none;border:0;box-shadow:none;inset:-6px;border-radius:22px;overflow:visible}
+.sc .turnRing i{position:absolute;display:block;pointer-events:none}
+.sc .turnRing::before,.sc .turnRing::after{content:"";position:absolute;pointer-events:none}
+/* the shared trick: a glowing border made from a moving gradient */
+.sc .turnRing::before{inset:0;border-radius:inherit;padding:3px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* Classic: a bright comet of light racing around the card */
+.sc.nc-classic .turnRing::before{padding:4px;background:conic-gradient(from var(--tr),color-mix(in srgb,var(--c) 25%,transparent) 0 50%,color-mix(in srgb,var(--c) 60%,transparent) 72%,var(--c) 90%,#fff 96%,color-mix(in srgb,var(--c) 25%,transparent) 100%);animation:trSpin 2.4s linear infinite;filter:drop-shadow(0 0 8px var(--c))}
+.sc.nc-classic .turnRing::after{inset:3px;border-radius:19px;box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent);animation:trBreath 2.4s ease-in-out infinite}
+@keyframes trSpin{to{--tr:360deg}}
+@keyframes trBreath{0%,100%{opacity:.35}50%{opacity:.9}}
+/* Gold Foil: a glossy gleam sweeps over the card while little sparkles pop at the corners */
+.sc.nc-gold .turnRing::before{background:linear-gradient(90deg,#b8860b,#fff3c4,#d4af37,#fff3c4,#b8860b);background-size:300% 100%;animation:trSlide 3s linear infinite;filter:drop-shadow(0 0 8px #ffd76a)}
+.sc.nc-gold .turnRing::after{inset:6px;border-radius:16px;background:linear-gradient(105deg,transparent 35%,#ffffffcc 48%,#fff8 52%,transparent 65%) no-repeat;background-size:250% 100%;mix-blend-mode:overlay;animation:trGleam 2.6s cubic-bezier(.45,0,.25,1) infinite}
+.sc.nc-gold .turnRing i{width:14px;height:14px;background:radial-gradient(circle,#fff 0 18%,transparent 20%),conic-gradient(from 45deg,transparent 0 10%,#fff6c2 12% 13%,transparent 15% 35%,#fff6c2 37% 38%,transparent 40% 60%,#fff6c2 62% 63%,transparent 65% 85%,#fff6c2 87% 88%,transparent 90%);filter:drop-shadow(0 0 4px #ffd76a);animation:trTwinkle 2.4s ease-in-out infinite;opacity:0}
+.sc.nc-gold .turnRing i:nth-child(1){left:-4px;top:-4px} .sc.nc-gold .turnRing i:nth-child(2){right:-4px;top:30%;animation-delay:.6s} .sc.nc-gold .turnRing i:nth-child(3){left:40%;bottom:-6px;animation-delay:1.2s} .sc.nc-gold .turnRing i:nth-child(4){left:-6px;bottom:20%;animation-delay:1.8s}
+@keyframes trSlide{to{background-position:300% 0}}
+@keyframes trGleam{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+@keyframes trTwinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.15) rotate(45deg)}70%{opacity:0;transform:scale(.6) rotate(90deg)}}
+/* Neon Pulse: the tube flickers on, then hums with a double outline that breathes */
+.sc.nc-neon .turnRing::before{background:var(--c);padding:2px;filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 14px var(--c));animation:trNeonOn 1.2s steps(1) 1,trNeonHum 2.2s ease-in-out 1.2s infinite}
+.sc.nc-neon .turnRing::after{inset:-6px;border-radius:26px;border:2px solid #fff;opacity:.35;box-shadow:0 0 12px #fff,0 0 22px var(--c);animation:trNeonOut 2.2s ease-in-out infinite}
+@keyframes trNeonOn{0%{opacity:0}10%{opacity:1}18%{opacity:.1}26%{opacity:1}34%{opacity:.25}44%,100%{opacity:1}}
+@keyframes trNeonHum{0%,100%{opacity:1}50%{opacity:.7}}
+@keyframes trNeonOut{0%,100%{inset:-4px;opacity:.15}50%{inset:-9px;opacity:.55}}
+/* Holo Foil: a rainbow border that rolls around with a shimmering light sweep */
+.sc.nc-holo .turnRing::before{background:conic-gradient(from var(--tr),#ff5d8f,#ffc83d,#5dff9c,#2fd3c6,#7b61ff,#ff5df0,#ff5d8f);animation:trSpin 4s linear infinite;filter:drop-shadow(0 0 8px #b98cff) saturate(1.3)}
+.sc.nc-holo .turnRing::after{inset:5px;border-radius:17px;background:linear-gradient(120deg,transparent 30%,#ffffff55 45%,#a7f3ff55 50%,#ffb3f055 55%,transparent 70%) no-repeat;background-size:260% 100%;animation:trGleam 3.2s ease-in-out infinite}
+/* Carbon: race-day — a chequered flag strip zips along the top and a red light chases round the edge */
+.sc.nc-carbon .turnRing::before{background:conic-gradient(from var(--tr),transparent 0 70%,#ff2a2a 88%,#fff 95%,transparent 100%);animation:trSpin 1.3s linear infinite;filter:drop-shadow(0 0 6px #ff2a2a)}
+.sc.nc-carbon .turnRing::after{left:14px;right:14px;top:-3px;height:8px;border-radius:2px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/8px 8px;box-shadow:0 0 0 1px #0008;animation:trFlag .9s linear infinite}
+@keyframes trFlag{to{background-position:16px 0}}
+/* Sunset Strip: a warm sun rises up behind the card and the edge glows sunset colours */
+.sc.nc-sunset .turnRing::before{background:linear-gradient(var(--tr),#ffd36e,#ff7a59,#ff4f8b,#a855f7,#ffd36e);animation:trSpin 5s linear infinite;filter:drop-shadow(0 0 8px #ff8a5b)}
+.sc.nc-sunset .turnRing i:nth-child(1){right:8%;top:-34px;width:84px;height:34px;background:radial-gradient(circle,#fff6d0 0 16%,#ffc861 26%,#ff8a5b88 38%,#ff7a5900 54%) no-repeat;background-size:84px 84px;animation:trSun 3.6s ease-in-out infinite}
+.sc.nc-sunset .turnRing i:nth-child(2){right:calc(8% + 2px);top:-2px;width:80px;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffd36e,transparent);animation:trBreath 3.6s ease-in-out infinite}
+@keyframes trSun{0%,100%{background-position:50% 26px;opacity:.4}50%{background-position:50% -12px;opacity:1}}
+/* Starry Night: shooting stars streak over the card, with a twinkling starlit border */
+.sc.nc-starry .turnRing::before{background:radial-gradient(circle,#fff 0 1.4px,transparent 2px) 0 0/12px 12px,linear-gradient(#9fb4ff66,#c9a7ff66);padding:3px;animation:trStarDrift 6s linear infinite;filter:drop-shadow(0 0 5px #b6c4ff)}
+.sc.nc-starry .turnRing i{top:20%;left:-10%;width:60px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);filter:drop-shadow(0 0 4px #fff);opacity:0;transform:rotate(-18deg);animation:trShoot 3.6s ease-in infinite}
+.sc.nc-starry .turnRing i:nth-child(2){top:60%;animation-delay:1.2s;width:44px} .sc.nc-starry .turnRing i:nth-child(3){top:35%;animation-delay:2.4s;width:52px} .sc.nc-starry .turnRing i:nth-child(4){display:none}
+@keyframes trStarDrift{to{background-position:24px 12px,0 0}}
+@keyframes trShoot{0%{opacity:0;left:-10%}8%{opacity:1}30%{opacity:0;left:95%}100%{opacity:0;left:95%}}
+/* Inferno: flames lick up from the bottom of the card while the border burns */
+.sc.nc-flames .turnRing::before{background:linear-gradient(0deg,#ffe066,#ff8a00,#ff3d00,#ff8a00,#ffe066);background-size:100% 300%;animation:trBurn 1.4s linear infinite;filter:drop-shadow(0 0 8px #ff6a00)}
+.sc.nc-flames .turnRing i{bottom:4px;width:16px;height:22px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 75%,#fff3a0,#ffb000 35%,#ff4d0088 60%,transparent 72%);filter:blur(.5px);transform-origin:50% 100%;animation:trFlame 1.1s ease-in-out infinite}
+.sc.nc-flames .turnRing i:nth-child(1){right:30%} .sc.nc-flames .turnRing i:nth-child(2){right:20%;animation-delay:.3s;height:28px} .sc.nc-flames .turnRing i:nth-child(3){right:11%;animation-delay:.55s} .sc.nc-flames .turnRing i:nth-child(4){right:3%;animation-delay:.8s;height:26px}
+@keyframes trBurn{to{background-position:0 300%}}
+@keyframes trFlame{0%,100%{transform:translateY(0) scale(.7,.6);opacity:.25}50%{transform:translateY(-14px) scale(1,1.15);opacity:.85}}
+/* 8-Bit: marching pixel border and a bouncing pixel coin */
+.sc.nc-pixel .turnRing{border-radius:4px}
+.sc.nc-pixel .turnRing::before{border-radius:4px;padding:4px;background:repeating-linear-gradient(90deg,var(--c) 0 8px,transparent 8px 16px) 0 0/100% 4px repeat-x,repeating-linear-gradient(90deg,var(--c) 0 8px,transparent 8px 16px) 0 100%/100% 4px repeat-x,repeating-linear-gradient(0deg,var(--c) 0 8px,transparent 8px 16px) 0 0/4px 100% repeat-y,repeating-linear-gradient(0deg,var(--c) 0 8px,transparent 8px 16px) 100% 0/4px 100% repeat-y;-webkit-mask:none;mask:none;animation:trMarch .8s steps(4) infinite}
+.sc.nc-pixel .turnRing i:nth-child(1){right:-8px;top:-14px;width:12px;height:12px;background:#ffd84a;box-shadow:0 0 0 2px #b8860b,inset -3px -3px 0 #e0a800,inset 3px 3px 0 #fff3a0;image-rendering:pixelated;animation:trCoin .9s steps(6) infinite}
+@keyframes trMarch{to{background-position:16px 0,-16px 100%,0 -16px,100% 16px}}
+@keyframes trCoin{0%,100%{transform:translateY(0) scaleX(1)}25%{transform:translateY(-6px) scaleX(.5)}50%{transform:translateY(-9px) scaleX(.15)}75%{transform:translateY(-6px) scaleX(.5)}}
+/* Royal: a little crown floats down onto the card and bobs, with a regal gold-and-velvet glow */
+.sc.nc-royal .turnRing::before{background:conic-gradient(from var(--tr),#d4af37,#fff3c4,#d4af37,#7b2cbf,#d4af37);animation:trSpin 6s linear infinite;filter:drop-shadow(0 0 8px #d4af37)}
+.sc.nc-royal .turnRing i:nth-child(1){left:50%;top:-24px;width:30px;height:20px;margin-left:-15px;background:#ffd76a;clip-path:polygon(0 100%,0 25%,22% 60%,50% 0,78% 60%,100% 25%,100% 100%);filter:drop-shadow(0 2px 3px #000a);animation:trCrown 2.6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes trCrown{0%{transform:translateY(-10px) rotate(-8deg);opacity:0}20%{opacity:1}35%,65%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-4px) rotate(-3deg)}100%{transform:translateY(0) rotate(0)}}
+html.phone .sc .turnRing i{transform:scale(.75)}
+@media (prefers-reduced-motion:reduce){.sc .turnRing::before,.sc .turnRing::after,.sc .turnRing i{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <button id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
 <div id="setPanel" class="hide"><h3>Settings</h3><div id="setBody"></div></div>
@@ -2024,71 +2087,160 @@ const loadedFonts = new Set();
 function loadFont(id){ const f=FONTS[id]; if (!f || loadedFonts.has(id)) return; loadedFonts.add(id);
   const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family="+f.gf+"&display=swap"; document.head.appendChild(l);
   if (document.fonts) document.fonts.load("30px "+f.fam).then(()=>{ if (id==="press") drawWheel(S&&S.round||1); }).catch(()=>{}); }
-// ---- slow, gentle background animation for each colour theme (can be switched to Still in Customize > Colours)
-const THEME_FX = {
-  grape:{k:"bubble", c:["#b48cff","#ffc83d","#ff8fd1"], n:26},
-  ocean:{k:"bubble", c:["#7fd3ff","#bff0ff","#06d6a0"], n:22, rays:"#5fb8ff"},
-  sunset:{k:"dust", c:["#ffb347","#ff7a9a","#ffd9a0"], n:40},
-  forest:{k:"firefly", c:["#d9ff7a","#ffe27a"], n:22},
-  bubblegum:{k:"bubble", c:["#ff9ad5","#ffd1ec","#c9a7ff"], n:28},
-  arcade:{k:"grid", c:["#ff2bd6","#2bf0ff"], n:28},
-  mocha:{k:"steam", c:["#f3dcc4"], n:9},
-  ice:{k:"snow", c:["#ffffff","#cfefff"], n:70},
-  lava:{k:"ember", c:["#ff7a1a","#ffb03a","#ff3b1a"], n:40},
-  mint:{k:"orb", c:["#9ff2d6","#ffd28a","#ff9fb0"], n:14},
-};
+// ---- slow, gentle background scene for each colour theme (can be switched to Still in Customize > Colours)
 const fxReduce = (()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } })();
 function fxAnimOn(){ const L=look(); return L.anim===undefined ? !fxReduce : !!L.anim; }
-const fxRand=(a,b)=>a+Math.random()*(b-a);
-function fxLayer(canvas, theme, small){ return {canvas, g:canvas.getContext("2d"), theme, small, parts:[], w:0, h:0, t:0, init:false}; }
-function fxSpawn(L, p, fresh){ const cf=THEME_FX[L.theme]||THEME_FX.grape, W=L.w, H=L.h, s=L.small?.45:1;
-  p.col=cf.c[Math.floor(Math.random()*cf.c.length)]; p.ph=Math.random()*6.28; p.x=Math.random()*W;
-  switch(cf.k){
-    case "bubble": p.r=fxRand(4,16)*s; p.y=fresh?Math.random()*H:H+p.r+5; p.vy=-fxRand(10,26)*s; p.a=fxRand(.18,.4); break;
-    case "dust": p.r=fxRand(.8,2.4)*s; p.y=Math.random()*H; p.vx=fxRand(4,12)*s; p.vy=-fxRand(2,7)*s; p.a=fxRand(.3,.7); break;
-    case "firefly": p.r=fxRand(1.5,3)*s; p.y=Math.random()*H; p.vx=fxRand(-8,8)*s; p.vy=fxRand(-8,8)*s; p.a=1; break;
-    case "grid": p.r=fxRand(.6,1.6)*s; p.y=Math.random()*H*.55; p.a=fxRand(.3,.8); break;
-    case "steam": p.r=fxRand(70,150)*s; p.y=fresh?Math.random()*H:H+p.r; p.vy=-fxRand(6,12)*s; p.vx=fxRand(-3,3)*s; p.a=fxRand(.035,.07); break;
-    case "snow": p.r=fxRand(.8,2.8)*s; p.y=fresh?Math.random()*H:-5; p.vy=fxRand(10,28)*s; p.a=fxRand(.35,.8); break;
-    case "ember": p.r=fxRand(.8,2.4)*s; p.y=fresh?Math.random()*H:H+5; p.vy=-fxRand(18,40)*s; p.a=fxRand(.4,.9); break;
-    case "orb": p.r=fxRand(40,110)*s; p.y=Math.random()*H; p.vx=fxRand(-6,6)*s; p.vy=fxRand(-6,6)*s; p.a=fxRand(.05,.1); break; } }
+const fr=(a,b)=>a+Math.random()*(b-a);
+const fxPick=a=>a[Math.floor(Math.random()*a.length)];
+function fxGlow(g,x,y,r,col,a){ if (r<=0 || a<=0) return; const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,col); gr.addColorStop(1,col+"00"); g.globalAlpha=a; g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,6.283); g.fill(); }
+function fxDot(g,x,y,r,col,a){ g.globalAlpha=a; g.fillStyle=col; g.beginPath(); g.arc(x,y,Math.max(.3,r),0,6.283); g.fill(); }
+function fxStars(L,n){ const st=[]; for (let i=0;i<n;i++) st.push({x:Math.random(), y:Math.random()*.55, r:fr(.5,1.4), ph:Math.random()*6.3, sp:fr(.4,1.1)}); return st; }
+function fxDrawStars(L,g,st,col,amax){ for (const p of st){ p.ph+=L.dt*p.sp; fxDot(g,p.x*L.w,p.y*L.h,p.r*L.s,col,amax*(.35+.65*Math.abs(Math.sin(p.ph)))); } }
+
+const FX_SCENES = {
+  // Grape Soda: fizz streams rising from the bottom of the glass, popping at the top with a little ring
+  grape:{ init(L){ L.st={ srcs:[...Array(7)].map((_,i)=>({x:(i+.5)/7+fr(-.04,.04), t:fr(0,1)})), b:[], rings:[] }; },
+    draw(L,g){ const {w:W,h:H,s,dt}=L, S=L.st;
+      for (const src of S.srcs){ src.t-=dt; if (src.t<=0){ src.t=fr(.35,.9); S.b.push({x:src.x*W, y:H+4, r:fr(1.6,4)*s, vy:fr(14,24)*s, ph:Math.random()*6, col:fxPick(["#d9c2ff","#b48cff","#ffffff"])}); } }
+      S.b=S.b.filter(b=>{ b.vy+=6*s*dt; b.y-=b.vy*dt; b.ph+=dt*3; b.r+=.25*s*dt; const x=b.x+Math.sin(b.ph)*2.2*s;
+        if (b.y<H*.07){ S.rings.push({x, y:b.y, r:b.r, a:.45}); return false; }
+        g.globalAlpha=.5; g.strokeStyle=b.col; g.lineWidth=1.2; g.beginPath(); g.arc(x,b.y,b.r,0,6.283); g.stroke(); fxDot(g,x-b.r*.35,b.y-b.r*.35,b.r*.3,"#ffffff",.7); return true; });
+      S.rings=S.rings.filter(r=>{ r.r+=14*s*dt; r.a-=.9*dt; if (r.a<=0) return false; g.globalAlpha=r.a; g.strokeStyle="#e9dcff"; g.lineWidth=1; g.beginPath(); g.arc(r.x,r.y,r.r,0,6.283); g.stroke(); return true; }); } },
+
+  // Deep Ocean: swaying light rays from the surface and little schools of fish gliding past
+  ocean:{ init(L){ L.st={ schools:[0,1].map(i=>this.school(L, i*.5)), motes:[...Array(26)].map(()=>({x:Math.random(), y:Math.random(), r:fr(.6,1.6), vy:fr(-3,-8)})) }; },
+    school(L, delay){ const dir=Math.random()<.5?1:-1, n=Math.round(fr(6,10)), y=fr(.25,.75), sp=fr(16,26);
+      return {dir, sp, wait:delay*20+fr(0,6), x:dir>0?-.15:1.15, y, fish:[...Array(n)].map(()=>({dx:fr(-.07,.07), dy:fr(-.05,.05), sz:fr(.8,1.25), ph:Math.random()*6}))}; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st;
+      for (let i=0;i<4;i++){ const x=W*(.12+.26*i)+Math.sin(t*.13+i*1.7)*W*.05, gr=g.createLinearGradient(0,0,0,H*.9); gr.addColorStop(0,"#8fd6ff30"); gr.addColorStop(1,"#8fd6ff00");
+        g.globalAlpha=.7+.3*Math.sin(t*.4+i); g.fillStyle=gr; g.beginPath(); g.moveTo(x-W*.025,0); g.lineTo(x+W*.035,0); g.lineTo(x+W*.14,H*.9); g.lineTo(x-W*.01,H*.9); g.closePath(); g.fill(); }
+      for (const m of S.motes){ m.y+=m.vy*s*dt/H; if (m.y<-.02) m.y=1.02; fxDot(g,m.x*W+Math.sin(t*.5+m.y*9)*6*s,m.y*H,m.r*s,"#cfefff",.35); }
+      for (const sc of S.schools){ if (sc.wait>0){ sc.wait-=dt; continue; } sc.x+=sc.dir*sc.sp*s*dt/W;
+        for (const f of sc.fish){ f.ph+=dt*6; const x=(sc.x+f.dx)*W, y=(sc.y+f.dy+Math.sin(t*.6+f.dx*20)*.01)*H, z=6*s*f.sz, tail=Math.sin(f.ph)*.35;
+          g.globalAlpha=.2; g.fillStyle="#9fdcff"; g.save(); g.translate(x,y); g.scale(sc.dir,1);
+          g.beginPath(); g.ellipse(0,0,z*1.6,z*.62,0,0,6.283); g.fill();
+          g.beginPath(); g.moveTo(-z*1.4,0); g.lineTo(-z*2.5,-z*.7+tail*z); g.lineTo(-z*2.5,z*.7+tail*z); g.closePath(); g.fill(); g.restore(); }
+        if ((sc.dir>0 && sc.x>1.25) || (sc.dir<0 && sc.x<-.25)) Object.assign(sc, this.school(L, 0)); } } },
+
+  // Sunset Strip: a big retro striped sun sitting on the horizon, with birds gliding across
+  sunset:{ init(L){ L.st={ birds:this.flock(), wait:fr(2,6) }; },
+    flock(){ const dir=Math.random()<.5?1:-1; return {dir, x:dir>0?-.1:1.1, y:fr(.15,.4), sp:fr(18,28), b:[...Array(Math.round(fr(3,6)))].map((_,i)=>({dx:-i*.025*(Math.random()<.5?1:-1)+fr(-.01,.01), dy:i*.018+fr(-.01,.01), ph:Math.random()*6}))}; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st, R=Math.min(W*.3,H*.42), cx=W/2, cy=H*.98+Math.sin(t*.15)*R*.02;
+      fxGlow(g,cx,cy,R*2.1,"#ff8a5b",.16+.04*Math.sin(t*.4));
+      g.save(); g.beginPath(); g.arc(cx,cy,R,Math.PI,0); g.closePath(); g.clip();
+      const gr=g.createLinearGradient(0,cy-R,0,cy); gr.addColorStop(0,"#ffd36e"); gr.addColorStop(1,"#ff4f8b"); g.globalAlpha=.4; g.fillStyle=gr; g.fillRect(cx-R,cy-R,R*2,R);
+      g.globalCompositeOperation="destination-out"; g.globalAlpha=1; const off=(t*4*s)%(R*.12);
+      for (let k=0;k<8;k++){ const y=cy-R*.55+k*R*.12+off, hgt=R*.012*(k+1); if (y<cy) g.fillRect(cx-R,y,R*2,hgt); }
+      g.restore(); g.globalCompositeOperation="source-over";
+      const hz=g.createLinearGradient(0,H*.9,0,H); hz.addColorStop(0,"#ff7aa000"); hz.addColorStop(1,"#ff7aa033"); g.globalAlpha=1; g.fillStyle=hz; g.fillRect(0,H*.9,W,H*.1);
+      if (S.wait>0){ S.wait-=dt; return; } const f=S.birds; f.x+=f.dir*f.sp*s*dt/W;
+      g.strokeStyle="#2a0f1e"; g.lineWidth=1.4*s; g.globalAlpha=.4;
+      for (const b of f.b){ b.ph+=dt*4.5; const x=(f.x+b.dx)*W, y=(f.y+b.dy)*H, z=7*s, flap=Math.sin(b.ph)*z*.55;
+        g.beginPath(); g.moveTo(x-z,y-flap); g.quadraticCurveTo(x-z*.4,y-z*.15,x,y); g.quadraticCurveTo(x+z*.4,y-z*.15,x+z,y-flap); g.stroke(); }
+      if ((f.dir>0 && f.x>1.2) || (f.dir<0 && f.x<-.2)){ S.birds=this.flock(); S.wait=fr(4,10); } } },
+
+  // Forest Camp: pine trees along the bottom, a flickering campfire glow with sparks, stars and fireflies
+  forest:{ init(L){ const trees=[]; for (let row=0;row<2;row++){ let x=-.05; while (x<1.05){ const w=fr(.035,.07)*(row?1.25:1); trees.push({row, x, w, h:fr(.12,.24)*(row?1.2:1)}); x+=w*fr(.55,.9); } }
+      L.st={ trees, stars:fxStars(L,40), flies:[...Array(14)].map(()=>({x:Math.random(), y:fr(.45,.85), vx:fr(-.01,.01), vy:fr(-.01,.01), ph:Math.random()*6})), sparks:[] }; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st;
+      fxDrawStars(L,g,S.stars,"#f6ffe0",.55);
+      const fx=W*.5, fy=H*1.0, fl=.75+.15*Math.sin(t*7)+.1*Math.sin(t*11.3);
+      fxGlow(g,fx,fy,Math.min(W,H)*.55*fl,"#ff9a3c",.22);
+      for (const tr of S.trees){ const base=H*(tr.row?1.02:1.0), x=tr.x*W, w=tr.w*W, h=tr.h*H; g.globalAlpha=tr.row?.55:.35; g.fillStyle=tr.row?"#06120a":"#0c2214";
+        g.beginPath(); for (let k=0;k<3;k++){ const yy=base-h*(.25+k*.25), ww=w*(1-k*.22); g.moveTo(x-ww/2,yy+h*.32); g.lineTo(x,yy-h*.2); g.lineTo(x+ww/2,yy+h*.32); } g.fill(); g.fillRect(x-w*.06,base-h*.12,w*.12,h*.12); }
+      if (Math.random()<dt*5) S.sparks.push({x:fx+fr(-12,12)*s, y:fy-6*s, vy:fr(22,40)*s, ph:Math.random()*6, a:1});
+      S.sparks=S.sparks.filter(p=>{ p.y-=p.vy*dt; p.ph+=dt*3; p.a-=dt*.35; if (p.a<=0) return false; fxGlow(g,p.x+Math.sin(p.ph)*6*s,p.y,4*s,"#ffb347",p.a*.8); return true; });
+      for (const f of S.flies){ f.vx+=fr(-.004,.004)*dt*10; f.vy+=fr(-.004,.004)*dt*10; f.vx*=.99; f.vy*=.99; f.x+=f.vx*dt; f.y+=f.vy*dt; f.ph+=dt;
+        if (f.x<0||f.x>1) f.vx*=-1; if (f.y<.35||f.y>.9) f.vy*=-1; const a=Math.max(0,Math.sin(f.ph*1.1)); fxGlow(g,f.x*W,f.y*H,9*s,"#d9ff7a",.5*a); fxDot(g,f.x*W,f.y*H,1.3*s,"#fbffd0",.9*a); } } },
+
+  // Bubblegum: big pink gum bubbles slowly blowing up and popping, with sprinkles drifting down
+  bubblegum:{ init(L){ L.st={ gum:[this.gum(-2),this.gum(2)], spr:[...Array(30)].map(()=>this.sprinkle(true)) }; },
+    gum(delay){ return {x:fr(.12,.88), y:fr(.2,.8), r:0, max:fr(40,85), grow:fr(9,16), wait:delay+fr(0,2), pop:0, bits:[]}; },
+    sprinkle(fresh){ return {x:Math.random(), y:fresh?Math.random():-.03, vy:fr(.012,.03), rot:Math.random()*6, vr:fr(-.6,.6), col:fxPick(["#ffd1ec","#9ae6ff","#fff3a6","#c9a7ff","#ff9ad5"])}; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st;
+      for (const p of S.spr){ p.y+=p.vy*dt; p.rot+=p.vr*dt; if (p.y>1.03) Object.assign(p,this.sprinkle(false));
+        g.save(); g.translate(p.x*W,p.y*H); g.rotate(p.rot); g.globalAlpha=.4; g.fillStyle=p.col; const l=7*s, w=2.4*s; g.beginPath(); g.roundRect ? g.roundRect(-l/2,-w/2,l,w,w/2) : g.rect(-l/2,-w/2,l,w); g.fill(); g.restore(); }
+      S.gum.forEach((b,i)=>{ if (b.wait>0){ b.wait-=dt; return; }
+        if (!b.pop){ b.r+=b.grow*s*dt*(1-b.r/(b.max*s)*.6); const x=b.x*W, y=b.y*H, wob=1+Math.sin(t*3+i)*.03;
+          g.globalAlpha=.32; g.fillStyle="#ff7fc8"; g.beginPath(); g.ellipse(x,y,b.r*wob,b.r/wob,0,0,6.283); g.fill();
+          g.globalAlpha=.55; g.strokeStyle="#ffc2e6"; g.lineWidth=1.8*s; g.stroke(); fxDot(g,x-b.r*.4,y-b.r*.4,b.r*.14,"#ffffff",.6);
+          if (b.r>=b.max*s*.98 || b.r>=b.max*s){ b.pop=1; for (let k=0;k<12;k++){ const a=k/12*6.283+fr(-.2,.2); b.bits.push({x, y, vx:Math.cos(a)*fr(30,60)*s, vy:Math.sin(a)*fr(30,60)*s, a:.5}); } } }
+        else { b.bits=b.bits.filter(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.96; p.vy=p.vy*.96+10*s*dt; p.a-=dt*.6; if (p.a<=0) return false; fxDot(g,p.x,p.y,3*s,"#ff9ad5",p.a); return true; });
+          if (!b.bits.length) S.gum[i]=this.gum(fr(1,4)); } }); } },
+
+  // Arcade Neon: a synthwave grid floor gliding toward you, neon falling blocks and twinkling stars
+  arcade:{ init(L){ L.st={ stars:fxStars(L,45), blocks:[...Array(5)].map((_,i)=>this.block(true)) }; },
+    block(fresh){ const shapes=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[1,0],[2,0],[0,1],[1,1]]];
+      return {x:fr(.05,.92), y:fresh?fr(-.1,.5):-.15, vy:fr(.012,.022), rot:Math.floor(Math.random()*4)*1.5708, spin:0, cells:fxPick(shapes), col:fxPick(["#ff2bd6","#2bf0ff","#fff35c","#8a5bff"]), next:fr(3,7)}; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st, hz=H*.64;
+      fxDrawStars(L,g,S.stars,"#ffffff",.7);
+      const hg=g.createLinearGradient(0,hz-40*s,0,hz+2); hg.addColorStop(0,"#ff2bd600"); hg.addColorStop(1,"#ff2bd640"); g.globalAlpha=1; g.fillStyle=hg; g.fillRect(0,hz-40*s,W,42*s);
+      g.lineWidth=1; g.strokeStyle="#ff2bd6"; const off=(t*.12)%1;
+      for (let i=0;i<14;i++){ const k=(i+off)/14, y=hz+(H-hz)*k*k; g.globalAlpha=.08+.22*k; g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+      g.strokeStyle="#2bf0ff"; for (let i=-12;i<=12;i++){ g.globalAlpha=.16; g.beginPath(); g.moveTo(W/2+i*W*.018,hz); g.lineTo(W/2+i*W*.2,H); g.stroke(); }
+      for (const b of S.blocks){ b.y+=b.vy*dt; b.next-=dt; if (b.next<=0){ b.spin=1.5708; b.next=fr(3,7); } if (b.spin>0){ const d=Math.min(b.spin,dt*2.2); b.rot+=d; b.spin-=d; }
+        const c=13*s, x=b.x*W, y=b.y*H, fade=Math.max(0,Math.min(1,(hz-y)/(H*.15)));
+        if (b.y>.7){ Object.assign(b,this.block(false)); continue; }
+        g.save(); g.translate(x,y); g.rotate(b.rot); g.globalAlpha=.42*fade; g.strokeStyle=b.col; g.lineWidth=1.6*s; g.shadowColor=b.col; g.shadowBlur=8*s;
+        for (const [cx,cy] of b.cells) g.strokeRect((cx-1)*c,(cy-1)*c,c-2*s,c-2*s); g.restore(); } } },
+
+  // Mocha: curls of steam rising like from a fresh cup, and a few coffee beans drifting by
+  mocha:{ init(L){ L.st={ wisps:[...Array(4)].map((_,i)=>({x:(i+.5)/4+fr(-.06,.06), ph:Math.random()*6, sp:fr(.25,.4), amp:fr(18,34)})), beans:[...Array(9)].map(()=>this.bean(true)) }; },
+    bean(fresh){ return {x:Math.random(), y:fresh?Math.random():-.05, vy:fr(.008,.016), rot:Math.random()*6, vr:fr(-.4,.4), sz:fr(.8,1.3)}; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st;
+      for (const w of S.wisps){ w.ph+=dt*w.sp; g.lineCap="round";
+        for (let layer=0;layer<2;layer++){ g.beginPath(); for (let k=0;k<=40;k++){ const f=k/40, y=H*(1.02-f*.95), x=w.x*W+Math.sin(f*7-w.ph*2+layer)*w.amp*s*(.4+f) + Math.sin(f*3+w.ph)*10*s; k?g.lineTo(x,y):g.moveTo(x,y); }
+          const gr=g.createLinearGradient(0,H,0,H*.05); gr.addColorStop(0,"#f3dcc455"); gr.addColorStop(1,"#f3dcc400"); g.strokeStyle=gr; g.lineWidth=(layer?7:16)*s; g.globalAlpha=layer?.55:.3; g.stroke(); } }
+      for (const b of S.beans){ b.y+=b.vy*dt; b.rot+=b.vr*dt; if (b.y>1.05) Object.assign(b,this.bean(false)); const z=7*s*b.sz;
+        g.save(); g.translate(b.x*W,b.y*H); g.rotate(b.rot); g.globalAlpha=.38; g.fillStyle="#6b4226"; g.beginPath(); g.ellipse(0,0,z,z*.68,0,0,6.283); g.fill();
+        g.strokeStyle="#2a170c"; g.lineWidth=1.2*s; g.beginPath(); g.moveTo(-z*.75,0); g.bezierCurveTo(-z*.25,-z*.35,z*.25,z*.35,z*.75,0); g.stroke(); g.restore(); } } },
+
+  // Glacier: northern lights waving across the sky, icy peaks below and soft snow
+  ice:{ init(L){ const peaks=[]; let x=-.05; while (x<1.1){ peaks.push([x, fr(.72,.86)]); x+=fr(.06,.13); }
+      L.st={ peaks, snow:[...Array(55)].map(()=>({x:Math.random(), y:Math.random(), r:fr(.6,2.2), vy:fr(.02,.05), ph:Math.random()*6})), bands:[{y:.16,c:"#4dffc3",a:.2,sp:.09,amp:.06,len:.2},{y:.24,c:"#5fb8ff",a:.15,sp:.07,amp:.05,len:.16},{y:.11,c:"#b78cff",a:.1,sp:.05,amp:.04,len:.12}] }; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st;
+      for (const b of S.bands){ const pts=[]; for (let k=0;k<=36;k++){ const f=k/36; pts.push([f*W, H*(b.y+Math.sin(f*5+t*b.sp*6)*b.amp+Math.sin(f*11-t*b.sp*4)*b.amp*.35)]); }
+        const top=H*(b.y-b.amp*1.4), bot=H*(b.y+b.len+b.amp); const gr=g.createLinearGradient(0,top,0,bot); gr.addColorStop(0,b.c+"00"); gr.addColorStop(.35,b.c); gr.addColorStop(1,b.c+"00");
+        g.globalAlpha=Math.min(.4,b.a*1.35)*(.75+.25*Math.sin(t*.3+b.y*20)); g.fillStyle=gr; g.beginPath(); pts.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y)); for (let k=pts.length-1;k>=0;k--) g.lineTo(pts[k][0], pts[k][1]+H*b.len); g.closePath(); g.fill(); }
+      g.globalAlpha=.35; g.fillStyle="#0a1724"; g.beginPath(); g.moveTo(0,H); S.peaks.forEach(([x,y])=>g.lineTo(x*W,y*H)); g.lineTo(W,H); g.closePath(); g.fill();
+      g.globalAlpha=.12; g.strokeStyle="#cfefff"; g.lineWidth=1; g.beginPath(); S.peaks.forEach(([x,y],k)=>k?g.lineTo(x*W,y*H):g.moveTo(x*W,y*H)); g.stroke();
+      for (const p of S.snow){ p.y+=p.vy*dt; p.ph+=dt*.7; if (p.y>1.02){ p.y=-.02; p.x=Math.random(); } fxDot(g,p.x*W+Math.sin(p.ph)*8*s,p.y*H,p.r*s,"#ffffff",.6); } } },
+
+  // Volcano: a dark volcano on the horizon with a glowing crater, smoke drifting up and embers rising
+  lava:{ init(L){ L.st={ smoke:[], embers:[], t0:0 }; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st, cx=W*.5, base=H, top=H*.74, half=Math.min(W*.36,H*.55), crater=half*.18;
+      if (Math.random()<dt*1.2) S.smoke.push({x:cx+fr(-crater,crater)*.6, y:top, r:fr(20,40)*s, vx:fr(4,10)*s, vy:fr(8,14)*s, a:.09});
+      S.smoke=S.smoke.filter(p=>{ p.x+=p.vx*dt; p.y-=p.vy*dt; p.r+=6*s*dt; p.a-=dt*.008; if (p.a<=0 || p.y<-p.r) return false; fxGlow(g,p.x,p.y,p.r,"#3a2a2a",p.a*2.2); return true; });
+      fxGlow(g,cx,top,half*1.1,"#ff4a1a",.3+.07*Math.sin(t*1.3));
+      g.globalAlpha=.85; g.fillStyle="#2a0906"; g.beginPath(); g.moveTo(cx-half*1.6,base); g.quadraticCurveTo(cx-half*.6,top+(base-top)*.25,cx-crater,top); g.lineTo(cx+crater,top); g.quadraticCurveTo(cx+half*.6,top+(base-top)*.25,cx+half*1.6,base); g.closePath(); g.fill(); g.globalAlpha=.35; g.strokeStyle="#ff7a3a"; g.lineWidth=1.5*s; g.stroke();
+      const lg=g.createLinearGradient(0,top,0,top+(base-top)*.6); lg.addColorStop(0,"#ff6a1aaa"); lg.addColorStop(1,"#ff6a1a00"); g.globalAlpha=.35+.1*Math.sin(t*2); g.fillStyle=lg;
+      g.beginPath(); g.moveTo(cx-crater*.6,top); g.quadraticCurveTo(cx-crater*.2,top+(base-top)*.3,cx-crater*.9,top+(base-top)*.6); g.lineTo(cx-crater*.3,top+(base-top)*.6); g.quadraticCurveTo(cx+crater*.1,top+(base-top)*.3,cx+crater*.4,top); g.closePath(); g.fill();
+      if (Math.random()<dt*8) S.embers.push({x:cx+fr(-crater,crater), y:top, vx:fr(-14,14)*s, vy:fr(26,50)*s, ph:Math.random()*6, a:.9});
+      S.embers=S.embers.filter(p=>{ p.x+=p.vx*dt+Math.sin(p.ph)*6*s*dt; p.y-=p.vy*dt; p.vy*=.995; p.ph+=dt*2; p.a-=dt*.12; if (p.a<=0||p.y<-5) return false;
+        fxGlow(g,p.x,p.y,5*s,fxPick(["#ff7a1a","#ffb03a"]),p.a*(.65+.35*Math.sin(p.ph*4))); return true; }); } },
+
+  // Retro Mint: groovy retro waves rolling along the bottom and twinkling atomic-age starbursts
+  mint:{ init(L){ L.st={ bursts:[...Array(10)].map(()=>({x:Math.random(), y:fr(.05,.55), sz:fr(.7,1.4), ph:Math.random()*6, sp:fr(.3,.7), rot:Math.random()})) }; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st, cols=["#9ff2d6","#fff1c9","#ff9fb0","#4fd1c5"];
+      cols.forEach((c,i)=>{ const base=H*(.74+i*.07), amp=H*.025, th=H*.05; g.globalAlpha=.16; g.fillStyle=c; g.beginPath();
+        for (let k=0;k<=48;k++){ const f=k/48, x=f*W, y=base+Math.sin(f*6.283*1.5+t*.35+i*.9)*amp; k?g.lineTo(x,y):g.moveTo(x,y); }
+        for (let k=48;k>=0;k--){ const f=k/48, x=f*W, y=base+th+Math.sin(f*6.283*1.5+t*.35+i*.9+.4)*amp; g.lineTo(x,y); } g.closePath(); g.fill(); });
+      for (const b of S.bursts){ b.ph+=dt*b.sp; b.rot+=dt*.08; const a=.15+.45*Math.max(0,Math.sin(b.ph)), z=10*s*b.sz, x=b.x*W, y=b.y*H;
+        g.save(); g.translate(x,y); g.rotate(b.rot); g.globalAlpha=a; g.fillStyle="#fff1c9"; g.beginPath();
+        for (let k=0;k<8;k++){ const r=k%2?z*.22:z; const an=k/8*6.283; g.lineTo(Math.cos(an)*r, Math.sin(an)*r); } g.closePath(); g.fill(); g.restore(); } } },
+};
+const THEME_FX = FX_SCENES;
+function fxLayer(canvas, theme, small){ return {canvas, g:canvas.getContext("2d"), theme, small, w:0, h:0, t:0, dt:0, s:small?.45:1, st:null}; }
 function fxStep(L, dt){ const cv=L.canvas, dpr=L.small?2:Math.min(1.5, devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight; if (!W || !H) return;
   if (cv.width!==Math.round(W*dpr) || cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
-  if (L.w!==W || L.h!==H || !L.init){ L.w=W; L.h=H; const cf=THEME_FX[L.theme]||THEME_FX.grape; const n=Math.round(cf.n*(L.small?.5:Math.min(1.4, W*H/(1400*800)+.4)));
-    L.parts=[]; for (let i=0;i<n;i++){ const p={}; fxSpawn(L,p,true); L.parts.push(p); } L.init=true; }
-  const g=L.g, cf=THEME_FX[L.theme]||THEME_FX.grape; L.t+=dt; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-  if (cf.rays){ for (let i=0;i<3;i++){ const x=W*(.2+.3*i)+Math.sin(L.t*.12+i*2)*W*.06; const gr=g.createLinearGradient(x,0,x+W*.1,H*.8); gr.addColorStop(0,cf.rays+"22"); gr.addColorStop(1,cf.rays+"00");
-    g.fillStyle=gr; g.beginPath(); g.moveTo(x-W*.03,0); g.lineTo(x+W*.05,0); g.lineTo(x+W*.18,H*.85); g.lineTo(x+W*.02,H*.85); g.closePath(); g.fill(); } }
-  if (cf.k==="grid"){ const hz=H*.62, off=(L.t*14*(L.small?.45:1))%40; g.lineWidth=1; g.strokeStyle=cf.c[0]+"38";
-    for (let y=hz+off*((H-hz)/240); y<H; y+= (y-hz+8)*.35+6){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
-    g.strokeStyle=cf.c[1]+"30"; for (let i=-10;i<=10;i++){ g.beginPath(); g.moveTo(W/2+i*W*.02,hz); g.lineTo(W/2+i*W*.16,H); g.stroke(); }
-    const hg=g.createLinearGradient(0,hz-30,0,hz+4); hg.addColorStop(0,cf.c[0]+"00"); hg.addColorStop(1,cf.c[0]+"33"); g.fillStyle=hg; g.fillRect(0,hz-30,W,34); }
-  for (const p of L.parts){ p.ph+=dt;
-    switch(cf.k){
-      case "bubble": p.y+=p.vy*dt; p.x+=Math.sin(p.ph*.8)*8*dt; if (p.y<-p.r-5) fxSpawn(L,p,false);
-        g.globalAlpha=p.a; g.strokeStyle=p.col; g.lineWidth=1.2; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.stroke();
-        g.globalAlpha=p.a*.8; g.fillStyle="#fff"; g.beginPath(); g.arc(p.x-p.r*.35,p.y-p.r*.35,Math.max(.8,p.r*.18),0,6.283); g.fill(); break;
-      case "dust": p.x+=p.vx*dt; p.y+=p.vy*dt; if (p.x>W+5){ p.x=-5; p.y=Math.random()*H; } if (p.y<-5) p.y=H+5;
-        g.globalAlpha=p.a*(.55+.45*Math.sin(p.ph*1.3)); g.fillStyle=p.col; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); break;
-      case "firefly": p.vx+=fxRand(-6,6)*dt; p.vy+=fxRand(-6,6)*dt; p.vx*=.995; p.vy*=.995; p.x+=p.vx*dt; p.y+=p.vy*dt;
-        if (p.x<-10) p.x=W+10; if (p.x>W+10) p.x=-10; if (p.y<-10) p.y=H+10; if (p.y>H+10) p.y=-10;
-        { const a=.25+.6*Math.max(0,Math.sin(p.ph*.9)), rr=p.r*5, gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rr); gr.addColorStop(0,p.col); gr.addColorStop(1,p.col+"00");
-          g.globalAlpha=a*.55; g.fillStyle=gr; g.beginPath(); g.arc(p.x,p.y,rr,0,6.283); g.fill(); g.globalAlpha=a; g.fillStyle="#fff8c8"; g.beginPath(); g.arc(p.x,p.y,p.r*.6,0,6.283); g.fill(); } break;
-      case "grid": g.globalAlpha=p.a*(.4+.6*Math.abs(Math.sin(p.ph*.7))); g.fillStyle="#fff"; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); break;
-      case "steam": p.y+=p.vy*dt; p.x+=p.vx*dt+Math.sin(p.ph*.3)*4*dt; if (p.y<-p.r) fxSpawn(L,p,false);
-        { const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); gr.addColorStop(0,p.col); gr.addColorStop(1,p.col+"00"); g.globalAlpha=p.a; g.fillStyle=gr; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); } break;
-      case "snow": p.y+=p.vy*dt; p.x+=Math.sin(p.ph*.7)*10*dt; if (p.y>H+5) fxSpawn(L,p,false);
-        g.globalAlpha=p.a; g.fillStyle=p.col; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); break;
-      case "ember": p.y+=p.vy*dt; p.x+=Math.sin(p.ph*1.1)*12*dt; if (p.y<-5) fxSpawn(L,p,false);
-        { const fade=Math.min(1, p.y/(H*.6)); const rr=p.r*4, gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rr); gr.addColorStop(0,p.col); gr.addColorStop(1,p.col+"00");
-          g.globalAlpha=p.a*fade*(.6+.4*Math.sin(p.ph*5)); g.fillStyle=gr; g.beginPath(); g.arc(p.x,p.y,rr,0,6.283); g.fill(); } break;
-      case "orb": p.x+=p.vx*dt; p.y+=p.vy*dt; if (p.x<-p.r) p.x=W+p.r; if (p.x>W+p.r) p.x=-p.r; if (p.y<-p.r) p.y=H+p.r; if (p.y>H+p.r) p.y=-p.r;
-        { const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); gr.addColorStop(0,p.col); gr.addColorStop(1,p.col+"00"); g.globalAlpha=p.a*(.7+.3*Math.sin(p.ph*.4)); g.fillStyle=gr; g.beginPath(); g.arc(p.x,p.y,p.r,0,6.283); g.fill(); } break; } }
-  g.globalAlpha=1; }
+  const sc=FX_SCENES[L.theme]||FX_SCENES.grape;
+  if (L.w!==W || L.h!==H || !L.st){ L.w=W; L.h=H; sc.init(L); }
+  L.t+=dt; L.dt=dt; const g=L.g; g.setTransform(dpr,0,0,dpr,0,0); g.globalAlpha=1; g.globalCompositeOperation="source-over"; g.shadowBlur=0; g.clearRect(0,0,W,H);
+  try{ sc.draw(L,g); }catch(e){} g.globalAlpha=1; g.shadowBlur=0; }
 let fxMain=null, fxPrev=[], fxLast=0, fxAcc=0;
 function fxSet(theme){ const cv=$("themeFx"); if (!cv) return; if (!fxMain || fxMain.theme!==theme){ fxMain=fxLayer(cv, theme, false); } cv.style.display = fxAnimOn() ? "" : "none"; }
 function fxPreview(cv, theme){ fxPrev=fxPrev.filter(l=>l.canvas.isConnected); fxPrev.push(fxLayer(cv, theme, true)); }
-(function fxLoop(t){ requestAnimationFrame(fxLoop); const dt=Math.min(.1, (t-(fxLast||t))/1000); fxLast=t; fxAcc+=dt; if (fxAcc<1/30) return; const step=fxAcc; fxAcc=0;
+(function fxLoop(t){ requestAnimationFrame(fxLoop); const dt=Math.min(.1, (t-(fxLast||t))/1000); fxLast=t; fxAcc+=dt; if (fxAcc<1/30) return; const step=Math.min(.1,fxAcc); fxAcc=0;
   if (document.hidden) return;
   if (fxMain && fxAnimOn()) fxStep(fxMain, step);
   if (fxPrev.length){ const open=$("lookModal") && !$("lookModal").classList.contains("hide"); fxPrev=fxPrev.filter(l=>l.canvas.isConnected); if (open) fxPrev.forEach(l=>fxStep(l, step)); } })(0);
@@ -2186,7 +2338,7 @@ function playFx(kind, f){ if (f && f.how==="bonus"){ play(kind==="solve"?"bonusw
 
 function scoresHtml(){ return S.players.map((p,i)=>`<div class="sc nc-${p.card||"classic"} ${S.phase==="main"&&i===S.turn?"turn":""}" data-pid="${p.id}" style="--c:${p.color}">
   ${p.title?`<div class="ttl">${esc(p.title)}</div>`:""}<div class="n">${esc(p.name)}${p.bot?' <span class="sfx">(bot)</span>':""}${p.id===myId?' <span class="sfx">(you)</span>':""}${p.gone?' <span class="sfx">(left)</span>':""}${p.bigboy&&S.phase==="main"?' <span style="background:var(--gold);color:#16102a;border-radius:6px;padding:0 6px;font-size:13px">BIG BOY'+(p.bigboy>1?' x'+p.bigboy:'')+'</span>':""}</div><div class="bank">${money(S.phase==="main"?p.bank:p.total)}</div>
-  <div class="tot">${S.phase==="main"?"Total "+money(p.total):"Total"}</div>${S.phase==="main"&&i===S.turn&&S.players.length>1?`<div class="turnRing"></div><div class="turnTag">▼ ${p.id===myId?"YOUR TURN":esc(p.name)+"'S TURN"}</div>`:""}</div>`).join(""); }
+  <div class="tot">${S.phase==="main"?"Total "+money(p.total):"Total"}</div>${S.phase==="main"&&i===S.turn&&S.players.length>1?`<div class="turnRing"><i></i><i></i><i></i><i></i></div><div class="turnTag">▼ ${p.id===myId?"YOUR TURN":esc(p.name)+"'S TURN"}</div>`:""}</div>`).join(""); }
 
 let sndL=-1, sndTurn="", sndOver="", turnBannerWho="", missShown="";
 function showMiss(){ const m=S && S.miss; if (!m || m.id===missShown) return; const first=missShown===""; missShown=m.id; if (first && S.sub!=="miss") return;
@@ -2349,7 +2501,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.30.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.31.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2366,6 +2518,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.31.0", items:["Every colour theme now has its own animated scene: soda fizz, fish and sun rays, a retro sunset, a campfire forest, bubblegum, a neon arcade, coffee steam, northern lights, a volcano and groovy retro waves","Every name card style has its own \"your turn\" animation"]},
   {v:"1.30.0", items:["Every colour theme has its own slow, gentle background animation","Choose Animated or Still in Customize > Colours"]},
   {v:"1.29.0", items:["100 different (rude) reactions when you call a letter that isn't in the puzzle"]},
   {v:"1.28.0", items:["Landing on THE BIG BOY means you solve right away for a million, or pass"]},
