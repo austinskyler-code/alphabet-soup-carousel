@@ -1176,6 +1176,7 @@ html.phone #setPanel{top:40px;right:8px}
 #missCard{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:flex;align-items:center;gap:.45em;padding:.35em .9em .3em;border-radius:18px;
   font:400 clamp(22px,3.4vw,44px)/1 Bungee,sans-serif;color:#fff;background:linear-gradient(180deg,#e2507a,#b5345e);box-shadow:0 12px 34px #000a,0 0 0 3px #ffffff40;white-space:nowrap}
 #missCard .mx{font-size:.8em;opacity:.9}
+#missCard.fit2{white-space:normal;text-align:center;line-height:1.12;max-width:86%}
 #missCard.show{animation:missIn 1.5s cubic-bezier(.25,.8,.3,1) forwards}
 @keyframes missIn{0%{opacity:0;transform:translate(-50%,-44%) scale(.94)}16%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-54%) scale(.98)}}
 html.phone #missCard{font-size:22px}
@@ -1647,6 +1648,10 @@ function tossFail(why){ clearAll(); const left=hidden().length; S.shown=[...S.te
 function startMain(first){ clearAll(); setPuzzle(); S.bonus=null; S.phase="main"; S.players.forEach(p=>{p.bank=0; p.bigboy=false;});
   S.turn=first; skipGone(); S.sub="choose"; S.wedge=null; chooseTimer(); S.msg="Round "+S.round+": "+cur().name+", you're up!"; push(); }
 function skipGone(){ for (let k=0;k<S.players.length && S.players[S.turn].gone;k++) S.turn=(S.turn+1)%S.players.length; }
+// a different put-down every time someone calls a letter that isn't there (shuffled, no repeats until all have been used)
+const MISS_LINES = ["Nope. No {L}.", "No {L}. Frick you.", "{L}? In this economy?", "Zero {L}'s. Embarrassing.", "No {L}. Sit down.", "{L}? Bold. Wrong, but bold.", "Not a single {L}.", "The board laughs at your {L}.", "{L}?? Who raised you?", "No {L}. Do better.", "Nah. No {L}.", "{L}. Swing and a miss.", "Not even one {L}.", "{L}? Absolutely not.", "That {L} was a cry for help.", "No {L}. Shameful.", "The {L} has left the building.", "Zero {L}'s, zero brain cells.", "{L}? Have you ever read words?", "Wrong. No {L}.", "No {L}. Nice try, goober.", "{L}? My grandma knew that was wrong.", "{L} is not invited.", "Big nope on the {L}.", "{L}... bless your heart.", "No {L}. Pass the torch, buddy.", "Imagine picking {L}.", "{L}? Not today, sweetie.", "The puzzle rejects your {L}.", "No {L}. Booooo.", "{L}? You absolute walnut.", "That {L} was free and still wrong.", "No {L}. Go touch grass.", "{L}? The audience gasps.", "There is no {L}, only shame.", "No {L}. Unbelievable.", "{L}? Even the bots knew better.", "Swing and a {L}-miss.", "No {L} for you.", "{L}? Big oof.", "No {L}. Pathetic.", "{L}?! Get off the stage.", "No {L}. Skill issue.", "Not a {L} in sight.", "{L}? That's a choice.", "No {L}. Clown behaviour.", "{L}? Who hurt you?", "Zero {L}'s. Next!", "No {L}. Spin harder, think harder.", "{L}? You had one job.", "No {L}. Absolutely cooked.", "{L}? The wheel is disappointed.", "No {L}. Try using your eyes.", "That {L} belongs in the trash.", "No {L}. Major L.", "{L}? Not even close.", "No {L}. Go home.", "{L}? Did you sneeze on the keyboard?", "No {L}. Humiliating.", "{L}? Ma'am, this is a puzzle.", "No {L}. Your turn is over, champ.", "{L}? Somebody call a doctor.", "No {L}. Big yikes.", "{L}?? Clown music plays.", "No {L}. Not your day.", "{L}? The tiles are judging you.", "No {L}. Sit in the corner.", "{L}? Honestly impressive how wrong.", "No {L}. Lmao.", "{L}? Couldn't be me.", "No {L}. Brutal.", "{L}? Even a potato knew.", "No {L}. Rookie mistake.", "{L}? Respectfully, no.", "No {L}. Bonk.", "{L}? Absolutely deranged pick.", "No {L}. Womp womp.", "{L}? The puzzle said no thank you.", "No {L}. Back to school.", "{L}? Not in this house.", "No {L}. Sad trombone.", "{L}? Bro thought.", "No {L}. Get rekt.", "{L}? You fool. You buffoon.", "No {L}. Deeply unwise.", "{L}? Nobody asked.", "No {L}. Spectacular failure.", "{L}? Big brain move. Wrong though.", "No {L}. Frick off.", "{L}? Not happening.", "No {L}. You donkey.", "{L}? Pure chaos.", "No {L}. Disgraceful.", "{L}? Go sit with the bots.", "No {L}. What were you thinking?", "{L}? Oh honey, no.", "No {L}. Painful to watch.", "{L}? A bold strategy, Cotton.", "No {L}. Stinky.", "{L}? That's a paddlin'."];
+let missBag=[];
+function missLine(L){ if (!missBag.length) missBag=MISS_LINES.map((_,i)=>i).sort(()=>Math.random()-.5); return MISS_LINES[missBag.pop()].replace(/\{L\}/g, L); }
 function missThen(text, big, ms){ clearAll(); S.sub="miss"; S.deadline=0; S.msg=text; S.miss=big ? {id:Date.now()+"-"+Math.random().toString(36).slice(2,6), text:big} : null; push();
   setT(()=>{ S.miss=null; nextTurn(""); }, ms||1500); }
 // after the wheel lands, nobody (people or bots) can act until the landing card is gone
@@ -1703,7 +1708,7 @@ function act(pid, m){ if (!S) return;
   if (a==="letter" && S.sub==="letter"){ const L=String(m.L).toUpperCase(); if (!ALPHA.includes(L) || VOW.includes(L) || S.used.includes(L)) return;
     clearAll(); S.used.push(L); const pos=letterPos(S.text,L);
     S.lastL={id:++letterSeq, pid:p.id, L, n:pos.length, vowel:false}; ev("letter", p, {L, c:pos.length, e:(S.wedge.val||0)*pos.length});
-    if (!pos.length){ fx("wrong"); return missThen("No "+L+".", "No "+L, 1600); }
+    if (!pos.length){ fx("wrong"); const ln=missLine(L); return missThen(ln, ln, 1900); }
     S.shown.push(...pos); p.bank+=S.wedge.val*pos.length;
     if (!hidden().length) return solved(p.id, Math.max(p.bank,1000) + (p.bigboy||0)*1000000, "main", p.bigboy);
     S.sub="choose"; chooseTimer();
@@ -1712,7 +1717,7 @@ function act(pid, m){ if (!S) return;
   if (a==="vowel" && S.sub==="vowel"){ const L=String(m.L).toUpperCase(); if (!VOW.includes(L) || S.used.includes(L)) return;
     clearAll(); p.bank-=VOWEL_COST; S.used.push(L); const pos=letterPos(S.text,L);
     S.lastL={id:++letterSeq, pid:p.id, L, n:pos.length, vowel:true}; ev("vowel", p, {L, c:pos.length});
-    if (!pos.length){ fx("wrong"); return missThen("No "+L+".", "No "+L, 1600); }
+    if (!pos.length){ fx("wrong"); const ln=missLine(L); return missThen(ln, ln, 1900); }
     S.shown.push(...pos);
     if (!hidden().length) return solved(p.id, Math.max(p.bank,1000) + (p.bigboy||0)*1000000, "main", p.bigboy);
     S.sub="choose"; chooseTimer(); S.msg=pos.length+" "+L+(pos.length>1?"'s":"")+"!"; push(); return; }
@@ -2114,7 +2119,7 @@ let sndL=-1, sndTurn="", sndOver="", turnBannerWho="", missShown="";
 function showMiss(){ const m=S && S.miss; if (!m || m.id===missShown) return; const first=missShown===""; missShown=m.id; if (first && S.sub!=="miss") return;
   const host=document.querySelector("#game .boardFit"); if (!host) return; let el=$("missCard"); if (!el){ el=document.createElement("div"); el.id="missCard"; host.appendChild(el); }
   el.innerHTML=`<span class="mx">✕</span>${esc(m.text)}`; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); }
-const FIT = [["#game .sc .n",.6,2],["#game .sc .ttl",.7,2],[".seat .sub",.7,2],["#game #ctrls button",.7],["#spName",.4],["#game .sc .turnTag",.6],["#lobbyPlayers .seat .nm",.6,2],[".lpPlayers .seat .nm",.6,2],["#game .top h1",.6],["#game #msg",.72,2],["#turnBanner",.35],["#missCard",.5],[".chName,.chPName",.6]];
+const FIT = [["#game .sc .n",.6,2],["#game .sc .ttl",.7,2],[".seat .sub",.7,2],["#game #ctrls button",.7],["#spName",.4],["#game .sc .turnTag",.6],["#lobbyPlayers .seat .nm",.6,2],[".lpPlayers .seat .nm",.6,2],["#game .top h1",.6],["#game #msg",.72,2],["#turnBanner",.35],["#missCard",.55,2],[".chName,.chPName",.6]];
 function fitOne(el, min, wrap){ const key=el.textContent+"|"+el.clientWidth; if (el.dataset.fitk===key) return; el.style.fontSize=""; el.classList.remove("fit2");
   if (!el.clientWidth) return; const base=parseFloat(getComputedStyle(el).fontSize);
   const shrink=(lo,test)=>{ let fs=parseFloat(getComputedStyle(el).fontSize), n=0; while (test() && fs>lo && n++<40){ fs=Math.max(lo, fs-Math.max(.4,fs*.05)); el.style.fontSize=fs+"px"; } };
@@ -2271,7 +2276,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.28.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.29.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2288,6 +2293,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.29.0", items:["100 different (rude) reactions when you call a letter that isn't in the puzzle"]},
   {v:"1.28.0", items:["Landing on THE BIG BOY means you solve right away for a million, or pass"]},
   {v:"1.27.3", items:["The lobby uses the whole screen on big monitors"]},
   {v:"1.27.2", items:["Full-size name cards are back","You can pick a letter as soon as the wheel lands again"]},
