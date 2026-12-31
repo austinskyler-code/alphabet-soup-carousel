@@ -2772,7 +2772,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.35.1"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.35.2"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2789,6 +2789,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.35.2", items:["Bug fixes"]},
   {v:"1.35.1", items:["Bug fixes"]},
   {v:"1.35.0", items:["Redesigned Customize screen: a side menu that shows what you have picked, a live preview of your player card, and quick jumps between icon groups"]},
   {v:"1.34.1", items:["Brand new icon set: 42 character portraits, each with its own animated ring"]},
@@ -3420,11 +3421,12 @@ window.__tv = { watch:tvWatch, open:openTvPair };
 // in a game, a finger drag can't scroll the page (pop-up panels like Settings can still scroll inside themselves)
 const openPanel = () => { const sp=$("setPanel"); if (sp && !sp.classList.contains("hide")) return sp; return [...document.querySelectorAll(".over")].find(o=>!o.classList.contains("hide") && o.id!=="over") || null; };
 setInterval(()=>document.documentElement.classList.toggle("modalOpen", !!openPanel()), 250);
+const canScroll = el => { const cs=getComputedStyle(el); return (el.scrollHeight>el.clientHeight+2 && /auto|scroll/.test(cs.overflowY)) || (el.scrollWidth>el.clientWidth+2 && /auto|scroll/.test(cs.overflowX)); };
 document.addEventListener("touchmove", e=>{ if (e.target.closest && e.target.closest("input[type=range]")) return; const pan=openPanel();
   if (pan){ let el=e.target; if (!pan.contains(el)){ e.preventDefault(); return; }
-    while (el && el!==pan.parentElement){ if (el.scrollHeight>el.clientHeight+2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return; el=el.parentElement; } e.preventDefault(); return; }
+    while (el && el!==pan.parentElement){ if (canScroll(el)) return; el=el.parentElement; } e.preventDefault(); return; }
   if (!document.documentElement.classList.contains("ingame")) return;
-  let el=e.target; while (el && el!==document.body){ if (el.scrollHeight>el.clientHeight+2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return; el=el.parentElement; }
+  let el=e.target; while (el && el!==document.body){ if (canScroll(el)) return; el=el.parentElement; }
   e.preventDefault(); }, {passive:false});
 // no copy/select pop-up from a long press anywhere outside text boxes
 document.addEventListener("contextmenu", e=>{ if (!(e.target.closest && e.target.closest("input,textarea,[contenteditable],.selectable"))) e.preventDefault(); });
