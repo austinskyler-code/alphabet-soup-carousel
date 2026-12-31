@@ -2641,7 +2641,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
-  {v:"1.34.0", items:["Pick a player icon in Customize > Icon: 20 little icons, each with its own animated ring, shown in the lobby and in the game"]},
+  {v:"1.34.0", items:["Pick a player icon in Customize > Icon: 20 pixel sprites, each with its own animated ring, shown in the lobby and in the game","Player cards in the game now show your icon"]},
   {v:"1.33.1", items:["Cradle quotes added to the Cradle topic"]},
   {v:"1.33.0", items:["New topic: Cradle (Will Wight)","The bonus round shows R S T L N E and the letters you picked under the board"]},
   {v:"1.32.0", items:["1,205 new puzzles: animals, Canada, holidays, places around the world, science and space, jobs, superheroes, Disney and Pixar, cartoons, Harry Potter, Lord of the Rings, Minecraft, Zelda, Mario and Fortnite, all added to the topics you already have"]},
