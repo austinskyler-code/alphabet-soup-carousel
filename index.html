@@ -110,7 +110,7 @@ html.ingame #game button,html.ingame #solveModal button{touch-action:none;-webki
 html.phone.ingame #game{height:100vh;height:100dvh;max-height:100dvh}
 
 /* ===== v1.35 cosmetics screen: sidebar + live preview + scrolling grid ===== */
-#lookModal .lookCard{max-width:1180px!important;width:min(1180px,calc(100vw - 32px));height:min(820px,calc(100dvh - 32px));max-height:none;overflow:hidden;padding:0!important;display:grid;grid-template-columns:340px minmax(0,1fr);text-align:left!important}
+#lookModal .lookCard{max-width:1700px!important;width:calc(100vw - 32px);height:calc(100dvh - 32px);max-height:none;overflow:hidden;padding:0!important;display:grid;grid-template-columns:clamp(360px,30vw,460px) minmax(0,1fr);text-align:left!important}
 #lookModal .lookSide{background:#00000033;border-right:1px solid #ffffff14;padding:18px 16px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
 #lookModal .lookTop{margin:0}
 #lookModal .lookTop h2{font-size:26px;margin:0;white-space:nowrap}
@@ -158,6 +158,18 @@ html.phone.ingame #game{height:100vh;height:100dvh;max-height:100dvh}
   .lookJump button{flex:none}
   #lookModal .lookGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* v1.36.3 bigger in-game preview on computers */
+html:not(.phone) #lookModal .lookMe{padding:16px 16px 20px}
+html:not(.phone) #lookModal .lookMe .eyebrow{font-size:12px}
+html:not(.phone) #lookModal .lookMe .lkGamePv{padding-top:22px}
+html:not(.phone) #lookModal .lookMe .lkGamePv .sc{padding:14px 18px;column-gap:16px;border-radius:18px}
+html:not(.phone) #lookModal .lookMe .lkGamePv .sc .scIc{width:84px;height:84px;font-size:34px}
+html:not(.phone) #lookModal .lookMe .lkGamePv .sc .n{font-size:19px}
+html:not(.phone) #lookModal .lookMe .lkGamePv .sc .ttl{font-size:13px}
+html:not(.phone) #lookModal .lookMe .lkGamePv .sc .bank{font-size:34px;line-height:1.1}
+html:not(.phone) #lookModal .lookMe .lkGamePv .sc .tot{font-size:14px}
+html:not(.phone) #lookModal .lookGrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 </style>
 </head>
 <body>
@@ -2901,7 +2913,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.36.2"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.36.3"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2918,6 +2930,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.36.3", items:["Bigger Customize screen and preview"]},
   {v:"1.36.2", items:["Two new Game Grumps icons"]},
   {v:"1.36.1", items:["Bug fixes"]},
   {v:"1.36.0", items:["New icon sets: Dark Souls and Hockey, 20 icons each, all with their own animated rings"]},
@@ -3392,9 +3405,8 @@ function renderLookSide(){ const L=look();
   if ($("lookTabs").innerHTML!==tabsHtml) $("lookTabs").innerHTML=tabsHtml;
   let nm="You"; try{ nm=($("nameIn")&&$("nameIn").value.trim())||localStorage.getItem("ss-name")||"You"; }catch(e){}
   const c=myCos(), me={name:nm, icon:c.icon};
-  const seatSub=c.title?`<span class="ttl">${esc(c.title)}</span>`:"You";
-  const meHtml=`<div class="eyebrow">In game</div><div class="lkGamePv"><div class="sc nc-${c.card} turn" style="--c:#ffc83d"><div class="scIc${avClass(me)}">${iconFor(me)}</div><div class="scBody">${c.title?`<div class="ttl">${esc(c.title)}</div>`:""}<div class="n">${esc(nm)} <span class="sfx">(you)</span></div><div class="bank">$2,500</div><div class="tot">Total $4,100</div></div></div></div>
-    <div class="eyebrow">In lobby</div><div class="lpPlayers lkSeatPv"><div class="seats"><div class="seat nc-${c.card}" style="--c:#ffc83d"><div class="av${avClass(me)}">${iconFor(me)}</div><div><div class="nm">${esc(nm)}</div><div class="sub">${seatSub}</div></div><span class="tag">HOST</span></div></div></div>`;
+  const meHtml=`<div class="eyebrow">Preview · in game</div><div class="lkGamePv"><div class="sc nc-${c.card} turn" style="--c:#ffc83d"><div class="scIc${avClass(me)}">${iconFor(me)}</div><div class="scBody">${c.title?`<div class="ttl">${esc(c.title)}</div>`:""}<div class="n">${esc(nm)} <span class="sfx">(you)</span></div><div class="bank">$2,500</div><div class="tot">Total $4,100</div></div></div></div>
+`;
   if ($("lookMe").dataset.h!==meHtml){ $("lookMe").dataset.h=meHtml; $("lookMe").innerHTML=meHtml; }
   const t=LOOK_TABS.find(x=>x[0]===lookTab); $("lookTitle").textContent=t?t[2]:"";
   $("lookNote").textContent=LOOK_DESC[lookTab]||"";
