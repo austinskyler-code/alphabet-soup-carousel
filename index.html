@@ -3003,7 +3003,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.38.2"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.38.3"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -3020,6 +3020,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.38.3", items:["Bug fixes"]},
   {v:"1.38.2", items:["Frostbite name card redesigned again: a cracked frozen lake"]},
   {v:"1.38.1", items:["Redesigned the Frostbite name card","Customize now previews boards, board fonts and colours on an in-game board, and hovering any name card, icon, board, font or colour tries it on in the preview"]},
   {v:"1.38.0", items:["Customize got a glow-up: colour-coded sections, a spotlight preview, livelier tiles and an Equipped badge","Hover a wheel in Customize to watch it wind up and spin (tap it on phones)"]},
@@ -3507,7 +3508,8 @@ function renderLookSide(){ const L=look();
   let nm="You"; try{ nm=($("nameIn")&&$("nameIn").value.trim())||localStorage.getItem("ss-name")||"You"; }catch(e){}
   const c0=myCos(), hv=lookHover&&lookHover.tab===lookTab?lookHover:null, c=Object.assign({}, c0, hv&&lookTab==="card"?{card:hv.id}:{}, hv&&lookTab==="icon"?{icon:hv.id}:{}), me={name:nm, icon:c.icon};
   const bov=hv&&/^(board|font|theme)$/.test(lookTab)?{[lookTab]:hv.id}:null;
-  const meHtml=`<div class="eyebrow">Preview · in game${hv?` <span class="pvTry">trying on: ${esc((LOOK_TABS.find(x=>x[0]===lookTab)[3]()[hv.id]||{}).name||"")}</span>`:""}</div>${/^(board|font|theme)$/.test(lookTab)?lookBoardPv(bov):""}<div class="lkGamePv"><div class="sc nc-${c.card} turn" style="--c:#ffc83d"><div class="scIc${avClass(me)}">${iconFor(me)}</div><div class="scBody">${c.title?`<div class="ttl">${esc(c.title)}</div>`:""}<div class="n">${esc(nm)} <span class="sfx">(you)</span></div><div class="bank">$2,500</div><div class="tot">Total $4,100</div></div></div></div>
+  const bdTab=/^(board|font|theme)$/.test(lookTab);
+  const meHtml=`<div class="eyebrow">Preview · in game</div>${bdTab?lookBoardPv(null):""}<div class="lkGamePv"${bdTab?' style="display:none"':''}><div class="sc nc-${c.card} turn" style="--c:#ffc83d"><div class="scIc${avClass(me)}">${iconFor(me)}</div><div class="scBody">${c.title?`<div class="ttl">${esc(c.title)}</div>`:""}<div class="n">${esc(nm)} <span class="sfx">(you)</span></div><div class="bank">$2,500</div><div class="tot">Total $4,100</div></div></div></div>
 `;
   if ($("lookMe").dataset.h!==meHtml){ $("lookMe").dataset.h=meHtml; $("lookMe").innerHTML=meHtml; }
   const t=LOOK_TABS.find(x=>x[0]===lookTab); $("lookTitle").innerHTML=t?`<span class="tBadge">${t[1]}</span><span>${t[2]}</span><span class="tCount">${Object.keys(t[3]()).length} to pick from</span>`:"";
@@ -3555,8 +3557,6 @@ function renderLook(){ const L=look(), grid=$("lookGrid"); grid.innerHTML="";
   renderLookSide(); watchLookItems(); }
 $("lookTabs").addEventListener("click", e=>{ const t=e.target.closest("[data-tab]"); if (!t) return; if (lookTab!==t.dataset.tab){ lookTab=t.dataset.tab; lookHover=null; const sc=$("lookScroll"); sc.scrollTop=0; renderLook(); sc.classList.remove("lkIn"); void sc.offsetWidth; sc.classList.add("lkIn"); } });
 $("lookGrid").addEventListener("click", e=>{ if (lookTab!=="wheel") return; const b=e.target.closest(".lookItem"); if (!b) return; setTimeout(()=>{ const nb=$("lookGrid").querySelector(`.lookItem[data-pick="${b.dataset.pick}"]`); if (nb){ nb.classList.add("tease"); setTimeout(()=>nb.classList.remove("tease"), 3300); } }, 30); });
-$("lookGrid").addEventListener("mouseover", e=>{ const b=e.target.closest(".lookItem"); if (!b || !/^(card|icon|board|font|theme)$/.test(lookTab)) return; if (lookHover && lookHover.id===b.dataset.pick && lookHover.tab===lookTab) return; lookHover={tab:lookTab, id:b.dataset.pick}; renderLookSide(); });
-$("lookGrid").addEventListener("mouseleave", ()=>{ if (lookHover){ lookHover=null; renderLookSide(); } });
 $("lookJump").addEventListener("click", e=>{ const t=e.target.closest("[data-jump]"); if (!t) return; const g=$("lookGrid").querySelectorAll(".lookGrp")[+t.dataset.jump]; if (!g) return; const sc=$("lookScroll"), first=g.nextElementSibling||g;
   const top=first.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-g.offsetHeight-6; sc.scrollTo({top:+t.dataset.jump===0?0:Math.max(0,top), behavior:"smooth"}); });
 $("lookGrid").addEventListener("click", e=>{ const tt=e.target.closest("[data-title]"); const an=e.target.closest("[data-anim]");
