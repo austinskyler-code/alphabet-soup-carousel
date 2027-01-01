@@ -6,7 +6,7 @@
 <title>Alphabet Soup Carousel</title>
 <meta name="claude:search" content="Alphabet Soup Carousel, a two-player party word game: spin a prize wheel, call letters, buy vowels and solve hidden phrases on a tile board, with buzz-in toss-up rounds and a bonus round. One player hosts and shares a room code, the other joins. A fun homemade game-show style puzzle game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&family=Fredoka:wght@700&family=Abril+Fatface&family=Tilt+Neon&family=Audiowide&family=Orbitron:wght@800&family=Pacifico&family=Comfortaa:wght@700&family=Bangers&family=Press+Start+2P&family=Cinzel+Decorative:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&family=Fredoka:wght@700&family=Abril+Fatface&family=Tilt+Neon&family=Audiowide&family=Orbitron:wght@800&family=Pacifico&family=Comfortaa:wght@700&family=Bangers&family=Press+Start+2P&family=Cinzel+Decorative:wght@900&family=Quicksand:wght@700&family=Josefin+Sans:wght@700&family=Share+Tech+Mono&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <script>(function(){ try{ var u=navigator.userAgent||""; if (/\bAFT[A-Z0-9]*\b|FireTV|Fire TV|SMART-?TV|SmartTV|GoogleTV|Android TV|BRAVIA|Web0S|webOS|Tizen|CrKey|HbbTV|NetCast|Roku/i.test(u) || /[?&]tv=1/.test(location.search)) document.documentElement.classList.add("tvdev"); }catch(e){} })();</script>
 <style>
 :root{color-scheme:dark;--bg:#1b0f3a;--bg2:#2a1858;--panel:#352070;--ink:#fff8e8;--dim:#c9bfe8;--gold:#ffc83d;--pink:#ff5d8f;--teal:#2fd3c6;--green:#1f8a5b;--tile:#f7f3e8;--tileink:#141020}
@@ -2352,7 +2352,11 @@ const THEMES = {
   mocha:{name:"Mocha", v:{bg:"#1e140f",glow:"#5c3d2e",panel:"#3b281f",ink:"#fbf3ea",dim:"#d9c2ad",gold:"#e9b872",pink:"#d97b66",teal:"#7fb7a4",board1:"#7a5236",board2:"#4a2f1e",cellbg:"#63412a"}},
   ice:{name:"Glacier", v:{bg:"#0c1a26",glow:"#3a6d8c",panel:"#1d3a52",ink:"#f5fbff",dim:"#b9d6ea",gold:"#ffe08a",pink:"#ff8fa3",teal:"#7ff0ff",board1:"#5fa8d3",board2:"#2c6e99",cellbg:"#3f8cbf"}},
   lava:{name:"Volcano", v:{bg:"#140606",glow:"#7a1212",panel:"#3a0f0f",ink:"#fff1e6",dim:"#e9b3a0",gold:"#ffb703",pink:"#ff4d2e",teal:"#ffd166",board1:"#3d0c02",board2:"#1a0500",cellbg:"#5c1a0b"}},
-  mint:{name:"Retro Mint", v:{bg:"#10231f",glow:"#2a6f5f",panel:"#1f4740",ink:"#fbfff7",dim:"#b6e3d4",gold:"#ffcf56",pink:"#ff6b6b",teal:"#4ecdc4",board1:"#f7f1e1",board2:"#d9cfb4",cellbg:"#e8dfc8"}}
+  mint:{name:"Retro Mint", v:{bg:"#10231f",glow:"#2a6f5f",panel:"#1f4740",ink:"#fbfff7",dim:"#b6e3d4",gold:"#ffcf56",pink:"#ff6b6b",teal:"#4ecdc4",board1:"#f7f1e1",board2:"#d9cfb4",cellbg:"#e8dfc8"}},
+  sakura:{name:"Cherry Blossom", v:{bg:"#24101d",glow:"#8c3a66",panel:"#4a2140",ink:"#fff5fa",dim:"#f2c2d9",gold:"#ffd479",pink:"#ff7eb3",teal:"#8fe3cf",board1:"#f6a8c8",board2:"#c9668f",cellbg:"#e083aa"}},
+  storm:{name:"Thunderstorm", v:{bg:"#0b1016",glow:"#2c3a4d",panel:"#1c2633",ink:"#eef4ff",dim:"#a9b8cc",gold:"#ffe45c",pink:"#ff6a6a",teal:"#6fd3ff",board1:"#3a4a5e",board2:"#1f2a38",cellbg:"#2e3c4e"}},
+  space:{name:"Deep Space", v:{bg:"#04030c",glow:"#1d1647",panel:"#14112e",ink:"#f4f2ff",dim:"#aaa3d6",gold:"#ffcf5c",pink:"#ff5fa2",teal:"#5ce1ff",board1:"#2a1f5e",board2:"#120c33",cellbg:"#231a4f"}},
+  dusk:{name:"Desert Dusk", v:{bg:"#1f0f17",glow:"#8a3b3a",panel:"#472026",ink:"#fff4e8",dim:"#f0c3a6",gold:"#ffc15e",pink:"#ff6f61",teal:"#56c7b0",board1:"#d9824b",board2:"#9c4a2b",cellbg:"#bb6438"}}
 };
 const FONTS = {
   bungee:{name:"Bungee", fam:"Bungee", gf:"Bungee", s:1},
@@ -2376,7 +2380,11 @@ const WHEELS = {
   lava:{name:"Lava", cols:["#ff4800","#ff6d00","#ff9100","#d00000","#ffb703","#9d0208"], grad:true, line:"#2b0000", lw:4, rim:{c:"#2b0000",w:12}, hub:["#ffb703","#2b0000","#2b0000"]},
   pastel:{name:"Pastel", cols:["#ffd1dc","#c1e1c1","#c3cde6","#fdfd96","#ffdac1","#e0bbe4"], line:"#ffffff", lw:6, rim:{c:"#ffffff",w:10}, hub:["#ffffff","#e0bbe4","#6b5b7a"]},
   noir:{name:"Noir", cols:["#1a1a1a","#e8e8e8","#555555","#bdbdbd"], line:"#888888", lw:2, rim:{c:"#e8e8e8",w:6}, hub:["#111","#e8e8e8","#e8e8e8"]},
-  galaxy:{name:"Galaxy", cols:["#240046","#3c096c","#5a189a","#10002b","#7b2cbf","#3a0ca3"], stars:true, text:"#ffffff", line:"#c77dff", lw:2, rim:{c:"#c77dff",w:8,dots:"#ffffff"}, hub:["#10002b","#c77dff","#e0aaff"]}
+  galaxy:{name:"Galaxy", cols:["#240046","#3c096c","#5a189a","#10002b","#7b2cbf","#3a0ca3"], stars:true, text:"#ffffff", line:"#c77dff", lw:2, rim:{c:"#c77dff",w:8,dots:"#ffffff"}, hub:["#10002b","#c77dff","#e0aaff"]},
+  frost:{name:"Frostbite", cols:["#e8f7ff","#9fd6ff","#5fa8d3","#cfeeff","#3f8cbf","#b3e2fa"], grad:true, sheen:true, text:"#0d3557", line:"#ffffff", lw:3, rim:{c:"#dff4ff",w:12,spikes:"#ffffff"}, hub:["#ffffff","#7fd3ff","#0d3557"]},
+  sakura:{name:"Sakura", cols:["#ffd1e3","#ff9ec4","#fff0f6","#f58ab3","#ffc2d9","#e86b9c"], petals:"#ffffffcc", line:"#ffffff", lw:3, rim:{c:"#5a2e1f",w:12,dots:"#ffc2d9"}, hub:["#fff0f6","#e86b9c","#6b1740"]},
+  gold:{name:"Gold Rush", cols:["#f7d774","#c99a2e","#ffe9a0","#a87a1a","#e6bc4a","#8a6212"], sheen:true, text:"#2b1a00", line:"#5a3d06", lw:3, rim:{c:"#2b1a00",w:14,bulbs:"#fff1b8"}, hub:["#ffe9a0","#5a3d06","#2b1a00"]},
+  vinyl:{name:"Vinyl", cols:["#151515","#1f1f1f"], grooves:true, text:"#f2f2f2", line:"#000000", lw:2, rim:{c:"#0a0a0a",w:8}, hub:["#ff5d5d","#f2f2f2","#fff"]}
 };
 const SPECIAL = {BANKRUPT:"#111", "LOSE A TURN":"#f4f1ea", BEANS:"#8b4a2b", YOINK:"#d6336c", SWAP:"#3b82f6", MYSTERY:"#5b21b6"};
 const lum = hex => { const h=hex.replace("#",""); const f=h.length===3?h.split("").map(c=>c+c).join(""):h; const n=parseInt(f,16); return (.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255; };
@@ -2393,6 +2401,11 @@ function paintWheel(g, size, st, round){ const n=WEDGES.length, R=size*0.4868, s
       for (let x=-R; x<R*2; x+=28*k){ g.beginPath(); g.moveTo(x,-R); g.lineTo(x+R*.6,R); g.stroke(); } g.restore(); }
     if (st.stars && !SPECIAL[w] && w!=="SPLIT"){ g.save(); g.beginPath(); g.moveTo(0,0); g.arc(0,0,R,a0,a0+step); g.closePath(); g.clip(); g.fillStyle="#ffffffcc";
       for (let s2=0;s2<9;s2++){ const rr=R*(.25+((i*7+s2*13)%70)/100), aa=a0+step*(((i*5+s2*11)%10)/10); g.fillRect(Math.cos(aa)*rr, Math.sin(aa)*rr, 3*k, 3*k); } g.restore(); }
+    if ((st.sheen||st.petals||st.grooves) && !SPECIAL[w] && w!=="SPLIT"){ g.save(); g.beginPath(); g.moveTo(0,0); g.arc(0,0,R,a0,a0+step); g.closePath(); g.clip();
+      if (st.sheen){ g.rotate(a0+step/2); const sg=g.createLinearGradient(0,-R*.2,0,R*.2); sg.addColorStop(0,"#ffffff00"); sg.addColorStop(.45,"#ffffff66"); sg.addColorStop(.55,"#ffffff22"); sg.addColorStop(1,"#ffffff00"); g.fillStyle=sg; g.fillRect(R*.2,-R*.2,R,R*.4); g.rotate(-(a0+step/2)); }
+      if (st.petals){ g.fillStyle=st.petals; for (let s2=0;s2<4;s2++){ const rr=R*(.35+((i*5+s2*17)%55)/100), aa=a0+step*(.2+((i*3+s2*7)%6)/10); g.save(); g.translate(Math.cos(aa)*rr,Math.sin(aa)*rr); g.rotate(aa+s2); g.beginPath(); g.ellipse(0,0,6*k,3.4*k,0,0,Math.PI*2); g.fill(); g.restore(); } }
+      if (st.grooves){ g.strokeStyle="#ffffff14"; g.lineWidth=1*k; for (let rr=R*.3; rr<R; rr+=7*k){ g.beginPath(); g.arc(0,0,rr,a0,a0+step); g.stroke(); } g.strokeStyle="#ffffff30"; g.lineWidth=3*k; g.beginPath(); g.arc(0,0,R*.72,a0+step*.2,a0+step*.45); g.stroke(); }
+      g.restore(); }
     if (st.edge && !SPECIAL[w]){ g.save(); g.beginPath(); g.arc(0,0,R-6*k,a0+.01,a0+step-.01); g.strokeStyle=st.edge[i%st.edge.length]; g.lineWidth=6*k; if (st.glow){ g.shadowColor=g.strokeStyle; g.shadowBlur=14*k; } g.stroke(); g.restore(); }
     g.beginPath(); g.moveTo(0,0); g.arc(0,0,R,a0,a0+step); g.closePath(); g.strokeStyle=st.line; g.lineWidth=st.lw*k; g.stroke();
     g.save(); g.rotate(a0+step/2); g.textAlign="right"; g.textBaseline="middle";
@@ -2404,6 +2417,7 @@ function paintWheel(g, size, st, round){ const n=WEDGES.length, R=size*0.4868, s
     let fs = (w==="SPLIT"?16:label.length>6?22:34)*(st.pixel?.72:1)*k; g.font=fs+"px "+fam; g.fillText(label, R-16*k, 0); g.restore(); }
   if (st.rim && st.rim.bulbs){ for (let i=0;i<n;i++){ const a=-Math.PI/2+i*step; g.beginPath(); g.arc(Math.cos(a)*(R+st.rim.w*k*.45),Math.sin(a)*(R+st.rim.w*k*.45),4.5*k,0,Math.PI*2); g.fillStyle=st.rim.bulbs; g.shadowColor=st.rim.bulbs; g.shadowBlur=10*k; g.fill(); } g.shadowBlur=0; }
   if (st.rim && st.rim.dots){ for (let i=0;i<n*2;i++){ const a=-Math.PI/2+i*step/2; g.beginPath(); g.arc(Math.cos(a)*(R+st.rim.w*k*.45),Math.sin(a)*(R+st.rim.w*k*.45),2.6*k,0,Math.PI*2); g.fillStyle=st.rim.dots; g.fill(); } }
+  if (st.rim && st.rim.spikes){ g.fillStyle=st.rim.spikes; for (let i=0;i<n*3;i++){ const a=-Math.PI/2+i*step/3, r0=R+st.rim.w*k*.2, r1=R+st.rim.w*k*(i%3?0.75:1.05); g.beginPath(); g.moveTo(Math.cos(a-.02)*r0,Math.sin(a-.02)*r0); g.lineTo(Math.cos(a)*r1,Math.sin(a)*r1); g.lineTo(Math.cos(a+.02)*r0,Math.sin(a+.02)*r0); g.closePath(); g.fill(); } }
   if (st.rim && st.rim.waves){ g.strokeStyle="#0077b6"; g.lineWidth=2*k; g.beginPath(); for (let a=0;a<=Math.PI*2+.01;a+=.02){ const rr=R+st.rim.w*k*.45+Math.sin(a*40)*2*k; const x=Math.cos(a)*rr, y=Math.sin(a)*rr; a?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); }
   const hr=58*k; g.beginPath(); g.arc(0,0,hr,0,Math.PI*2); g.fillStyle=st.hub[0]; g.fill(); g.lineWidth=6*k; g.strokeStyle=st.hub[1]; g.stroke();
   g.fillStyle=st.hub[2]; g.font=(st.pixel?14:22)*k+"px "+(st.pixel?"'Press Start 2P', monospace":"Bungee, sans-serif"); g.textAlign="center"; g.textBaseline="middle"; g.fillText("SPIN",0,2*k); g.restore(); }
@@ -2504,7 +2518,8 @@ function avClass(p){ return p && ICONS[p.icon] && p.icon!=="letter" ? " ic ic-"+
 const LOOK_DEFAULT = {helper:"ship", theme:"grape", font:"bungee", wheel:"classic", board:"classic", card:"classic", title:"", icon:"letter"};
 const NAMECARDS = {classic:{name:"Classic", how:"Your player colour"}, gold:{name:"Gold Foil", how:"Shiny and shimmering"}, neon:{name:"Neon Pulse", how:"Glowing border"},
   holo:{name:"Holo Foil", how:"Shifting rainbow sheen"}, carbon:{name:"Carbon", how:"Sleek and dark"}, sunset:{name:"Sunset", how:"Warm gradient"},
-  starry:{name:"Starry Night", how:"Twinkling stars"}, flames:{name:"On Fire", how:"Flickering flames"}, pixel:{name:"8-Bit", how:"Retro pixel frame"}, royal:{name:"Royal", how:"Velvet and gold"}};
+  starry:{name:"Starry Night", how:"Twinkling stars"}, flames:{name:"On Fire", how:"Flickering flames"}, pixel:{name:"8-Bit", how:"Retro pixel frame"}, royal:{name:"Royal", how:"Velvet and gold"},
+  frost:{name:"Frostbite", how:"Icicles and snowflakes"}, aurora:{name:"Aurora", how:"Northern lights"}, circuit:{name:"Circuit", how:"Glowing traces"}, sakura:{name:"Sakura", how:"Cherry blossoms"}};
 function myCos(){ const L=look(); const t=L.title && ACHS.find(a=>a[0]===L.title && ACH.got[a[0]]); return {card: NAMECARDS[L.card]?L.card:"classic", title: t ? t[2] : "", icon: ICONS[L.icon]?L.icon:"letter"}; }
 function sendCos(){ if (!S || !myId) return; const c=myCos();
   if (isHost){ const me=S.players.find(p=>p.id===myId); if (me){ me.card=c.card; me.title=c.title; me.icon=c.icon; push(); } }
@@ -2512,7 +2527,8 @@ function sendCos(){ if (!S || !myId) return; const c=myCos();
 const cleanCos = m => ({card: NAMECARDS[m.card]?m.card:"classic", title: String(m.title||"").slice(0,24), icon: ICONS[m.icon]?m.icon:"letter"});
 const BOARDS = {classic:{name:"Classic", how:"Follows your colours"}, neon:{name:"Neon Grid", how:"Glowing outlines"}, chalk:{name:"Chalkboard", how:"Chalk on slate"},
   wood:{name:"Woodshop", how:"Warm wood tiles"}, crt:{name:"CRT Arcade", how:"Green glow, scanlines"}, frost:{name:"Frost", how:"Icy glass"},
-  candy:{name:"Candy Shop", how:"Pastel and round"}, roller:{name:"High Roller", how:"Felt and gold"}, notebook:{name:"Notebook", how:"Lined paper, ink"}, galaxy:{name:"Galaxy", how:"Starfield glow"}};
+  candy:{name:"Candy Shop", how:"Pastel and round"}, roller:{name:"High Roller", how:"Felt and gold"}, notebook:{name:"Notebook", how:"Lined paper, ink"}, galaxy:{name:"Galaxy", how:"Starfield glow"},
+  iceblock:{name:"Ice Block", how:"Chunky ice cubes, light snow"}, glass:{name:"Stained Glass", how:"Cathedral windows"}, comic:{name:"Comic Pop", how:"Halftone and ink"}, circuit:{name:"Circuit", how:"Glowing motherboard"}};
 function look(){ if (window.__tvMode && S && S.hostLook && typeof S.hostLook==="object"){ const h={}; for (const [k,v] of Object.entries(S.hostLook)) if (typeof v==="string" && v.length<24) h[k]=v; return Object.assign({}, LOOK_DEFAULT, h); }
   return Object.assign({}, LOOK_DEFAULT, PREF.look||{}); }
 const loadedFonts = new Set();
@@ -2660,6 +2676,52 @@ const FX_SCENES = {
       for (const b of S.bursts){ b.ph+=dt*b.sp; b.rot+=dt*.08; const a=.15+.45*Math.max(0,Math.sin(b.ph)), z=10*s*b.sz, x=b.x*W, y=b.y*H;
         g.save(); g.translate(x,y); g.rotate(b.rot); g.globalAlpha=a; g.fillStyle="#fff1c9"; g.beginPath();
         for (let k=0;k<8;k++){ const r=k%2?z*.22:z; const an=k/8*6.283; g.lineTo(Math.cos(an)*r, Math.sin(an)*r); } g.closePath(); g.fill(); g.restore(); } } },
+
+  // Cherry Blossom: dark branches reaching in from the corners, a soft moon and petals swirling down
+  sakura:{ init(L){ const br=(x0,y0,dir)=>{ const segs=[]; let x=x0,y=y0,a=dir>0?.35:Math.PI-.35; for (let i=0;i<7;i++){ const nx=x+Math.cos(a)*.07, ny=y+Math.sin(a)*.05; segs.push([x,y,nx,ny,4.5-i*.5]); x=nx; y=ny; a+=fr(-.35,.35); } return segs; };
+      const b=[...br(-.02,.06,1),...br(1.02,.03,-1)]; const blooms=b.filter((_,i)=>i%1===0).map(s=>({x:s[2],y:s[3],r:fr(3,6),ph:Math.random()*6}));
+      L.st={ b, blooms, petals:[...Array(34)].map(()=>({x:Math.random(), y:Math.random(), sz:fr(.7,1.4), vy:fr(.025,.055), vx:fr(.01,.03), rot:Math.random()*6, vr:fr(-2,2), ph:Math.random()*6})) }; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st;
+      fxGlow(g,W*.78,H*.2,70*s,"#ffe9f2",.18); fxDot(g,W*.78,H*.2,20*s,"#fff1f6",.35);
+      g.globalAlpha=.55; g.strokeStyle="#140810"; g.lineCap="round"; for (const [x0,y0,x1,y1,w] of S.b){ g.lineWidth=w*s; g.beginPath(); g.moveTo(x0*W,y0*H); g.lineTo(x1*W,y1*H); g.stroke(); }
+      for (const f of S.blooms){ f.ph+=dt*.8; const a=.35+.15*Math.sin(f.ph); for (let k=0;k<5;k++){ const an=k/5*6.283+f.ph*.05; fxDot(g,f.x*W+Math.cos(an)*f.r*.7*s,f.y*H+Math.sin(an)*f.r*.7*s,f.r*.55*s,"#ffb7d2",a); } fxDot(g,f.x*W,f.y*H,1.3*s,"#ffe36b",a+.2); }
+      for (const p of S.petals){ p.y+=p.vy*dt; p.ph+=dt; p.x+=(p.vx+Math.sin(p.ph)*.01)*dt; p.rot+=p.vr*dt; if (p.y>1.03||p.x>1.05){ p.y=-.03; p.x=Math.random()*.9; }
+        g.save(); g.translate(p.x*W,p.y*H); g.rotate(p.rot); g.globalAlpha=.6; g.fillStyle="#ffc2d9"; g.beginPath(); g.ellipse(0,0,3.2*p.sz*s,1.8*p.sz*s,0,0,6.283); g.fill(); g.restore(); } } },
+
+  // Thunderstorm: heavy clouds rolling across, slanted rain, and now and then a flash of lightning
+  storm:{ init(L){ L.st={ clouds:[...Array(7)].map((_,i)=>({x:i/6, y:fr(.02,.14), r:fr(.09,.15), sp:fr(.004,.01)})), rain:[...Array(90)].map(()=>({x:Math.random(), y:Math.random(), l:fr(8,16), v:fr(.5,.8)})), next:fr(3,7), flash:0, bolt:null }; },
+    draw(L,g){ const {w:W,h:H,s,dt}=L, S=L.st;
+      S.next-=dt; if (S.next<=0){ S.next=fr(5,10); S.flash=1; let x=fr(.15,.85), y=.08; const pts=[[x,y]]; while (y<.6){ y+=fr(.05,.09); x+=fr(-.05,.05); pts.push([x,y]); } S.bolt=pts; }
+      if (S.flash>0){ g.globalAlpha=S.flash*.18; g.fillStyle="#dfe9ff"; g.fillRect(0,0,W,H);
+        if (S.bolt){ g.globalAlpha=S.flash*.8; g.strokeStyle="#f4f8ff"; g.lineWidth=2.2*s; g.shadowColor="#9fc4ff"; g.shadowBlur=14*s; g.beginPath(); S.bolt.forEach(([x,y],k)=>k?g.lineTo(x*W,y*H):g.moveTo(x*W,y*H)); g.stroke(); g.shadowBlur=0; }
+        S.flash-=dt*1.6; }
+      for (const c of S.clouds){ c.x+=c.sp*dt; if (c.x>1.2) c.x=-.2; for (let k=0;k<4;k++) fxGlow(g,(c.x+k*.05)*W,(c.y+Math.sin(k)*.02)*H,c.r*W*.6,"#3a4656",.5); }
+      g.strokeStyle="#9fb4d0"; g.lineWidth=1*s; for (const r of S.rain){ r.y+=r.v*dt; r.x-=r.v*dt*.18; if (r.y>1.02){ r.y=-.05; r.x=Math.random()*1.1; } g.globalAlpha=.28; g.beginPath(); g.moveTo(r.x*W,r.y*H); g.lineTo(r.x*W-r.l*.3*s,r.y*H+r.l*s); g.stroke(); } } },
+
+  // Deep Space: layered stars drifting at different speeds, a slowly spinning ringed planet and the odd comet
+  space:{ init(L){ L.st={ layers:[.004,.009,.016].map((sp,i)=>({sp, stars:[...Array(40-i*10)].map(()=>({x:Math.random(), y:Math.random(), r:fr(.4,1.2)+i*.35, ph:Math.random()*6}))})), rot:0, comet:null, next:fr(3,8) }; },
+    draw(L,g){ const {w:W,h:H,s,dt}=L, S=L.st;
+      fxGlow(g,W*.2,H*.7,W*.35,"#3b1f7a",.18); fxGlow(g,W*.85,H*.25,W*.28,"#0f4f7a",.15);
+      for (const Ly of S.layers) for (const p of Ly.stars){ p.x-=Ly.sp*dt; p.ph+=dt; if (p.x<-.01) p.x=1.01; fxDot(g,p.x*W,p.y*H,p.r*s,"#ffffff",.35+.35*Math.abs(Math.sin(p.ph))); }
+      S.rot+=dt*.05; const px=W*.78, py=H*.62, pr=Math.min(W,H)*.09;
+      const gr=g.createRadialGradient(px-pr*.4,py-pr*.4,pr*.1,px,py,pr); gr.addColorStop(0,"#ffcf8a"); gr.addColorStop(.6,"#d9774a"); gr.addColorStop(1,"#5a2035");
+      g.globalAlpha=.55; g.fillStyle=gr; g.beginPath(); g.arc(px,py,pr,0,6.283); g.fill();
+      g.save(); g.translate(px,py); g.rotate(-.35+Math.sin(S.rot)*.05); g.globalAlpha=.45; g.strokeStyle="#ffe2b8"; g.lineWidth=3*s; g.beginPath(); g.ellipse(0,0,pr*1.8,pr*.45,0,Math.PI*1.05,Math.PI*1.95,true); g.stroke(); g.restore();
+      S.next-=dt; if (S.next<=0 && !S.comet){ S.comet={x:fr(.1,.6), y:-.05, vx:fr(.18,.28), vy:fr(.1,.16)}; S.next=fr(7,13); }
+      if (S.comet){ const cm=S.comet; cm.x+=cm.vx*dt; cm.y+=cm.vy*dt; const tl=g.createLinearGradient(cm.x*W,cm.y*H,(cm.x-cm.vx*.5)*W,(cm.y-cm.vy*.5)*H); tl.addColorStop(0,"#ffffffcc"); tl.addColorStop(1,"#5ce1ff00");
+        g.globalAlpha=.8; g.strokeStyle=tl; g.lineWidth=2*s; g.beginPath(); g.moveTo(cm.x*W,cm.y*H); g.lineTo((cm.x-cm.vx*.5)*W,(cm.y-cm.vy*.5)*H); g.stroke(); fxDot(g,cm.x*W,cm.y*H,2*s,"#ffffff",.9); if (cm.x>1.1||cm.y>1.1) S.comet=null; } } },
+
+  // Desert Dusk: layered dunes, a cactus on the ridge, heat shimmer rising and the first stars coming out
+  dusk:{ init(L){ const dune=(y,amp,f)=>[...Array(41)].map((_,k)=>[k/40, y+Math.sin(k/40*f+amp*7)*amp]);
+      L.st={ dunes:[[dune(.72,.03,5),"#5a2430",.55],[dune(.8,.025,7),"#3d1822",.65],[dune(.9,.02,4),"#26101a",.8]], stars:fxStars(L,30), heat:[...Array(8)].map(()=>({x:Math.random(), y:fr(.6,.75), ph:Math.random()*6})) }; },
+    draw(L,g){ const {w:W,h:H,s,dt,t}=L, S=L.st;
+      fxGlow(g,W*.3,H*.74,W*.28,"#ff9a4a",.22); fxDot(g,W*.3,H*.7,26*s,"#ffb060",.4);
+      fxDrawStars(L,g,S.stars,"#fff4dc",.6*Math.min(1,.4+.3*Math.sin(t*.1)+.3));
+      for (const h of S.heat){ h.ph+=dt*.6; h.y-=dt*.006; if (h.y<.5) h.y=fr(.66,.76); g.globalAlpha=.12*Math.sin(h.ph%3.14); g.strokeStyle="#ffd1a0"; g.lineWidth=1.2*s; g.beginPath(); for (let k=0;k<=12;k++){ const x=(h.x+k*.008)*W, y=h.y*H+Math.sin(k*.9+h.ph*2)*2*s; k?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); }
+      for (const [pts,col,a] of S.dunes){ g.globalAlpha=a; g.fillStyle=col; g.beginPath(); g.moveTo(0,H); pts.forEach(([x,y])=>g.lineTo(x*W,y*H)); g.lineTo(W,H); g.closePath(); g.fill(); }
+      const cx=W*.72, cy=H*.77, z=s*1.1; g.globalAlpha=.7; g.fillStyle="#1a0a12"; g.beginPath(); g.roundRect?g.roundRect(cx-4*z,cy-38*z,8*z,40*z,4*z):g.rect(cx-4*z,cy-38*z,8*z,40*z); g.fill();
+      g.beginPath(); g.roundRect?g.roundRect(cx-14*z,cy-26*z,6*z,16*z,3*z):g.rect(cx-14*z,cy-26*z,6*z,16*z); g.fill(); g.fillRect(cx-14*z,cy-14*z,12*z,5*z);
+      g.beginPath(); g.roundRect?g.roundRect(cx+8*z,cy-32*z,6*z,18*z,3*z):g.rect(cx+8*z,cy-32*z,6*z,18*z); g.fill(); g.fillRect(cx+2*z,cy-18*z,12*z,5*z); } },
 };
 const THEME_FX = FX_SCENES;
 function fxLayer(canvas, theme, small){ return {canvas, g:canvas.getContext("2d"), theme, small, w:0, h:0, t:0, dt:0, s:small?.45:1, st:null}; }
@@ -2941,7 +3003,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.36.5"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.37.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -2958,6 +3020,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.37.0", items:["4 new name cards: Frostbite, Aurora, Circuit and Sakura, each with its own turn animation","4 new colours with their own scenes: Cherry Blossom, Thunderstorm, Deep Space and Desert Dusk","4 new boards: Ice Block, Stained Glass, Comic Pop and Circuit","4 new wheels: Frostbite, Sakura, Gold Rush and Vinyl"]},
   {v:"1.36.5", items:["Bigger options in the Customize screen on computers"]},
   {v:"1.36.4", items:["Bug fixes"]},
   {v:"1.36.3", items:["Bigger Customize screen and preview"]},
@@ -3858,6 +3921,107 @@ setTimeout(()=>{ cloudInit().catch(()=>{}); }, 0);
 #chReveal.iris .rvIris{animation:rvIris .5s cubic-bezier(.6,0,.4,1) forwards}
 @keyframes rvIris{to{transform:scale(190)}}
 .rvSkip{position:absolute;bottom:14px;right:16px;color:#b9b0de;font-size:12px;font-weight:800;opacity:.7}
+
+/* ===== v1.37 new name cards ===== */
+/* Frostbite: frosted glass, icicles hanging off the bottom, a slowly turning snowflake */
+@property --fz{syntax:"<percentage>";inherits:false;initial-value:0%}
+.nc-frost{background:linear-gradient(115deg,transparent 30%,#ffffff88 45%,transparent 60%) no-repeat,radial-gradient(circle at 12% 20%,#ffffffcc 0 2px,transparent 3px),radial-gradient(circle at 78% 70%,#ffffffaa 0 1.5px,transparent 2.5px),linear-gradient(160deg,#eefaff 0%,#b3e2fa 45%,#64acd9 100%)!important;background-size:260% 100%,auto,auto,auto!important;border-color:#ffffff!important;box-shadow:inset 0 0 14px #ffffffb0,inset 0 -8px 16px #3f8cbf55,0 0 12px #9fe3ff66!important;animation:ncFrostSheen 5s ease-in-out infinite}
+@keyframes ncFrostSheen{0%,40%{background-position:160% 0,0 0,0 0,0 0}100%{background-position:-60% 0,0 0,0 0,0 0}}
+.nc-frost .n,.nc-frost .nm,.nc-frost .bank,.nc-frost .tot,.nc-frost .sub{color:#0d3557!important;text-shadow:0 1px 0 #ffffffaa}
+.nc-frost .n,.nc-frost .nm,.nc-frost .bank{font-family:Quicksand,Nunito,sans-serif!important;font-weight:700}
+.nc-frost .ttl{color:#1763a0!important}
+.nc-frost::before{content:"";left:10px;right:16px;top:calc(100% - 3px);height:calc(12px*var(--dz));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0h40v2l-2 6-2-6-3 11-3-11-2 5-2-5-3 8-3-8-2 4-2-4-4 12-4-12-2 6-2-6-2 9-2-9z' fill='%23ffffff' opacity='.95'/%3E%3Cpath d='M26 2l-3 8-1-5z M13 2l-2 7-1-4z' fill='%23bfe9ff'/%3E%3C/svg%3E") 0 0/calc(40px*var(--dz)) 100% repeat-x;filter:drop-shadow(0 2px 2px #1b5e8c55);transform-origin:top;animation:ncDrip 4s ease-in-out infinite}
+@keyframes ncDrip{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.12)}}
+.nc-frost::after{content:"";top:calc(-11px*var(--dz));right:calc(-9px*var(--dz));width:calc(24px*var(--dz));height:calc(24px*var(--dz));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23ffffff' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cpath d='M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11'/%3E%3Cpath d='M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4 1-1 4M21 14l-4-1 1-4M3 14l4-1-1-4M21 10l-4 1 1 4'/%3E%3C/g%3E%3C/svg%3E");filter:drop-shadow(0 0 3px #7fd3ff) drop-shadow(0 1px 1px #1b5e8c);animation:ncFlakeTurn 9s linear infinite}
+@keyframes ncFlakeTurn{to{transform:rotate(360deg)}}
+/* Aurora: night sky with drifting northern lights over a mountain line */
+.nc-aurora{background:linear-gradient(100deg,transparent 0 10%,#2fffb066 25%,transparent 40%,#5fb8ff55 55%,transparent 68%,#b48cff55 80%,transparent 95%) 0 0/220% 100%,linear-gradient(170deg,#0a2236,#0b0f24 70%)!important;border-color:#7dffcf!important;box-shadow:0 0 14px #2fffb044!important;animation:ncAurora 9s ease-in-out infinite alternate}
+@keyframes ncAurora{from{background-position:0 0,0 0}to{background-position:100% 0,0 0}}
+.nc-aurora .n,.nc-aurora .nm,.nc-aurora .bank,.nc-aurora .tot,.nc-aurora .sub{color:#f2fffb!important;text-shadow:0 1px 6px #000c}
+.nc-aurora .n,.nc-aurora .nm,.nc-aurora .bank{font-family:'Josefin Sans',Nunito,sans-serif!important;font-weight:700}
+.nc-aurora .ttl{color:#7dffcf!important}
+.nc-aurora::before{content:"";left:2px;right:2px;bottom:1px;height:calc(6px*var(--dz));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12L10 4l6 5 9-8 8 7 7-5 9 7 8-9 9 8 6-4 8 7v0z' fill='%23050c18'/%3E%3Cpath d='M25 1l-3 3h5zM57 0l-3 3h6z' fill='%23d8f4ff' opacity='.7'/%3E%3C/svg%3E") 0 100%/100% 100% no-repeat;border-radius:0 0 12px 12px;opacity:.9}
+.nc-aurora::after{content:"";top:calc(-10px*var(--dz));left:calc(14px*var(--dz));width:calc(16px*var(--dz));height:calc(16px*var(--dz));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z' fill='%23b8fff0'/%3E%3C/svg%3E");filter:drop-shadow(0 0 5px #2fffb0);animation:ncAurTw 3.2s ease-in-out infinite}
+@keyframes ncAurTw{0%,100%{transform:scale(.7) rotate(0);opacity:.6}50%{transform:scale(1.1) rotate(45deg);opacity:1}}
+/* Circuit: a green circuit board with glowing traces, a chip on the corner and a blinking LED */
+.nc-circuit{background:linear-gradient(90deg,#3dff9a33 1px,transparent 1px) 0 0/22px 100%,linear-gradient(#3dff9a26 1px,transparent 1px) 0 0/100% 14px,radial-gradient(circle at 18% 70%,#3dff9a 0 2px,transparent 3px),radial-gradient(circle at 64% 24%,#3dff9a 0 2px,transparent 3px),linear-gradient(160deg,#0f3a22,#081f13)!important;border-color:#3dff9a!important;box-shadow:inset 0 0 0 2px #081f13,0 0 10px #3dff9a44!important;animation:ncTrace 2.8s linear infinite}
+@keyframes ncTrace{to{background-position:22px 0,0 14px,0 0,0 0,0 0}}
+.nc-circuit .n,.nc-circuit .nm,.nc-circuit .bank,.nc-circuit .tot,.nc-circuit .sub{color:#dcffe9!important;text-shadow:0 0 6px #3dff9a88}
+.nc-circuit .n,.nc-circuit .nm,.nc-circuit .bank{font-family:'Share Tech Mono',monospace!important;font-weight:400;letter-spacing:.02em}
+.nc-circuit .bank{color:#8dffc0!important}
+.nc-circuit .ttl{color:#ffe36b!important}
+.nc-circuit::before{content:"";top:calc(-13px*var(--dz));left:calc(-10px*var(--dz));width:calc(26px*var(--dz));height:calc(26px*var(--dz));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg fill='%23c9d1c9'%3E%3Crect x='7' y='1' width='2' height='5'/%3E%3Crect x='12' y='1' width='2' height='5'/%3E%3Crect x='17' y='1' width='2' height='5'/%3E%3Crect x='22' y='1' width='2' height='5'/%3E%3Crect x='7' y='24' width='2' height='5'/%3E%3Crect x='12' y='24' width='2' height='5'/%3E%3Crect x='17' y='24' width='2' height='5'/%3E%3Crect x='22' y='24' width='2' height='5'/%3E%3Crect x='1' y='7' width='5' height='2'/%3E%3Crect x='1' y='12' width='5' height='2'/%3E%3Crect x='1' y='17' width='5' height='2'/%3E%3Crect x='1' y='22' width='5' height='2'/%3E%3Crect x='24' y='7' width='5' height='2'/%3E%3Crect x='24' y='12' width='5' height='2'/%3E%3Crect x='24' y='17' width='5' height='2'/%3E%3Crect x='24' y='22' width='5' height='2'/%3E%3C/g%3E%3Crect x='5' y='5' width='20' height='20' rx='2' fill='%23141a16' stroke='%233dff9a' stroke-width='1.2'/%3E%3Ccircle cx='9' cy='9' r='1.4' fill='%233dff9a'/%3E%3Cpath d='M11 15h8M11 18h5' stroke='%233dff9a' stroke-width='1.2' opacity='.7'/%3E%3C/svg%3E");filter:drop-shadow(0 0 4px #3dff9a88)}
+.nc-circuit::after{content:"";right:8px;top:8px;width:calc(7px*var(--dz));height:calc(7px*var(--dz));border-radius:50%;background:#ff3b5c;box-shadow:0 0 8px #ff3b5c;animation:ncLed 1.6s steps(1) infinite}
+@keyframes ncLed{0%,60%{opacity:1}61%,100%{opacity:.2}}
+/* Sakura: soft pink card, a blossom branch on the corner and petals drifting across */
+.nc-sakura{background:radial-gradient(circle at 85% 20%,#ffffff99 0 10%,transparent 40%),linear-gradient(150deg,#ffeaf2,#ffc0d8 55%,#f58ab3)!important;border-color:#ffffff!important;box-shadow:inset 0 0 0 1px #f58ab3,0 0 12px #ff9ec455!important}
+.nc-sakura .n,.nc-sakura .nm,.nc-sakura .bank,.nc-sakura .tot,.nc-sakura .sub{color:#6b1740!important;text-shadow:0 1px 0 #ffffff99}
+.nc-sakura .n,.nc-sakura .nm,.nc-sakura .bank{font-family:Kalam,cursive!important;font-weight:700;line-height:1.3}
+.nc-sakura .ttl{color:#b0206a!important}
+.nc-sakura::before{content:"";top:calc(-15px*var(--dz));left:calc(-12px*var(--dz));width:calc(56px*var(--dz));height:calc(32px*var(--dz));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 34'%3E%3Cpath d='M0 6C14 7 24 12 34 20S50 30 58 31' stroke='%235a2e1f' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 10c3-5 7-6 10-6' stroke='%235a2e1f' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3Cg fill='%23ffd1e3' stroke='%23f06b9f' stroke-width='.8'%3E%3Cg transform='translate(30 5)'%3E%3Ccircle cx='0' cy='-3' r='2.6'/%3E%3Ccircle cx='2.9' cy='-1' r='2.6'/%3E%3Ccircle cx='1.8' cy='2.5' r='2.6'/%3E%3Ccircle cx='-1.8' cy='2.5' r='2.6'/%3E%3Ccircle cx='-2.9' cy='-1' r='2.6'/%3E%3C/g%3E%3Cg transform='translate(12 9) scale(.8)'%3E%3Ccircle cx='0' cy='-3' r='2.6'/%3E%3Ccircle cx='2.9' cy='-1' r='2.6'/%3E%3Ccircle cx='1.8' cy='2.5' r='2.6'/%3E%3Ccircle cx='-1.8' cy='2.5' r='2.6'/%3E%3Ccircle cx='-2.9' cy='-1' r='2.6'/%3E%3C/g%3E%3Cg transform='translate(44 27) scale(.9)'%3E%3Ccircle cx='0' cy='-3' r='2.6'/%3E%3Ccircle cx='2.9' cy='-1' r='2.6'/%3E%3Ccircle cx='1.8' cy='2.5' r='2.6'/%3E%3Ccircle cx='-1.8' cy='2.5' r='2.6'/%3E%3Ccircle cx='-2.9' cy='-1' r='2.6'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23ffe36b'%3E%3Ccircle cx='30' cy='5' r='1'/%3E%3Ccircle cx='12' cy='9' r='.8'/%3E%3Ccircle cx='44' cy='27' r='.9'/%3E%3C/g%3E%3C/svg%3E");transform-origin:0 20%;animation:ncBranch 5s ease-in-out infinite}
+@keyframes ncBranch{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.nc-sakura::after{content:"";inset:0;overflow:hidden;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0C9 2 9 7 5 10C1 7 1 2 5 0z' fill='%23ffc2d9' stroke='%23f58ab3' stroke-width='.6'/%3E%3C/svg%3E") 0 0/calc(9px*var(--dz)) calc(9px*var(--dz)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0C9 2 9 7 5 10C1 7 1 2 5 0z' fill='%23ffc2d9' stroke='%23f58ab3' stroke-width='.6'/%3E%3C/svg%3E") 0 0/calc(7px*var(--dz)) calc(7px*var(--dz));background-repeat:no-repeat;animation:ncPetals 7s linear infinite;opacity:.9}
+@keyframes ncPetals{0%{background-position:30% -10%,75% -20%}100%{background-position:60% 115%,40% 120%}}
+/* --- their "it's your turn" animations --- */
+/* Frostbite: a frosty border that slowly freezes round the card while snowflakes drift down */
+.sc.nc-frost .turnRing::before{padding:4px;background:conic-gradient(from var(--tr),#ffffff,#bfe9ff 20%,#5fb8ff 40%,#ffffff 55%,#9fd6ff 75%,#ffffff);animation:trSpin 7s linear infinite;filter:drop-shadow(0 0 6px #bfe9ff) drop-shadow(0 0 12px #5fb8ff88)}
+.sc.nc-frost .turnRing::after{inset:5px;border-radius:17px;box-shadow:inset 0 0 18px #ffffff;animation:trBreath 3s ease-in-out infinite}
+.sc.nc-frost .turnRing i{width:12px;height:12px;top:-10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23ffffff' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cpath d='M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11'/%3E%3Cpath d='M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4 1-1 4M21 14l-4-1 1-4M3 14l4-1-1-4M21 10l-4 1 1 4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 3px #9fe3ff);opacity:0;animation:trSnowFall 3.6s linear infinite}
+.sc.nc-frost .turnRing i:nth-child(1){left:12%} .sc.nc-frost .turnRing i:nth-child(2){left:38%;animation-delay:.9s;width:9px;height:9px} .sc.nc-frost .turnRing i:nth-child(3){left:64%;animation-delay:1.8s} .sc.nc-frost .turnRing i:nth-child(4){left:88%;animation-delay:2.7s;width:8px;height:8px}
+@keyframes trSnowFall{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--h,70px) + 20px)) translateX(8px) rotate(200deg)}}
+.sc.nc-frost .turnRing{--h:80px}
+/* Aurora: the border ripples through the northern-light colours while light curtains wave over the card */
+.sc.nc-aurora .turnRing::before{padding:3px;background:linear-gradient(90deg,#2fffb0,#5fb8ff,#b48cff,#2fffb0,#5fb8ff);background-size:300% 100%;animation:trSlide 5s linear infinite;filter:drop-shadow(0 0 8px #2fffb0aa)}
+.sc.nc-aurora .turnRing::after{inset:5px;border-radius:17px;background:repeating-linear-gradient(90deg,transparent 0 14px,#2fffb022 18px,transparent 24px),linear-gradient(90deg,transparent,#5fb8ff22,transparent);background-size:240% 100%;mix-blend-mode:screen;animation:trCurtain 4s ease-in-out infinite alternate}
+@keyframes trCurtain{from{background-position:0 0,0 0;opacity:.5}to{background-position:100% 0,100% 0;opacity:1}}
+.sc.nc-aurora .turnRing i{width:5px;height:5px;border-radius:50%;background:#b8fff0;box-shadow:0 0 8px #2fffb0;bottom:10px;opacity:0;animation:trWisp 4s ease-out infinite}
+.sc.nc-aurora .turnRing i:nth-child(1){left:15%} .sc.nc-aurora .turnRing i:nth-child(2){left:40%;animation-delay:1s;background:#cfe6ff;box-shadow:0 0 8px #5fb8ff} .sc.nc-aurora .turnRing i:nth-child(3){left:65%;animation-delay:2s;background:#e6d9ff;box-shadow:0 0 8px #b48cff} .sc.nc-aurora .turnRing i:nth-child(4){left:85%;animation-delay:3s}
+@keyframes trWisp{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px) translateX(6px)}}
+/* Circuit: two electric pulses race round the traces and a scan line sweeps down */
+.sc.nc-circuit .turnRing::before{padding:3px;background:conic-gradient(from var(--tr),transparent 0 38%,#3dff9a 46%,#ffffff 49%,transparent 50% 88%,#3dff9a 96%,#ffffff 99%,transparent 100%);animation:trSpin 1.6s linear infinite;filter:drop-shadow(0 0 6px #3dff9a)}
+.sc.nc-circuit .turnRing::after{left:8px;right:8px;top:6px;height:2px;background:linear-gradient(90deg,transparent,#3dff9a,transparent);box-shadow:0 0 8px #3dff9a;animation:trScan 2.2s ease-in-out infinite}
+@keyframes trScan{0%,100%{transform:translateY(0);opacity:.2}50%{transform:translateY(calc(var(--h,70px) - 10px));opacity:1}}
+.sc.nc-circuit .turnRing{--h:80px}
+.sc.nc-circuit .turnRing i{width:7px;height:7px;border-radius:1px;background:#8dffc0;box-shadow:0 0 10px #3dff9a;opacity:0;animation:trSparkle 1.8s steps(2) infinite}
+.sc.nc-circuit .turnRing i:nth-child(1){left:-3px;top:-3px} .sc.nc-circuit .turnRing i:nth-child(2){right:-3px;top:-3px;animation-delay:.45s} .sc.nc-circuit .turnRing i:nth-child(3){right:-3px;bottom:-3px;animation-delay:.9s} .sc.nc-circuit .turnRing i:nth-child(4){left:-3px;bottom:-3px;animation-delay:1.35s}
+@keyframes trSparkle{0%,100%{opacity:0}50%{opacity:1}}
+/* Sakura: a pink-and-white ribbon border with petals tumbling across the card */
+.sc.nc-sakura .turnRing::before{padding:4px;background:repeating-linear-gradient(45deg,#ffffff 0 8px,#ff9ec4 8px 16px);background-size:200% 200%;animation:trRibbon 3s linear infinite;filter:drop-shadow(0 0 6px #ff9ec4)}
+@keyframes trRibbon{to{background-position:45px 0}}
+.sc.nc-sakura .turnRing i{width:11px;height:11px;top:-6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0C9 2 9 7 5 10C1 7 1 2 5 0z' fill='%23ffc2d9' stroke='%23f58ab3' stroke-width='.6'/%3E%3C/svg%3E") center/contain no-repeat;opacity:0;animation:trPetal 4.2s ease-in infinite}
+.sc.nc-sakura .turnRing i:nth-child(1){left:5%} .sc.nc-sakura .turnRing i:nth-child(2){left:30%;animation-delay:1.05s;width:8px;height:8px} .sc.nc-sakura .turnRing i:nth-child(3){left:55%;animation-delay:2.1s} .sc.nc-sakura .turnRing i:nth-child(4){left:78%;animation-delay:3.15s;width:9px;height:9px}
+@keyframes trPetal{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(34px,calc(var(--h,70px) + 14px)) rotate(320deg)}}
+.sc.nc-sakura .turnRing{--h:80px}
+
+/* ===== v1.37 new boards ===== */
+:is(html.bd-iceblock #game,.bdPrev.bd-iceblock) .boardwrap{background:linear-gradient(170deg,#0f3350,#081b2c);box-shadow:inset 0 0 0 3px #9fd6ff88,0 0 20px #5fb8ff33,0 12px 30px #0008}
+:is(html.bd-iceblock #game,.bdPrev.bd-iceblock) .cell{background:#9fd6ff14;box-shadow:inset 0 0 0 1px #9fd6ff33}
+:is(html.bd-iceblock #game,.bdPrev.bd-iceblock) .cell.p{background:linear-gradient(135deg,#ffffff55 0 12%,transparent 13%),linear-gradient(315deg,#1b5e8c55,transparent 40%),linear-gradient(160deg,#cfeeff,#7cc0ea);box-shadow:inset 0 0 0 2px #e8f7ff,inset 0 -4px 6px #3f8cbf66,0 3px 6px #0006;border-radius:6px}
+:is(html.bd-iceblock #game,.bdPrev.bd-iceblock) .cell.l{background:linear-gradient(135deg,#ffffffaa 0 14%,transparent 15%),linear-gradient(160deg,#ffffff,#d4efff);color:#0d3557;text-shadow:0 1px 0 #fff;box-shadow:inset 0 0 0 2px #ffffff,inset 0 -4px 6px #7cc0ea88,0 0 10px #bfe9ff88,0 3px 6px #0006;border-radius:6px}
+:is(html.bd-iceblock #game,.bdPrev.bd-iceblock) .boardwrap::after{content:"";inset:0;border-radius:inherit;background:radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/34px 30px,radial-gradient(circle,#ffffffaa 0 .8px,transparent 1.4px) 14px 9px/26px 38px;opacity:.5;animation:bdSnow 14s linear infinite;pointer-events:none}
+@keyframes bdSnow{to{background-position:0 300px,14px 309px}}
+:is(html.bd-glass #game,.bdPrev.bd-glass) .boardwrap{background:#1a1410;box-shadow:inset 0 0 0 4px #2b2118,0 12px 30px #0008}
+:is(html.bd-glass #game,.bdPrev.bd-glass) .cell{background:#2b2118;box-shadow:inset 0 0 0 1px #000}
+:is(html.bd-glass #game,.bdPrev.bd-glass) .cell.p{background:radial-gradient(circle at 30% 25%,#ffffff55,transparent 45%),conic-gradient(from 30deg,#c0392b 0 25%,#2e86c1 0 50%,#f1c40f 0 75%,#27ae60 0);box-shadow:inset 0 0 0 2px #15100b,inset 0 0 0 3px #4a3a28;border-radius:3px;filter:saturate(1.1)}
+:is(html.bd-glass #game,.bdPrev.bd-glass) .cell.l{background:radial-gradient(circle at 50% 35%,#fff9e6,#ffe3a0 70%,#e7b84a);color:#3b240b;box-shadow:inset 0 0 0 2px #15100b,inset 0 0 0 3px #4a3a28,0 0 14px #ffd76a88;border-radius:3px}
+:is(html.bd-glass #game,.bdPrev.bd-glass) .board .cell.p:nth-child(3n){background:radial-gradient(circle at 30% 25%,#ffffff55,transparent 45%),conic-gradient(from 120deg,#8e44ad 0 30%,#16a085 0 60%,#e67e22 0)}
+:is(html.bd-glass #game,.bdPrev.bd-glass) .board .cell.p:nth-child(4n+1){background:radial-gradient(circle at 30% 25%,#ffffff55,transparent 45%),linear-gradient(45deg,#2e86c1 0 50%,#c0392b 0)}
+:is(html.bd-glass #game,.bdPrev.bd-glass) .boardwrap::after{content:"";inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,#ffffff22 45%,transparent 60%) no-repeat;background-size:250% 100%;animation:bdLight 7s ease-in-out infinite;pointer-events:none}
+@keyframes bdLight{0%,30%{background-position:150% 0}100%{background-position:-50% 0}}
+:is(html.bd-comic #game,.bdPrev.bd-comic) .boardwrap{background:radial-gradient(circle,#ff5d8f 0 1.6px,transparent 2px) 0 0/8px 8px,#ffd93d;box-shadow:inset 0 0 0 4px #111,6px 6px 0 #111}
+:is(html.bd-comic #game,.bdPrev.bd-comic) .cell{background:#ffffff55;box-shadow:inset 0 0 0 2px #1115}
+:is(html.bd-comic #game,.bdPrev.bd-comic) .cell.p{background:radial-gradient(circle,#00000022 0 1px,transparent 1.5px) 0 0/5px 5px,#3ec6ff;box-shadow:inset 0 0 0 3px #111,3px 3px 0 #111;border-radius:4px}
+:is(html.bd-comic #game,.bdPrev.bd-comic) .cell.l{background:#ffffff;color:#111;box-shadow:inset 0 0 0 3px #111,3px 3px 0 #111;border-radius:4px;text-shadow:2px 2px 0 #ff5d8f}
+:is(html.bd-comic #game,.bdPrev.bd-comic) .boardwrap::after{content:"POW!";right:6px;top:-12px;padding:2px 8px;font:400 14px/1.2 Bangers,Bungee,sans-serif;letter-spacing:.06em;color:#111;background:#fff;border:2px solid #111;transform:rotate(8deg);box-shadow:2px 2px 0 #111;animation:bdPow 2.4s ease-in-out infinite}
+@keyframes bdPow{0%,100%{transform:rotate(8deg) scale(1)}50%{transform:rotate(4deg) scale(1.1)}}
+.bdPrev.bd-comic .boardwrap::after{font-size:9px;top:-8px;padding:1px 5px}
+:is(html.bd-circuit #game,.bdPrev.bd-circuit) .boardwrap{background:linear-gradient(90deg,#3dff9a22 1px,transparent 1px) 0 0/26px 100%,linear-gradient(#3dff9a1a 1px,transparent 1px) 0 0/100% 20px,linear-gradient(160deg,#0f3a22,#06170d);box-shadow:inset 0 0 0 3px #3dff9a66,0 0 18px #3dff9a22,0 12px 30px #0008}
+:is(html.bd-circuit #game,.bdPrev.bd-circuit) .cell{background:#06170d88;box-shadow:inset 0 0 0 1px #3dff9a33}
+:is(html.bd-circuit #game,.bdPrev.bd-circuit) .cell.p{background:linear-gradient(#1c2620,#111814);box-shadow:inset 0 0 0 2px #3a4a40,inset 0 0 0 3px #0a0f0c,0 0 0 1px #3dff9a55;border-radius:3px}
+:is(html.bd-circuit #game,.bdPrev.bd-circuit) .cell.l{background:linear-gradient(#0f3a22,#0a2616);color:#8dffc0;text-shadow:0 0 8px #3dff9a;box-shadow:inset 0 0 0 2px #3dff9a,0 0 10px #3dff9a66;border-radius:3px}
+:is(html.bd-circuit #game,.bdPrev.bd-circuit) .boardwrap::after{content:"";inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent,#3dff9a55,transparent) 0 0/30% 2px no-repeat,linear-gradient(90deg,transparent,#3dff9a55,transparent) 0 100%/30% 2px no-repeat;animation:bdPulse 3s linear infinite;pointer-events:none}
+@keyframes bdPulse{from{background-position:-40% 0,140% 100%}to{background-position:140% 0,-40% 100%}}
+
 </style>
 <div id="chess" class="hide" aria-label="Horseys and Castles">
   <div class="chHome" id="chHome">
