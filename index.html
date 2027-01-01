@@ -3003,7 +3003,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.38.4"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.38.5"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -3020,6 +3020,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.38.5", items:["Bug fixes"]},
   {v:"1.38.4", items:["Frostbite name card is back to its original look, with cleaner icicles and snowflakes"]},
   {v:"1.38.3", items:["Bug fixes"]},
   {v:"1.38.2", items:["Frostbite name card redesigned again: a cracked frozen lake"]},
@@ -3505,7 +3506,9 @@ function lookBoardPv(ov){ const L=Object.assign({}, look(), ov||{}), th=(THEMES[
   return `<div class="lkBoardStage" style="${vars}"><div class="lkCat">Phrase</div><div class="bd-${L.board} bdPrev lkBig"><div class="boardwrap"><div class="board">${cells}</div></div></div></div>`; }
 function renderLookSide(){ const L=look();
   const tabsHtml=LOOK_TABS.map(([id,ic,lab,get])=>{ const it=get()[L[id]]; return `<button type="button" data-tab="${id}" class="${lookTab===id?"on":""}"><span class="tI">${ic}</span><span class="tL"><b>${lab}</b><small>${esc(it?it.name:"")}</small></span><span class="tA">›</span></button>`; }).join("");
-  if ($("lookTabs").innerHTML!==tabsHtml) $("lookTabs").innerHTML=tabsHtml;
+  { const nav=$("lookTabs"), btns=nav.querySelectorAll("button[data-tab]");
+    if (btns.length!==LOOK_TABS.length) nav.innerHTML=tabsHtml;
+    else LOOK_TABS.forEach(([id,,,get],i)=>{ const b=btns[i], it=get()[L[id]], sm=b.querySelector("small"), nmTxt=it?it.name:""; b.classList.toggle("on", lookTab===id); if (sm && sm.textContent!==nmTxt) sm.textContent=nmTxt; }); }
   let nm="You"; try{ nm=($("nameIn")&&$("nameIn").value.trim())||localStorage.getItem("ss-name")||"You"; }catch(e){}
   const c0=myCos(), hv=lookHover&&lookHover.tab===lookTab?lookHover:null, c=Object.assign({}, c0, hv&&lookTab==="card"?{card:hv.id}:{}, hv&&lookTab==="icon"?{icon:hv.id}:{}), me={name:nm, icon:c.icon};
   const bov=hv&&/^(board|font|theme)$/.test(lookTab)?{[lookTab]:hv.id}:null;
@@ -4100,6 +4103,26 @@ html:not(.phone) #lookGrid .lookItem:hover .pvWheel::after,#lookGrid .lookItem.t
 .lookMe .pvTry{margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--acc);color:#16102a;letter-spacing:.02em;text-transform:none;font-size:11px}
 html.phone .lookMe .bdPrev.lkBig .cell{font-size:13px!important}
 html.phone .lkBoardStage{padding:8px;margin:6px 0 2px} html.phone .lkBoardStage .lkCat{font-size:10px;margin-bottom:4px}
+
+
+/* v1.38.5 keep Customize steady when switching categories */
+#lookModal .lookScroll{scrollbar-gutter:stable}
+.lookScroll.lkIn .lookItem{animation-name:lkFadeOnly}
+@keyframes lkFadeOnly{from{opacity:0}to{opacity:1}}
+html:not(.phone) #lookModal .lookMe{height:300px;flex:none;justify-content:flex-start}
+html:not(.phone) #lookModal .lookMe .lkGamePv,html:not(.phone) #lookModal .lookMe .lkBoardStage{margin-top:auto;margin-bottom:auto}
+html.phone #lookModal .lookMe{height:150px;flex:none}
+html.phone #lookModal .lookMe .lkBoardStage{margin:2px 0 0}
+html.phone #lookModal .lookMe .bdPrev.lkBig .cell{font-size:11px!important}
+html.phone #lookModal .lookMe .bdPrev.lkBig .boardwrap{padding:6px!important}
+#lookModal .lookHead{min-height:86px;box-sizing:border-box}
+#lookModal .lookHead .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone #lookModal .lookHead{min-height:84px}
+html.phone #lookModal .lookHead .note{white-space:normal;min-height:2.6em}
+#lookModal .lookJump{min-height:32px}
+#lookModal .lookJump:empty{display:flex!important;visibility:hidden}
+.lookTabs button small{display:block;max-width:100%}
+.lookHead .tCount{min-width:9.5em;text-align:center}
 
 </style>
 <div id="chess" class="hide" aria-label="Horseys and Castles">
