@@ -3003,7 +3003,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.37.0"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.38.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -3020,6 +3020,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.38.0", items:["Customize got a glow-up: colour-coded sections, a spotlight preview, livelier tiles and an Equipped badge","Hover a wheel in Customize to watch it wind up and spin (tap it on phones)"]},
   {v:"1.37.0", items:["4 new name cards: Frostbite, Aurora, Circuit and Sakura, each with its own turn animation","4 new colours with their own scenes: Cherry Blossom, Thunderstorm, Deep Space and Desert Dusk","4 new boards: Ice Block, Stained Glass, Comic Pop and Circuit","4 new wheels: Frostbite, Sakura, Gold Rush and Vinyl"]},
   {v:"1.36.5", items:["Bigger options in the Customize screen on computers"]},
   {v:"1.36.4", items:["Bug fixes"]},
@@ -3501,16 +3502,17 @@ function renderLookSide(){ const L=look();
   const meHtml=`<div class="eyebrow">Preview · in game</div><div class="lkGamePv"><div class="sc nc-${c.card} turn" style="--c:#ffc83d"><div class="scIc${avClass(me)}">${iconFor(me)}</div><div class="scBody">${c.title?`<div class="ttl">${esc(c.title)}</div>`:""}<div class="n">${esc(nm)} <span class="sfx">(you)</span></div><div class="bank">$2,500</div><div class="tot">Total $4,100</div></div></div></div>
 `;
   if ($("lookMe").dataset.h!==meHtml){ $("lookMe").dataset.h=meHtml; $("lookMe").innerHTML=meHtml; }
-  const t=LOOK_TABS.find(x=>x[0]===lookTab); $("lookTitle").textContent=t?t[2]:"";
+  const t=LOOK_TABS.find(x=>x[0]===lookTab); $("lookTitle").innerHTML=t?`<span class="tBadge">${t[1]}</span><span>${t[2]}</span><span class="tCount">${Object.keys(t[3]()).length} to pick from</span>`:"";
+  document.querySelector("#lookModal .lookCard").dataset.tab=lookTab;
   $("lookNote").textContent=LOOK_DESC[lookTab]||"";
   const groups=[...$("lookGrid").querySelectorAll(".lookGrp")];
-  const jh=groups.length>1?groups.map((g,i)=>`<button type="button" data-jump="${i}">${esc(g.textContent)}</button>`).join(""):"";
+  const jh=groups.length>1?groups.map((g,i)=>`<button type="button" data-jump="${i}">${esc(g.dataset.g||g.textContent)}</button>`).join(""):"";
   if ($("lookJump").innerHTML!==jh) $("lookJump").innerHTML=jh; }
 let lookIO=null;
 function watchLookItems(){ try{ if (!("IntersectionObserver" in window)){ document.querySelectorAll("#lookGrid .lookItem").forEach(b=>b.classList.add("vis")); return; }
   if (!lookIO) lookIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("vis", e.isIntersecting)), {root:$("lookScroll"), rootMargin:"120px 0px"});
   lookIO.disconnect(); document.querySelectorAll("#lookGrid .lookItem").forEach(b=>lookIO.observe(b)); }catch(e){} }
-function openLook(){ $("lookModal").classList.remove("hide"); renderLook(); $("lookScroll").scrollTop=0; }
+function openLook(){ $("lookModal").classList.remove("hide"); renderLook(); const sc=$("lookScroll"); sc.scrollTop=0; sc.classList.remove("lkIn"); void sc.offsetWidth; sc.classList.add("lkIn"); }
 function renderLook(){ const L=look(), grid=$("lookGrid"); grid.innerHTML="";
   const items = lookTab==="helper"?HELPERS : lookTab==="theme"?THEMES : lookTab==="font"?FONTS : lookTab==="board"?BOARDS : lookTab==="card"?NAMECARDS : lookTab==="icon"?ICONS : WHEELS;
   if (lookTab==="font") Object.keys(FONTS).forEach(loadFont);
@@ -3533,7 +3535,9 @@ function renderLook(){ const L=look(), grid=$("lookGrid"); grid.innerHTML="";
       if (it.pixel && document.fonts) document.fonts.load("20px 'Press Start 2P'").then(()=>paintWheel(c.getContext("2d"),240,it,1)).catch(()=>{}); }
     b.appendChild(pv); const nm=document.createElement("div"); nm.className="nm"; nm.textContent=it.name; b.appendChild(nm);
     if (it.how){ const hw=document.createElement("div"); hw.className="how"; hw.textContent=it.how; b.appendChild(hw); }
+    b.style.setProperty("--i", Math.min(grid.querySelectorAll(".lookItem").length, 24));
     grid.appendChild(b); });
+  grid.querySelectorAll(".lookGrp").forEach(h=>{ let n=0, e=h.nextElementSibling; while (e && !e.classList.contains("lookGrp")){ if (e.classList.contains("lookItem")) n++; e=e.nextElementSibling; } h.dataset.g=h.textContent; h.innerHTML=`<span>${esc(h.dataset.g)}</span><span class="gCnt">${n}</span>`; });
   if (lookTab==="theme"){ const on=fxAnimOn(), box=document.createElement("div"); box.className="titlePick";
     box.innerHTML=`<div class="eyebrow">Background</div><div class="titleChips"><button type="button" data-anim="1" class="${on?"on":""}">✨ Animated</button><button type="button" data-anim="0" class="${on?"":"on"}">Still</button></div>`;
     grid.prepend(box); }
@@ -3542,6 +3546,7 @@ function renderLook(){ const L=look(), grid=$("lookGrid"); grid.innerHTML="";
     grid.appendChild(box); }
   renderLookSide(); watchLookItems(); }
 $("lookTabs").addEventListener("click", e=>{ const t=e.target.closest("[data-tab]"); if (!t) return; if (lookTab!==t.dataset.tab){ lookTab=t.dataset.tab; const sc=$("lookScroll"); sc.scrollTop=0; renderLook(); sc.classList.remove("lkIn"); void sc.offsetWidth; sc.classList.add("lkIn"); } });
+$("lookGrid").addEventListener("click", e=>{ if (lookTab!=="wheel") return; const b=e.target.closest(".lookItem"); if (!b) return; setTimeout(()=>{ const nb=$("lookGrid").querySelector(`.lookItem[data-pick="${b.dataset.pick}"]`); if (nb){ nb.classList.add("tease"); setTimeout(()=>nb.classList.remove("tease"), 3300); } }, 30); });
 $("lookJump").addEventListener("click", e=>{ const t=e.target.closest("[data-jump]"); if (!t) return; const g=$("lookGrid").querySelectorAll(".lookGrp")[+t.dataset.jump]; if (!g) return; const sc=$("lookScroll"), first=g.nextElementSibling||g;
   const top=first.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-g.offsetHeight-6; sc.scrollTo({top:+t.dataset.jump===0?0:Math.max(0,top), behavior:"smooth"}); });
 $("lookGrid").addEventListener("click", e=>{ const tt=e.target.closest("[data-title]"); const an=e.target.closest("[data-anim]");
@@ -4021,6 +4026,56 @@ setTimeout(()=>{ cloudInit().catch(()=>{}); }, 0);
 :is(html.bd-circuit #game,.bdPrev.bd-circuit) .cell.l{background:linear-gradient(#0f3a22,#0a2616);color:#8dffc0;text-shadow:0 0 8px #3dff9a;box-shadow:inset 0 0 0 2px #3dff9a,0 0 10px #3dff9a66;border-radius:3px}
 :is(html.bd-circuit #game,.bdPrev.bd-circuit) .boardwrap::after{content:"";inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent,#3dff9a55,transparent) 0 0/30% 2px no-repeat,linear-gradient(90deg,transparent,#3dff9a55,transparent) 0 100%/30% 2px no-repeat;animation:bdPulse 3s linear infinite;pointer-events:none}
 @keyframes bdPulse{from{background-position:-40% 0,140% 100%}to{background-position:140% 0,-40% 100%}}
+
+
+/* ===== v1.38 Customize: livelier look ===== */
+#lookModal .lookCard{--acc:var(--gold);position:relative;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--panel) 92%,#fff),var(--panel) 40%,color-mix(in srgb,var(--panel) 80%,#000))!important;box-shadow:0 0 0 1px #ffffff1a,0 30px 80px #000a,0 0 60px color-mix(in srgb,var(--acc) 18%,transparent)!important;transition:box-shadow .5s}
+#lookModal .lookCard[data-tab="card"]{--acc:var(--pink)} #lookModal .lookCard[data-tab="theme"]{--acc:var(--teal)} #lookModal .lookCard[data-tab="board"]{--acc:#5cd67a}
+#lookModal .lookCard[data-tab="font"]{--acc:#ff9f45} #lookModal .lookCard[data-tab="wheel"]{--acc:#b58cff} #lookModal .lookCard[data-tab="helper"]{--acc:#5ab8ff}
+#lookModal .lookMain{position:relative;overflow:hidden}
+#lookModal .lookMain::before{content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 25% 20%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 32%),radial-gradient(circle at 80% 75%,color-mix(in srgb,var(--pink) 14%,transparent),transparent 30%),radial-gradient(circle at 70% 15%,color-mix(in srgb,var(--teal) 12%,transparent),transparent 26%);animation:lkBlob 22s ease-in-out infinite alternate;transition:background .5s}
+@keyframes lkBlob{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(4%,-3%) rotate(8deg)}100%{transform:translate(-3%,4%) rotate(-6deg)}}
+#lookModal .lookSide{background:linear-gradient(180deg,#0000004d,#00000026)!important}
+#lookModal .lookTop h2{font-family:Bungee,sans-serif!important;font-weight:400;background:linear-gradient(90deg,var(--gold),var(--pink),var(--teal),var(--gold));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:lkTitle 8s linear infinite;letter-spacing:.02em}
+@keyframes lkTitle{to{background-position:300% 0}}
+/* preview stage */
+.lookMe{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 55% at 50% 0%,color-mix(in srgb,var(--acc) 28%,transparent),transparent 70%),radial-gradient(ellipse 60% 14% at 50% 96%,#0008,transparent 70%),linear-gradient(#00000040,#00000020)!important;box-shadow:inset 0 0 0 1px #ffffff14}
+.lookMe::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 0 1px,transparent 1.5px) 10% 20%/60px 50px,radial-gradient(circle,#fff8 0 .8px,transparent 1.3px) 40% 60%/44px 38px;opacity:.35;animation:lkDust 30s linear infinite}
+@keyframes lkDust{to{background-position:70% -180%,100% -200%}}
+.lookMe .eyebrow{position:relative;display:inline-flex;align-items:center;gap:6px;color:var(--acc)!important}
+.lookMe .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:trBreath 1.8s ease-in-out infinite}
+/* category nav */
+.lookTabs button{position:relative;transition:background .2s,transform .2s!important}
+html:not(.phone) .lookTabs button:hover{transform:translateX(4px)}
+.lookTabs button.on{background:linear-gradient(95deg,var(--acc),color-mix(in srgb,var(--acc) 65%,#fff))!important;color:#16102a!important;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 40%,transparent)!important}
+.lookTabs .tI{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#ffffff12}
+.lookTabs button.on .tI{background:#ffffff55}
+/* header */
+.lookHead h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:Bungee,sans-serif!important;font-weight:400;letter-spacing:.02em}
+.lookHead .tBadge{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:14px;font-size:.9em;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#000));box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 45%,transparent);animation:lkBadge 3s ease-in-out infinite}
+@keyframes lkBadge{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-2px)}}
+.lookHead .tCount{font:800 12px/1 Nunito,sans-serif;letter-spacing:.04em;padding:6px 10px;border-radius:999px;background:#ffffff14;color:var(--dim)}
+.lookHead{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--acc),transparent 60%) 1;padding-bottom:10px}
+.lookGrp{display:flex!important;align-items:center;gap:8px;color:var(--acc)!important}
+.lookGrp .gCnt{font-size:11px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink)}
+.lookJump button:hover{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+/* tiles */
+#lookGrid .lookItem{position:relative;background:linear-gradient(165deg,#ffffff12,#00000033)!important;box-shadow:inset 0 0 0 1px #ffffff1c,0 4px 10px #0003!important;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s!important}
+html:not(.phone) #lookGrid .lookItem:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acc) 70%,transparent),0 14px 28px #0007,0 0 22px color-mix(in srgb,var(--acc) 25%,transparent)!important}
+#lookGrid .lookItem.on{background:linear-gradient(165deg,color-mix(in srgb,var(--gold) 18%,transparent),#00000033)!important;box-shadow:inset 0 0 0 3px var(--gold),0 0 22px color-mix(in srgb,var(--gold) 35%,transparent)!important}
+#lookGrid .lookItem.on::after{content:"✓ Equipped";position:absolute;top:8px;right:8px;z-index:4;padding:3px 8px;border-radius:999px;font:900 10px/1.2 Nunito,sans-serif;letter-spacing:.04em;background:var(--gold);color:#16102a;box-shadow:0 2px 8px #0006}
+html.phone #lookGrid .lookItem.on::after{content:"✓";padding:2px 6px;top:5px;right:5px}
+.lookScroll.lkIn .lookItem{animation:lkUp .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*16ms)}
+@keyframes lkUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* wheels: hover to see it wind up and spin */
+#lookGrid .lookItem:has(.pvWheel){contain:layout}
+#lookGrid .pv.pvWheel{position:relative;overflow:visible}
+#lookGrid .pvWheel canvas{transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s;will-change:transform}
+#lookGrid .pvWheel::after{content:"";position:absolute;left:50%;top:-12px;width:0;height:0;margin-left:-10px;border:10px solid transparent;border-top:16px solid #fff;border-bottom:0;filter:drop-shadow(0 0 0 #16102a) drop-shadow(0 0 2px #16102a) drop-shadow(0 3px 4px #000a);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;z-index:2}
+html:not(.phone) #lookGrid .lookItem:hover .pvWheel canvas,#lookGrid .lookItem.tease .pvWheel canvas{animation:whTease 3.4s cubic-bezier(.35,0,.15,1) infinite;filter:drop-shadow(0 10px 16px #0009) drop-shadow(0 0 14px color-mix(in srgb,var(--acc) 40%,transparent))}
+html:not(.phone) #lookGrid .lookItem:hover .pvWheel::after,#lookGrid .lookItem.tease .pvWheel::after{opacity:1;transform:none}
+@keyframes whTease{0%{transform:scale(1.12) rotate(0)}14%{transform:scale(1.14) rotate(-16deg)}22%{transform:scale(1.14) rotate(-16deg)}88%,100%{transform:scale(1.12) rotate(1080deg)}}
+@media (prefers-reduced-motion:reduce){#lookGrid .pvWheel canvas{animation:none!important}.lookScroll.lkIn .lookItem{animation:none}}
 
 </style>
 <div id="chess" class="hide" aria-label="Horseys and Castles">
