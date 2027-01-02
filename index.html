@@ -2002,6 +2002,11 @@ function hostRecv(pid, m){ if (!m) return; { const who=m.id||m.from; if (who){ h
     if (!p && S.phase!=="lobby"){ const nm=String(m.name||"").trim().toLowerCase(); const g=S.players.find(x=>!x.bot && x.id!==myId && x.name.toLowerCase()===nm && (x.gone || now()-(heard[x.id]||0)>6000));
       if (g){ g.id=m.id; g.gone=false; heard[m.id]=now(); S.msg=g.name+" is back!"; push(); return; } }
     if (p && p.gone && S.phase!=="lobby"){ p.gone=false; S.msg=p.name+" is back!"; }
+    if (!p && S.phase!=="lobby"){ const b=S.players.find(x=>x.bot && !x.gone);
+      if (b){ const oldId=b.id, was=b.name, nid=m.id;
+        const swap=v=>{ if (Array.isArray(v)) return v.map(swap); if (v && typeof v==="object"){ for (const k of Object.keys(v)) v[k]=swap(v[k]); return v; } return v===oldId?nid:v; };
+        swap(S); Object.assign(b, cleanCos(m)); b.id=nid; b.name=String(m.name||"Player").slice(0,16); b.bot=false; delete b.skill; b.gone=false;
+        heard[nid]=now(); S.msg=`${b.name} took over for ${was}!`; push(); return; } }
     if (!p){ if (S.phase!=="lobby" || S.players.filter(x=>!x.bot).length>=3) { T.sendTo(pid,{k:"full"}); return; }
       p={id:m.id, name:String(m.name||"Player").slice(0,16), bank:0, total:0, color:freeColor(), ...cleanCos(m)}; const bi=S.players.findIndex(x=>x.bot); if (S.players.length>=3 && bi>=0) S.players.splice(bi,1); S.players.push(p); syncBots(); }
     push(); return; }
@@ -3038,7 +3043,7 @@ $("setPanel").addEventListener("input", e=>{ const t=e.target; if (t.dataset.pre
 $("setPanel").addEventListener("change", e=>{ if (e.target.dataset.prefr==="vol") tone(880,.12,"sine",.1); else if (e.target.dataset.bs) setTimeout(renderSettings,50); });
 
 // ---- title screen
-const GAME_VERSION = "1.39.1"; window.__ASC_VER = GAME_VERSION;
+const GAME_VERSION = "1.40.0"; window.__ASC_VER = GAME_VERSION;
 function titleLogo(){ const words=[["ALPHABET"],["SOUP"],["CAROUSEL"]]; let k=0;
   $("tLogo").innerHTML=words.map(([w])=>`<div class="tRow">${[...w].map(ch=>`<span class="tTile" style="--d:${(k++)*55}ms">${ch}</span>`).join("")}</div>`).join(""); }
 function titleExtras(){ const fl=$("tFloat"); if (!fl.childElementCount){ const A="ABCDEFGHIJKLMNOPRSTUVWY";
@@ -3055,6 +3060,7 @@ function showConn(){ const [t,c]=connLabel(); ["tConn","lConn"].forEach(id=>{ co
 function showTitle(on){ $("title").classList.toggle("hide", !on); $("lobby").classList.toggle("hide", on); $("sharedBg").classList.remove("hide"); titleWheel(); titleExtras(); if (on) titleLogo(); }
 // ---- patch notes: what's new, with a dot until you've read the ones since you last played
 const NOTES = [
+  {v:"1.40.0", items:["Friends who join after a game has started now take over a bot's seat, keeping its money"]},
   {v:"1.39.1", items:["Sharper Cradle icons, plus two more: Dreadgod and Waybound"]},
   {v:"1.39.0", items:["New Cradle icon set: 10 book emblems, each with its own animated ring"]},
   {v:"1.38.5", items:["Bug fixes"]},
